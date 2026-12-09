@@ -1,0 +1,95 @@
+<!doctype html><html lang="ja"><head><meta name="robots" content="noindex"><script>window.LAB_PUBLIC = true;</script><script>window.LAB_API_BASE = "https://ai-lab.tail4c9dd2.ts.net"; (() => { const f = window.fetch.bind(window), OK = ["/api/agents", "/api/backlog", "/api/board", "/api/city", "/api/life", "/api/messages", "/api/persona-public", "/api/sales-public"];
+window.fetch = (u, o) => { const s = typeof u === 'string' ? u : u instanceof Request ? u.url : String(u);
+  if (s.startsWith('/lab/')) return f(new URL(s.slice(5), document.baseURI), o);
+  if (s.startsWith('/api/')) return (!o || !o.method || o.method === 'GET') && OK.includes(s.split('?')[0]) ? f(window.LAB_API_BASE + s, o) : Promise.resolve(new Response('{}', { status: 404 }));
+  return f(u, o); }; })();</script><style>#hud{display:none}#help{font-size:12px;opacity:.75}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 研究所の研究都市</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff;font:13px system-ui,sans-serif}
+#hud{position:fixed;left:12px;top:10px;color:#223;background:#fffc;padding:4px 8px;border-radius:6px;z-index:2}
+#help{position:fixed;left:12px;bottom:12px;color:#223;background:#fffc;padding:5px 8px;border-radius:6px;z-index:2}
+#tabs{position:fixed;right:12px;top:10px}#tabs a{margin-left:6px;padding:4px 10px;border:1px solid #9ab;border-radius:6px;color:#123;text-decoration:none;background:#fff}
+#tabs a.on{background:#1F4E79;color:#fff}</style>
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"},
+ "integrity": {"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28"}}</script>
+</head><body><a href="../" style="position:fixed;left:12px;top:10px;z-index:3;padding:4px 10px;border:1px solid #c7caf0;border-radius:12px;background:#f3f3fdee;color:#4f52b2;font:600 12px/20px system-ui,sans-serif;text-decoration:none">← AI カンパニー</a><script>if (self !== top) document.currentScript.previousElementSibling.remove();</script><div id="hud"></div><div id="tabs"></div><div id="help">ドラッグ：視点移動　ホイール／ピンチ：拡大縮小</div>
+<script type="module">
+// 3 案を同じ視点・同じ光で比べる殻。各案は ./concepts/plan-<id>.js が build(scene, ctx) を export する。
+// 戻り値：{ name, bounds:[x0,z0,x1,z1,ymax], zoom:{名前:[x0,z0,x1,z1,ymax]}, tick?(t), setNight?(bool) }
+// URL：?plan=a|b|c &view=city|<zoomの名前> &time=night &device=phone &shadow=1
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search), id = q.get('plan') || 'd', tq = q.get('time'), live0 = !navigator.webdriver || /:/.test(tq || '') || q.get('wx'), SKY = live0 && tq !== 'night' && tq !== 'day' ? await import('./core/sky.js') : null,
+  night = SKY ? SKY.skyAt(SKY.nowMin(), SKY.sunTimes()).night : tq === 'night',   // 時刻の指定が無ければ、東京の日の出・日の入りで昼夜を決める。本館の内部（di）も同じ（在室の照明の点け消しは、空の表示が動くときに働く。2026-12-08 に「内部は夜に固定」の変更を戻した）
+  phone = q.get('device') === 'phone', view = q.get('view') || 'city';
+// A〜C 案への切り替えのタブは出さない（2026-12-09 の指示）。?plan=a|b|c は確認用に残す
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+renderer.shadowMap.enabled = q.get('shadow') === '1';
+// 描画の装置：SwiftShader などのソフトウェア描画なら fps は実機の目安にならない
+const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '不明', soft = /swiftshader|llvmpipe|software/i.test(gpu);
+const interior = id === 'di';
+const HEMI_IN = 2.6;    // 本館の内部の環境光。2.8（白飛び）と 2.35（暗い）の中間を代表が選んだ（2026-12-08）
+const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
+scene.background = new THREE.Color(interior ? '#0c1630' : (night ? '#0c1630' : '#ffffff'));
+const hemi = new THREE.HemisphereLight(interior ? '#ffffff' : (night ? '#43568c' : '#ffffff'), interior ? '#d9e2ea' : (night ? '#0a1020' : '#d9e2ea'), interior ? HEMI_IN : (night ? 0.9 : 2.0));
+const sun = new THREE.DirectionalLight(interior ? '#ffffff' : (night ? '#8fa8ff' : '#fff6ea'), interior ? 1.0 : (night ? 0.35 : 1.9)); sun.position.set(-60, 120, 80);
+scene.add(hemi, sun, sun.target);
+const mod = await import(`./concepts/plan-${id}.js`);
+const AD = q.get('ad') !== '0' && (id === 'd' || id === 'di') ? (await import('./concepts/d/ad-remap.js')).adRemap : null;   // 共通パレットへの配色（承認済みの第 2 版）。?ad=0 で元の色
+const P = await mod.build(scene, { THREE, night, phone, renderer, cam, lights: !!SKY, recolor: AD ? o => AD(THREE, o) : null });   // lights：在室で照明を点け消しする（空の表示が動くときだけ。自動の試験の昼の画像は変えない）
+P.setNight?.(night);
+if (AD) { window.__ad = AD(THREE, scene); sun.color.set('#ffffff'); }   // 都市の表示など、build の後に残った物にも適用する。太陽の光は白にし、白い面に黄みを乗せない
+if (renderer.shadowMap.enabled) scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+// 固定の角度（ラボと同じ）：PC は仰角 35.264°・方位 45°、スマホは 50°・35°
+const p = THREE.MathUtils.degToRad(phone ? 50 : 35.264), a = THREE.MathUtils.degToRad(phone ? 35 : 45), dir = new THREE.Vector3(Math.cos(p) * Math.sin(a), Math.sin(p), Math.cos(p) * Math.cos(a));
+function frame([x0, z0, x1, z1, ym]) {
+  const box = new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, ym ?? 20, z1)), c = box.getCenter(new THREE.Vector3());
+  cam.position.copy(c).addScaledVector(dir, 1200); cam.lookAt(c); cam.updateMatrixWorld();
+  let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+  for (let i = 0; i < 8; i++) { const v = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(cam.matrixWorldInverse); a0 = Math.min(a0, v.x); a1 = Math.max(a1, v.x); b0 = Math.min(b0, v.y); b1 = Math.max(b1, v.y); }
+  let w = (a1 - a0) * 1.04, h = (b1 - b0) * 1.04; const asp = innerWidth / innerHeight; if (w / h > asp) h = w / asp; else w = h * asp;
+  const cx = (a0 + a1) / 2, cy = (b0 + b1) / 2; Object.assign(cam, { left: cx - w / 2, right: cx + w / 2, top: cy + h / 2, bottom: cy - h / 2 }); cam.updateProjectionMatrix();
+}
+frame(view !== 'city' && P.zoom?.[view] ? P.zoom[view] : P.bounds);
+// 軽量な共通操作：正射影カメラの視点移動と拡大縮小（PC・スマホ対応）
+const canvas = renderer.domElement;
+let down = null, pinch = null;
+const zoomAt = (factor, x = innerWidth / 2, y = innerHeight / 2) => {
+  const cx = (cam.left + cam.right) / 2, cy = (cam.top + cam.bottom) / 2;
+  const nx = (x / innerWidth - .5) * (cam.right - cam.left), ny = (.5 - y / innerHeight) * (cam.top - cam.bottom);
+  const w = (cam.right - cam.left) * factor, h = (cam.top - cam.bottom) * factor;
+  Object.assign(cam, { left: cx + nx - w / 2, right: cx + nx + w / 2, top: cy + ny + h / 2, bottom: cy + ny - h / 2 }); cam.updateProjectionMatrix();
+};
+canvas.style.touchAction = 'none';
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, left: cam.left, right: cam.right, top: cam.top, bottom: cam.bottom }; });
+canvas.addEventListener('pointermove', e => { if (!down) return; const sx = (cam.right - cam.left) / innerWidth, sy = (cam.top - cam.bottom) / innerHeight; const dx = (e.clientX - down.x) * sx, dy = (e.clientY - down.y) * sy; Object.assign(cam, { left: down.left - dx, right: down.right - dx, top: down.top + dy, bottom: down.bottom + dy }); cam.updateProjectionMatrix(); });
+canvas.addEventListener('pointerup', () => { down = null; });
+canvas.addEventListener('pointercancel', () => { down = null; });
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(e.deltaY * .001), e.clientX, e.clientY); }, { passive: false });
+canvas.addEventListener('touchstart', e => { if (e.touches.length === 2) { const a=e.touches[0], b=e.touches[1]; pinch=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY); } }, { passive: true });
+canvas.addEventListener('touchmove', e => { if (e.touches.length !== 2 || !pinch) return; const a=e.touches[0], b=e.touches[1], d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY); zoomAt(pinch / d, (a.clientX+b.clientX)/2, (a.clientY+b.clientY)/2); pinch=d; e.preventDefault(); }, { passive: false });
+canvas.addEventListener('touchend', () => { pinch = null; });
+const live = (id === 'd' || id === 'di') && (q.get('live') ?? (navigator.webdriver ? '0' : '1')) !== '0' ? await (await import('./concepts/d/life-preview.js')).start(scene, { THREE, P, cam, renderer, night, phone, view }) : null; if (live?.tick) { const t1 = P.tick; P.tick = t => { t1?.(t); live.tick(t); }; }   // 動きの担当の生活の見本（?live=1）
+const opt = (id === 'd' || id === 'di') && q.get('opt') !== '0' ? (await import('./concepts/d/optimize.js')).optimize(scene, { cam, renderer, phone: phone || matchMedia('(pointer: coarse)').matches, freeCam: !!live?.freeCam || view === 'walk', walk: view === 'walk' }) : null;   // 性能の後処理（?opt=0 で止める）
+const walk = id === 'd' || id === 'di' ? await (await import('./concepts/d/walk-mode.js')).createWalk(THREE, { scene, renderer, P, id, q, cam, help: document.getElementById('help') }) : null;   // 俯瞰と歩く（没入の視点）の切り替え。歩くときは walk.cam（透視投影）で描く
+const mobile = (id === 'd' || id === 'di') && view !== 'walk' && !live?.freeCam && (phone || matchMedia('(pointer: coarse)').matches) ? await (await import('./concepts/d/mobile-controls.js')).mount({ THREE, P, cam, renderer, id, q, walk }) : null;   // スマートフォン専用の操作（M48）。PC では読み込まない
+const hud = document.getElementById('hud'); window.__concept = { id, ready: false, fps: 0, calls: 0, tris: 0, gpu, soft };
+// 実機で開いたとき、10 秒後の描画性能をサーバーに 1 回だけ記録する（log/perf-real.jsonl）。自動の試験（webdriver）では送らない
+__concept.n = 0;
+const report = () => fetch('/api/perf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: id + (opt ? '+opt' : ''), view, night, gpu, soft, fps: __concept.fps, calls: __concept.calls, tris: __concept.tris, dpr: devicePixelRatio, w: innerWidth, h: innerHeight, ua: navigator.userAgent.slice(0, 160) }) }).catch(() => {});
+const clock = new THREE.Clock(); let frames = 0, t0 = performance.now(), tPrev = 0;
+// 空（日の出・日の入り・天気）。背景と光を時刻に合わせ、雨と雪を降らせる。夜の室内の照明は build のとき（night）に決まるため、昼夜が替わったら読み込み直す
+const sky = SKY ? (scene.background = new THREE.Color('#ffffff'), hemi.color.set('#ffffff'), hemi.groundColor.set('#d9e2ea'), hemi.intensity = interior ? HEMI_IN : 2.0, sun.color.set(AD ? '#ffffff' : '#fff6ea'), sun.intensity = interior ? 0.18 : 1.9,
+  SKY.attachSky(THREE, { scene, hemi, sun, center: [(P.bounds[0] + P.bounds[2]) / 2, 0, (P.bounds[1] + P.bounds[3]) / 2], dist: 160, area: [P.bounds[0] - 20, P.bounds[1] - 20, P.bounds[2] + 20, P.bounds[3] + 20], top: (P.bounds[4] || 20) + 30, drops: id === 'di' ? 0 : 1400, nightBg: '#0c1630', nightK: 0.45,
+    // 屋内と屋外を分ける（代表の指示 2026-12-07）：本館の内部（di）は屋内なので、夜も環境光を昼の明るさのまま残し、部屋ごとの明るさと色は plan-di.js の照明（頂点色）で表す。
+    // 都市（d）は建物の範囲（P.indoor）に雨と雪を降らせない。屋根はある前提で、表示の都合で外しているだけ
+    indoorK: id === 'di' ? 1 : 0.8,   // 都市の全景（d）も夜に一律に暗くしない（昼の 8 割を残す。空と背景だけ夜の色）。屋内と屋外の塗り分けは都市の全景ではまだ無い
+    ...(P.indoor ? { skip: P.indoor } : {}) })) : null; window.__sky = sky;
+renderer.setAnimationLoop(() => {
+  const tE = clock.getElapsedTime(); if (sky) { const st = sky.tick(Math.min(0.1, tE - tPrev)); if (st.night !== night && tE > 5) location.reload(); } tPrev = tE;
+  if (!mobile?.paused) P.tick?.(tE); mobile?.tick(); walk?.tick(); renderer.render(scene, walk?.on ? walk.cam : cam);
+  const r = renderer.info.render; Object.assign(__concept, { calls: r.calls, tris: r.triangles });
+  frames++; const now = performance.now(); if (now - t0 > 2000) { __concept.fps = +(frames * 1000 / (now - t0)).toFixed(1); frames = 0; t0 = now; __concept.ready = true; if (++__concept.n === 5 && !navigator.webdriver) report(); }
+  hud.textContent = `${P.name || id.toUpperCase() + ' 案'}｜描画 ${r.calls} 回・三角形 ${r.triangles.toLocaleString()}・${__concept.fps} fps${soft ? '（ソフトウェア描画のため実機の目安にならない）' : ''}`;
+});
+</script>
+<script type="module">import { mountWeather } from './core/weather-widget.js'; mountWeather({ css: 'right:12px;top:46px' });</script></body></html>

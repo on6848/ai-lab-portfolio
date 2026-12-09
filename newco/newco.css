@@ -1,0 +1,51 @@
+/* AI カンパニー（新）の共通の見た目。色は design/ART-DIRECTION.md の共通パレット（白は黄みのない白） */
+:root { --w: #FFFFFF; --g1: #F7F8F8; --g2: #F2F3F4; --g3: #E2E6E8; --ink: #2E3640; --sub: #6B7682; --blue: #789CB7; --green: #86A88B; --gold: #D9BC79; --coral: #CF9C86; --pale: #BBCFD9; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--w); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; }
+a { color: #4F7896; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, .btn { border: 1px solid var(--g3); background: var(--w); border-radius: 18px; padding: 6px 14px; cursor: pointer; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+button:hover, .btn:hover { background: var(--g2); }
+button.pri { background: var(--blue); border-color: var(--blue); color: #fff; }
+button.on { background: var(--pale); border-color: var(--pale); }
+header.bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--g3); flex-wrap: wrap; }
+header.bar h1 { font-size: 18px; margin: 0 8px 0 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+header.bar .sp { flex: 1; }
+svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.chip { font-size: 11px; border: 1px dashed var(--sub); color: var(--sub); border-radius: 9px; padding: 0 7px; white-space: nowrap; }
+.muted { color: var(--sub); font-size: 13px; }
+dialog { border: 0; border-radius: 14px; padding: 18px; width: min(440px, 94vw); box-shadow: 0 6px 30px rgba(46, 54, 64, .25); color: var(--ink); }
+dialog::backdrop { background: rgba(46, 54, 64, .25); }
+dialog h2 { margin: 0 0 10px; font-size: 17px; }
+dialog label { display: block; font-size: 12px; color: var(--sub); margin-top: 8px; }
+dialog input, dialog select { width: 100%; border: 1px solid var(--g3); border-radius: 8px; padding: 7px 8px; background: var(--w); min-height: 36px; }
+dialog .row { display: flex; gap: 8px; } dialog .row > * { flex: 1; }
+dialog .mem { display: flex; flex-wrap: wrap; gap: 4px 10px; } dialog .mem label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink); margin: 0; } dialog .mem input { width: auto; min-height: 0; }
+dialog .act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.err { color: #B4442F; font-size: 13px; min-height: 1.3em; margin-top: 6px; }
+.dotc { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* ---- 画面の下の切り替えタブ。旧研究所のポータル（chat.html）の .rail・.tab と同じ見た目（高さ 54 px、アイコン 22 px と 10 px の文字、選択中は灰色の地と紫の文字）---- */
+body.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+body.app > header { flex: none; }
+body.app > main { flex: 1; min-height: 0; overflow-y: auto; align-self: stretch; max-width: none; padding-inline: max(14px, calc((100% - 1180px) / 2)); }
+nav.rail { flex: none; order: 99; display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 4px; height: calc(54px + env(safe-area-inset-bottom)); padding: 0 2px env(safe-area-inset-bottom); background: #f5f5f5; border-top: 1px solid #e0e0e0; }
+.tab { width: 72px; padding: 6px 0 4px; border: 0; border-radius: 8px; background: transparent; color: #616161; font-size: 10px; line-height: 1.2; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; min-height: 0; }
+.tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab:hover { background: #ebebeb; color: #242424; } .tab.on { background: #ebebeb; color: #5b5fc7; font-weight: 700; }
+@media (max-width: 760px) { nav.rail { justify-content: space-around; gap: 0; } .tab { flex: 1; width: auto; min-width: 0; padding: 4px 0; font-size: 9px; } .tab svg { width: 20px; height: 20px; } }
+
+/* ---- 数値のタイル（データ分析・入室の履歴）と、畳んだ「集計の方法」 ---- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.kpi { background: var(--g1); border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; min-width: 0; }
+.kpi > svg.ic { width: 30px; height: 30px; color: #5B86A6; }
+.kpi div { min-width: 0; } .kpi span { display: block; font-size: 12px; color: var(--sub); }
+.kpi b { display: block; font-size: 22px; line-height: 1.25; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .kpi b.s { font-size: 16px; } .kpi b small { font-size: 12.5px; font-weight: 500; color: var(--sub); margin-left: 3px; }
+details.how { font-size: 12.5px; color: var(--sub); margin: 8px 0 0; } details.how summary { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; } details.how summary svg.ic { width: 15px; height: 15px; } details.how ul { margin: 4px 0 0; padding-left: 20px; }
+
+/* ---- 公開版（tools/build_pages_newco.py が足す）：書き込みの UI を隠す ---- */
+.compose > *, #d_c { display: none !important; }
+.compose::before { content: "公開版は閲覧のみ（投稿・予約・取り消しはできない）"; color: var(--sub, #616161); font-size: 12px; }
+.ro-note { position: fixed; right: 8px; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 50; opacity: .9; pointer-events: none; font: 600 11px/20px "Segoe UI", "Noto Sans JP", sans-serif; color: #4f52b2; background: #f3f3fdee; border: 1px solid #c7caf0; border-radius: 12px; padding: 0 10px; }
+body.embed .ro-note { display: none; }
+body.offline::before { content: "公開サーバーに接続できない（作者の PC が止まっている）。時間をおいて開き直す。"; position: fixed; left: 0; right: 0; top: 0; z-index: 60; background: #fdf3d7; color: #5c4a00; font-size: 12px; padding: 6px 12px; text-align: center; }

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI カンパニー（新）</title><link rel="stylesheet" href="./newco.css">
+<style>
+main { padding-top: 14px; padding-bottom: 30px; }
+.lead { margin: 4px 0 16px; }
+.view { background: var(--g2); border-radius: 14px; padding: 10px; margin-bottom: 40px; }
+.view iframe { width: 100%; height: min(62vh, 620px); border: 0; border-radius: 10px; background: var(--g1); display: block; }
+.view .cap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.view h2, .tile h2 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.two { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.tile { background: var(--g2); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.tile ul { list-style: none; margin: 0; padding: 0; font-size: 13.5px; } .tile li { padding: 3px 0; display: flex; gap: 8px; align-items: baseline; }
+.tile li .t { color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.use { height: 10px; border-radius: 5px; background: var(--w); overflow: hidden; } .use i { display: block; height: 100%; background: var(--blue); }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; gap: 24px; } .view iframe { height: 52vh; } .view { margin-bottom: 24px; } }
+</style></head><body>
+<header class="bar"><h1 id="h"></h1><span class="muted">新研究所（研究都市と円弧の本館）の公開版（閲覧のみ）</span></header>
+<main>
+<p class="lead">AI カンパニー（新）は、新研究所の 3D、チャット、会議室の予約、データ分析、入室の履歴の 5 つの画面で構成する。会議室は全て予約制であり、dots が管理する。画面は、下のタブで切り替える。</p>
+<section class="view"><div class="cap"><h2 id="h3d"></h2><span class="sp" style="flex:1"></span><a class="btn" href="./3d/concepts.html?plan=di&live=1">全画面で開く</a><a class="btn" href="./3d/concepts.html?plan=d&live=1">研究都市を見る</a></div>
+<iframe title="新研究所の本館の内部（3D）" loading="lazy" src="./3d/concepts.html?plan=di&live=1"></iframe>
+<p class="muted" style="margin:6px 2px 0">予約の時間内は、予約者と参加者のキャラクターが予約の部屋の席に移る。</p></section>
+<div class="two">
+<section class="tile"><h2 id="hc"></h2><ul id="chat"></ul></section>
+<section class="tile"><h2 id="hr"></h2><div class="muted" id="useT"></div><div class="use"><i id="useB" style="width:0"></i></div><ul id="rs"></ul></section>
+<section class="tile"><h2 id="ha"></h2><div class="muted" id="anT"></div><div class="use"><i id="anB" style="width:0"></i></div><ul id="an"></ul></section>
+</div></main>
+<script type="module">
+import { $, esc, api, meta, hm, ic, nav } from './newco.js';
+$('#h').innerHTML = ic('lab') + 'AI カンパニー（新）'; nav('home');
+$('#h3d').innerHTML = ic('lab') + '新研究所の 3D（本館の内部）'; $('#hc').innerHTML = ic('chat') + 'チャット'; $('#hr').innerHTML = ic('cal') + '会議室の予約'; $('#ha').innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 15l5-5 4 3 7-8"/></svg>データ分析（混雑と販売）';
+const M = await meta();
+async function load() {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const a = d0 / 1000, { items = [], now } = await api(`reservations?from=${a}&to=${a + 86399}`);
+  const using = new Set(items.filter(x => x.start <= now && now < x.end).map(x => x.room)).size, n = M.rooms.length;
+  $('#useT').textContent = `今日の予約は ${items.length} 件。今、予約制の ${n} 室のうち ${using} 室が使用中である。`; $('#useB').style.width = (100 * using / n) + '%';
+  $('#rs').innerHTML = items.filter(x => x.end > now).sort((x, y) => x.start - y.start).slice(0, 5).map(x => `<li><span class="t">${hm(x.start)}〜${hm(x.end)}</span><span class="dotc" style="background:${M.P[x.by]?.color}"></span><span>${esc(M.R[x.room]?.name)}：${esc(x.title)}（${esc(M.P[x.by]?.name)}）</span></li>`).join('') || '<li class="muted">この後の予約は無い。</li>';
+  const { messages = [] } = await api('chat');
+  $('#chat').innerHTML = messages.slice(-4).map(m => `<li><span class="t">${hm(m.t)}</span><span class="dotc" style="background:${M.P[m.who]?.color}"></span><span>${esc(M.P[m.who]?.name)}：${esc(m.text)}</span></li>`).join('') || '<li class="muted">発言はまだ無い。</li>';
+  const A = await api('analytics'), P = A.places || [], tot = P.reduce((s, p) => s + p.n, 0), cap = P.reduce((s, p) => s + p.cap, 0);
+  $('#anT').textContent = `今、食堂・購買・カフェ・ラウンジ・会議室の ${P.length} か所に合計 ${tot} 人がいる（定員の合計 ${cap} 人）。`; $('#anB').style.width = (100 * tot / Math.max(1, cap)) + '%';
+  $('#an').innerHTML = [...P].sort((a, b) => b.ratio - a.ratio).slice(0, 4).filter(p => p.n).map(p => `<li><span class="t">${Math.round(p.ratio * 100)} %</span><span>${esc(p.name)}：${p.n} / ${p.cap} 人（${p.level}）</span></li>`).join('') || '<li class="muted">全ての場所が空いている。</li>';
+}
+load(); setInterval(load, 30000);
+</script></body></html>

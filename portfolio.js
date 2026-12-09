@@ -46,3 +46,12 @@ hd.setAttribute('role', 'button'); hd.tabIndex = 0; hd.title = 'AIラボとは�
 const open = () => setCard(() => ABOUT);
 hd.onclick = open; hd.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open());
 for (const t of ['pointerdown', 'pointerup']) hd.addEventListener(t, e => e.stopPropagation());   // 見出しを押しても 3D の画面を動かさない
+
+// 新しい「AI カンパニー（新）」の公開版（newco/。tools/build_pages_newco.py が作る写し）へ移るボタン。「研究所のデータ」（labdata.js の #ldb）の右に並べる
+st.textContent += `#nco{margin-left:6px;border:1px solid #5b5fc7;background:#5b5fc7;color:#fff;border-radius:12px;padding:0 10px;font:600 11px/20px "Segoe UI","Noto Sans JP",sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:3px;flex:none;white-space:nowrap}#nco:hover{background:#4f52b2}
+#chips{top:66px}body.tch #hd{flex-wrap:wrap;row-gap:4px}body.tch #chips{top:74px}`;   // 見出しが高くなるぶん、下の札（#chips）を下げる。スマホは見出しを 2 段にする
+const nco = document.createElement('a'); nco.id = 'nco'; nco.href = 'newco/'; nco.title = 'AI カンパニー（新）へ移動する';
+nco.innerHTML = '移動する<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+nco.onclick = e => e.stopPropagation();   // 見出し（#hd）の「とは？」を開かない
+for (const t of ['pointerdown', 'pointerup', 'keydown']) nco.addEventListener(t, e => e.stopPropagation());
+hd.appendChild(nco);

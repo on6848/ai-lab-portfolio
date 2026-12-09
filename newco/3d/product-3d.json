@@ -1,0 +1,5987 @@
+{
+  "version": 1,
+  "note": "商品名ごとの架空3D商品データ。形状はカテゴリ別のプロシージャルモデル。",
+  "count": 299,
+  "products": {
+    "product-1": {
+      "name": "塩バタークラッカー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "塩バタークラッカー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-2": {
+      "name": "チョコレートバー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "チョコレートバー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-3": {
+      "name": "ミックスナッツ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "ミックスナッツ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-4": {
+      "name": "ポテトチップス塩",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "ポテトチップス塩",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-5": {
+      "name": "ポテトチップスのり塩",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "ポテトチップスのり塩",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-6": {
+      "name": "ポテトチップスコンソメ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "ポテトチップスコンソメ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-7": {
+      "name": "ポテトチップス梅",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "ポテトチップス梅",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-8": {
+      "name": "ポテトチップス黒胡椒",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "ポテトチップス黒胡椒",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-9": {
+      "name": "ポップコーン塩",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "ポップコーン塩",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-10": {
+      "name": "ポップコーンキャラメル",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "ポップコーンキャラメル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-11": {
+      "name": "バタークッキー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "バタークッキー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-12": {
+      "name": "チョコチップクッキー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "チョコチップクッキー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-13": {
+      "name": "紅茶クッキー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "紅茶クッキー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-14": {
+      "name": "抹茶クッキー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "抹茶クッキー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-15": {
+      "name": "オートミールクッキー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "オートミールクッキー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-16": {
+      "name": "ビスケット",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "ビスケット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-17": {
+      "name": "全粒粉ビスケット",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "全粒粉ビスケット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-18": {
+      "name": "チョコウエハース",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "チョコウエハース",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-19": {
+      "name": "バニラウエハース",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "バニラウエハース",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-20": {
+      "name": "チーズクラッカー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "チーズクラッカー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-21": {
+      "name": "玄米せんべい",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "玄米せんべい",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-22": {
+      "name": "醤油せんべい",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "醤油せんべい",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-23": {
+      "name": "海苔せんべい",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "海苔せんべい",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-24": {
+      "name": "塩せんべい",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "塩せんべい",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-25": {
+      "name": "黒糖かりんとう",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "黒糖かりんとう",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-26": {
+      "name": "芋けんぴ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "芋けんぴ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-27": {
+      "name": "柿の種",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "柿の種",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-28": {
+      "name": "わさび柿の種",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "わさび柿の種",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-29": {
+      "name": "ミルクチョコレート",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "ミルクチョコレート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-30": {
+      "name": "ビターチョコレート",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "ビターチョコレート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-31": {
+      "name": "ホワイトチョコレート",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "ホワイトチョコレート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-32": {
+      "name": "抹茶チョコレート",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "抹茶チョコレート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-33": {
+      "name": "アーモンドチョコ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "アーモンドチョコ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-34": {
+      "name": "マシュマロ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "マシュマロ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-35": {
+      "name": "グミぶどう",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "グミぶどう",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-36": {
+      "name": "グミレモン",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "グミレモン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-37": {
+      "name": "グミソーダ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "グミソーダ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-38": {
+      "name": "グミ梅",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "グミ梅",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-39": {
+      "name": "ラムネ菓子",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "ラムネ菓子",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-40": {
+      "name": "ミントタブレット",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "ミントタブレット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-41": {
+      "name": "レモンタブレット",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "レモンタブレット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-42": {
+      "name": "キャラメル",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "キャラメル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-43": {
+      "name": "塩キャラメル",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "塩キャラメル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-44": {
+      "name": "ミルク飴",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "ミルク飴",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-45": {
+      "name": "梅飴",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "梅飴",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-46": {
+      "name": "羊羹ひとくち",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "羊羹ひとくち",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-47": {
+      "name": "どら焼き",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "どら焼き",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-48": {
+      "name": "あんぱん",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "あんぱん",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-49": {
+      "name": "ミニバウムクーヘン",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "ミニバウムクーヘン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-50": {
+      "name": "ミニドーナツ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "ミニドーナツ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-51": {
+      "name": "フィナンシェ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "フィナンシェ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-52": {
+      "name": "マドレーヌ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "マドレーヌ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-53": {
+      "name": "ワッフルバー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "ワッフルバー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-54": {
+      "name": "エナジーバー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "エナジーバー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-55": {
+      "name": "プロテインバー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "プロテインバー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-56": {
+      "name": "大豆バー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "大豆バー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-57": {
+      "name": "ドライマンゴー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "ドライマンゴー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-58": {
+      "name": "ドライいちじく",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "ドライいちじく",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-59": {
+      "name": "干し梅",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "干し梅",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-60": {
+      "name": "焼き芋チップス",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "焼き芋チップス",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-61": {
+      "name": "バナナチップス",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "バナナチップス",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-62": {
+      "name": "ココアビスケット",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "ココアビスケット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-63": {
+      "name": "チーズスナック",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "チーズスナック",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-64": {
+      "name": "コーンスナック",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "コーンスナック",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-65": {
+      "name": "えびせん",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "えびせん",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-66": {
+      "name": "小魚アーモンド",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "小魚アーモンド",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-67": {
+      "name": "枝豆スナック",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "枝豆スナック",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-68": {
+      "name": "そら豆チップス",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "そら豆チップス",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-69": {
+      "name": "野菜チップス",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "野菜チップス",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-70": {
+      "name": "ごま団子風菓子",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "ごま団子風菓子",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-71": {
+      "name": "きなこ餅菓子",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "きなこ餅菓子",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-72": {
+      "name": "黒ごまプリン",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "黒ごまプリン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-73": {
+      "name": "カスタードプリン",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "カスタードプリン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-74": {
+      "name": "ゼリーぶどう",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "ゼリーぶどう",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-75": {
+      "name": "ゼリーみかん",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "ゼリーみかん",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-76": {
+      "name": "ヨーグルト風グミ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "ヨーグルト風グミ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-77": {
+      "name": "ナッツ&ドライフルーツ",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "ナッツ&ドライフルーツ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-78": {
+      "name": "塩豆",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "塩豆",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-79": {
+      "name": "甘納豆",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "甘納豆",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-80": {
+      "name": "塩味クラッカー",
+      "category": "お菓子",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#7b4fb0",
+      "label": "塩味クラッカー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-81": {
+      "name": "炭酸水",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "炭酸水",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-82": {
+      "name": "レモン炭酸水",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "レモン炭酸水",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-83": {
+      "name": "グレープ炭酸水",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "グレープ炭酸水",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-84": {
+      "name": "無糖アイスティー",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#d97757",
+      "label": "無糖アイスティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-85": {
+      "name": "レモンティー",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "レモンティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-86": {
+      "name": "ミルクティー",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "ミルクティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-87": {
+      "name": "緑茶",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "緑茶",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-88": {
+      "name": "ほうじ茶",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "ほうじ茶",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-89": {
+      "name": "玄米茶",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#d97757",
+      "label": "玄米茶",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-90": {
+      "name": "麦茶",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "麦茶",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-91": {
+      "name": "烏龍茶",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "烏龍茶",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-92": {
+      "name": "ジャスミン茶",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "ジャスミン茶",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-93": {
+      "name": "紅茶",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "紅茶",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-94": {
+      "name": "無糖コーヒー",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#d97757",
+      "label": "無糖コーヒー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-95": {
+      "name": "微糖コーヒー",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "微糖コーヒー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-96": {
+      "name": "カフェラテ",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "カフェラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-97": {
+      "name": "カフェモカ",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "カフェモカ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-98": {
+      "name": "ココア",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "ココア",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-99": {
+      "name": "ミルク",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#d97757",
+      "label": "ミルク",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-100": {
+      "name": "豆乳",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "豆乳",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-101": {
+      "name": "オレンジジュース",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "オレンジジュース",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-102": {
+      "name": "りんごジュース",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "りんごジュース",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-103": {
+      "name": "ぶどうジュース",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "ぶどうジュース",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-104": {
+      "name": "野菜ジュース",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#d97757",
+      "label": "野菜ジュース",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-105": {
+      "name": "トマトジュース",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "トマトジュース",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-106": {
+      "name": "グレープフルーツジュース",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "グレープフルーツジュース",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-107": {
+      "name": "スポーツドリンク",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "スポーツドリンク",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-108": {
+      "name": "レモンスポーツドリンク",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "レモンスポーツドリンク",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-109": {
+      "name": "エネルギードリンク",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 260,
+      "color": "#d97757",
+      "label": "エネルギードリンク",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-110": {
+      "name": "ゼロカロリーエネルギー",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 260,
+      "color": "#8a6444",
+      "label": "ゼロカロリーエネルギー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-111": {
+      "name": "ビタミン飲料",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "ビタミン飲料",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-112": {
+      "name": "乳酸菌飲料",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "乳酸菌飲料",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-113": {
+      "name": "ヨーグルトドリンク",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "ヨーグルトドリンク",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-114": {
+      "name": "水",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#d97757",
+      "label": "水",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-115": {
+      "name": "硬水",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "硬水",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-116": {
+      "name": "ミネラルウォーター大",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "ミネラルウォーター大",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-117": {
+      "name": "ココナッツウォーター",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "ココナッツウォーター",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-118": {
+      "name": "ジンジャーエール",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "ジンジャーエール",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-119": {
+      "name": "コーラ",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#d97757",
+      "label": "コーラ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-120": {
+      "name": "ゼロコーラ",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "ゼロコーラ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-121": {
+      "name": "サイダー",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "サイダー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-122": {
+      "name": "メロンソーダ",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "メロンソーダ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-123": {
+      "name": "クラフトレモネード",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "クラフトレモネード",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-124": {
+      "name": "梅ソーダ",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#d97757",
+      "label": "梅ソーダ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-125": {
+      "name": "ゆずドリンク",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "ゆずドリンク",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-126": {
+      "name": "甘酒",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#4fb3c9",
+      "label": "甘酒",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-127": {
+      "name": "抹茶ラテ",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "抹茶ラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-128": {
+      "name": "ほうじ茶ラテ",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#3f7fb5",
+      "label": "ほうじ茶ラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-129": {
+      "name": "プロテイン飲料",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 260,
+      "color": "#d97757",
+      "label": "プロテイン飲料",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-130": {
+      "name": "経口補水液",
+      "category": "飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 150,
+      "color": "#8a6444",
+      "label": "経口補水液",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-131": {
+      "name": "リングノート",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 220,
+      "color": "#4f79a8",
+      "label": "リングノート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-132": {
+      "name": "方眼ノート",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 220,
+      "color": "#d97757",
+      "label": "方眼ノート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-133": {
+      "name": "横罫ノート",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 220,
+      "color": "#e8b84a",
+      "label": "横罫ノート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-134": {
+      "name": "無地ノート",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 220,
+      "color": "#5f9e57",
+      "label": "無地ノート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-135": {
+      "name": "メモ帳",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#7b4fb0",
+      "label": "メモ帳",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-136": {
+      "name": "レポート用紙",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#4f79a8",
+      "label": "レポート用紙",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-137": {
+      "name": "コピー用紙A4",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 380,
+      "color": "#d97757",
+      "label": "コピー用紙A4",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-138": {
+      "name": "コピー用紙A3",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 380,
+      "color": "#e8b84a",
+      "label": "コピー用紙A3",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-139": {
+      "name": "付箋セット",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#5f9e57",
+      "label": "付箋セット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-140": {
+      "name": "大型付箋",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#7b4fb0",
+      "label": "大型付箋",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-141": {
+      "name": "透明付箋",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#4f79a8",
+      "label": "透明付箋",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-142": {
+      "name": "油性ペン黒",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#d97757",
+      "label": "油性ペン黒",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-143": {
+      "name": "油性ペンカラー",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#e8b84a",
+      "label": "油性ペンカラー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-144": {
+      "name": "水性サインペン",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#5f9e57",
+      "label": "水性サインペン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-145": {
+      "name": "蛍光ペンセット",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#7b4fb0",
+      "label": "蛍光ペンセット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-146": {
+      "name": "ボールペン黒",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#4f79a8",
+      "label": "ボールペン黒",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-147": {
+      "name": "ボールペン青",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#d97757",
+      "label": "ボールペン青",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-148": {
+      "name": "ボールペン赤",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#e8b84a",
+      "label": "ボールペン赤",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-149": {
+      "name": "シャープペンシル",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#5f9e57",
+      "label": "シャープペンシル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-150": {
+      "name": "替芯0.5mm",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#7b4fb0",
+      "label": "替芯0.5mm",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-151": {
+      "name": "鉛筆セット",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#4f79a8",
+      "label": "鉛筆セット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-152": {
+      "name": "消しゴム",
+      "category": "文房具",
+      "shape": "box",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#d97757",
+      "label": "消しゴム",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-153": {
+      "name": "定規15cm",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 220,
+      "color": "#e8b84a",
+      "label": "定規15cm",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-154": {
+      "name": "三角定規",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 220,
+      "color": "#5f9e57",
+      "label": "三角定規",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-155": {
+      "name": "はさみ",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 220,
+      "color": "#7b4fb0",
+      "label": "はさみ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-156": {
+      "name": "カッター",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#4f79a8",
+      "label": "カッター",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-157": {
+      "name": "カッター替刃",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 380,
+      "color": "#d97757",
+      "label": "カッター替刃",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-158": {
+      "name": "スティックのり",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#e8b84a",
+      "label": "スティックのり",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-159": {
+      "name": "ホチキス",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 140,
+      "color": "#5f9e57",
+      "label": "ホチキス",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-160": {
+      "name": "ホチキス針",
+      "category": "文房具",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 380,
+      "color": "#7b4fb0",
+      "label": "ホチキス針",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-161": {
+      "name": "USB-C充電ケーブル",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 980,
+      "color": "#7e8891",
+      "label": "USB-C充電ケーブル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-162": {
+      "name": "USB-A変換アダプター",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 980,
+      "color": "#4f79a8",
+      "label": "USB-A変換アダプター",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-163": {
+      "name": "HDMIケーブル",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 980,
+      "color": "#5f9e57",
+      "label": "HDMIケーブル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-164": {
+      "name": "LANケーブル",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 980,
+      "color": "#d97757",
+      "label": "LANケーブル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-165": {
+      "name": "乾電池単3・4本",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#c0603f",
+      "label": "乾電池単3・4本",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-166": {
+      "name": "乾電池単4・4本",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#7e8891",
+      "label": "乾電池単4・4本",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-167": {
+      "name": "ボタン電池セット",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#4f79a8",
+      "label": "ボタン電池セット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-168": {
+      "name": "保護メガネ",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 300,
+      "color": "#5f9e57",
+      "label": "保護メガネ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-169": {
+      "name": "使い捨て手袋",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 300,
+      "color": "#d97757",
+      "label": "使い捨て手袋",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-170": {
+      "name": "マスク50枚",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 300,
+      "color": "#c0603f",
+      "label": "マスク50枚",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-171": {
+      "name": "耳栓",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#7e8891",
+      "label": "耳栓",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-172": {
+      "name": "精密ドライバー",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#4f79a8",
+      "label": "精密ドライバー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-173": {
+      "name": "六角レンチセット",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#5f9e57",
+      "label": "六角レンチセット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-174": {
+      "name": "結束バンド",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#d97757",
+      "label": "結束バンド",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-175": {
+      "name": "絶縁テープ",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#c0603f",
+      "label": "絶縁テープ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-176": {
+      "name": "ラベルシール",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#7e8891",
+      "label": "ラベルシール",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-177": {
+      "name": "油性ラベルペン",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#4f79a8",
+      "label": "油性ラベルペン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-178": {
+      "name": "ノギス",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 980,
+      "color": "#5f9e57",
+      "label": "ノギス",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-179": {
+      "name": "小型LEDライト",
+      "category": "研究用品",
+      "shape": "tool",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#d97757",
+      "label": "小型LEDライト",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-180": {
+      "name": "静電気防止リストストラップ",
+      "category": "研究用品",
+      "shape": "pouch",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#c0603f",
+      "label": "静電気防止リストストラップ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-181": {
+      "name": "鮭",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "鮭",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-182": {
+      "name": "梅",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "梅",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-183": {
+      "name": "昆布",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#5f9e57",
+      "label": "昆布",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-184": {
+      "name": "ツナマヨ",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "ツナマヨ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-185": {
+      "name": "明太子",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "明太子",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-186": {
+      "name": "おかか",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "おかか",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-187": {
+      "name": "高菜",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "高菜",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-188": {
+      "name": "塩むすび",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#5f9e57",
+      "label": "塩むすび",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-189": {
+      "name": "鶏そぼろ",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "鶏そぼろ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-190": {
+      "name": "焼きおにぎり",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "焼きおにぎり",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-191": {
+      "name": "きつねうどん",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "きつねうどん",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-192": {
+      "name": "天ぷらそば",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "天ぷらそば",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-193": {
+      "name": "醤油焼きそば",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#5f9e57",
+      "label": "醤油焼きそば",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-194": {
+      "name": "塩焼きそば",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "塩焼きそば",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-195": {
+      "name": "シーフードヌードル",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "シーフードヌードル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-196": {
+      "name": "味噌コーンラーメン",
+      "category": "食品",
+      "shape": "bowl",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#d97757",
+      "label": "味噌コーンラーメン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-197": {
+      "name": "担々麺",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "担々麺",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-198": {
+      "name": "酸辣湯麺",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#5f9e57",
+      "label": "酸辣湯麺",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-199": {
+      "name": "カレーうどん",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "カレーうどん",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-200": {
+      "name": "わかめそば",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "わかめそば",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-201": {
+      "name": "豚骨焼きラーメン",
+      "category": "食品",
+      "shape": "bowl",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#d97757",
+      "label": "豚骨焼きラーメン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-202": {
+      "name": "野菜ちゃんぽん",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "野菜ちゃんぽん",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-203": {
+      "name": "鴨だしそば",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#5f9e57",
+      "label": "鴨だしそば",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-204": {
+      "name": "カップナポリタン",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "カップナポリタン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-205": {
+      "name": "ごま豆乳うどん",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "ごま豆乳うどん",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-206": {
+      "name": "鮭のり弁当",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "鮭のり弁当",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-207": {
+      "name": "鶏照り焼き弁当",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "鶏照り焼き弁当",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-208": {
+      "name": "季節の野菜弁当",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#5f9e57",
+      "label": "季節の野菜弁当",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-209": {
+      "name": "豚生姜焼き弁当",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#c0603f",
+      "label": "豚生姜焼き弁当",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-210": {
+      "name": "幕の内弁当",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#8a6444",
+      "label": "幕の内弁当",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-211": {
+      "name": "ミートソースパスタ",
+      "category": "食品",
+      "shape": "bowl",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#d97757",
+      "label": "ミートソースパスタ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-212": {
+      "name": "明太クリームパスタ",
+      "category": "食品",
+      "shape": "bowl",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#e8b84a",
+      "label": "明太クリームパスタ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-213": {
+      "name": "きのこ和風パスタ",
+      "category": "食品",
+      "shape": "bowl",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#5f9e57",
+      "label": "きのこ和風パスタ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-214": {
+      "name": "醤油ラーメン",
+      "category": "食品",
+      "shape": "bowl",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#d97757",
+      "label": "醤油ラーメン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-215": {
+      "name": "味噌ラーメン",
+      "category": "食品",
+      "shape": "bowl",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#e8b84a",
+      "label": "味噌ラーメン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-216": {
+      "name": "塩ラーメン",
+      "category": "食品",
+      "shape": "bowl",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#5f9e57",
+      "label": "塩ラーメン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-217": {
+      "name": "ミネストローネ",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "ミネストローネ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-218": {
+      "name": "コーンポタージュ",
+      "category": "食品",
+      "shape": "tray",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "コーンポタージュ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-219": {
+      "name": "わかめスープ",
+      "category": "食品",
+      "shape": "cup",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 320,
+      "color": "#5f9e57",
+      "label": "わかめスープ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-220": {
+      "name": "オニオンスープ",
+      "category": "食品",
+      "shape": "cup",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 320,
+      "color": "#c0603f",
+      "label": "オニオンスープ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-221": {
+      "name": "参鶏湯風スープ",
+      "category": "食品",
+      "shape": "cup",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 320,
+      "color": "#8a6444",
+      "label": "参鶏湯風スープ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-222": {
+      "name": "本日のドリップコーヒー",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#8a6444",
+      "label": "本日のドリップコーヒー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-223": {
+      "name": "アイスコーヒー",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#5f9e57",
+      "label": "アイスコーヒー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-224": {
+      "name": "エスプレッソ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 380,
+      "color": "#d97757",
+      "label": "エスプレッソ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-225": {
+      "name": "アメリカーノ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 380,
+      "color": "#4fb3c9",
+      "label": "アメリカーノ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-226": {
+      "name": "カフェラテ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#4f3024",
+      "label": "カフェラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-227": {
+      "name": "アイスカフェラテ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#8a6444",
+      "label": "アイスカフェラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-228": {
+      "name": "カプチーノ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#5f9e57",
+      "label": "カプチーノ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-229": {
+      "name": "キャラメルマキアート",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#d97757",
+      "label": "キャラメルマキアート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-230": {
+      "name": "モカ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#4fb3c9",
+      "label": "モカ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-231": {
+      "name": "ディカフェラテ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#4f3024",
+      "label": "ディカフェラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-232": {
+      "name": "抹茶ラテ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#8a6444",
+      "label": "抹茶ラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-233": {
+      "name": "ほうじ茶ラテ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#5f9e57",
+      "label": "ほうじ茶ラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-234": {
+      "name": "チャイティーラテ",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#d97757",
+      "label": "チャイティーラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-235": {
+      "name": "アールグレイティー",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#4fb3c9",
+      "label": "アールグレイティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-236": {
+      "name": "カモミールティー",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#4f3024",
+      "label": "カモミールティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-237": {
+      "name": "ゆずシトラスティー",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#8a6444",
+      "label": "ゆずシトラスティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-238": {
+      "name": "アイスブラックティー",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#5f9e57",
+      "label": "アイスブラックティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-239": {
+      "name": "ベリーハーブティー",
+      "category": "カフェ飲料",
+      "shape": "bottle",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 480,
+      "color": "#d97757",
+      "label": "ベリーハーブティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-240": {
+      "name": "バニラクリームフローズン",
+      "category": "カフェ飲料",
+      "shape": "cup",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 620,
+      "color": "#4fb3c9",
+      "label": "バニラクリームフローズン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-241": {
+      "name": "ダークモカチップフローズン",
+      "category": "カフェ飲料",
+      "shape": "cup",
+      "size": {
+        "w": 0.28,
+        "h": 0.62,
+        "d": 0.18
+      },
+      "material": "plastic",
+      "price": 620,
+      "color": "#4f3024",
+      "label": "ダークモカチップフローズン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-242": {
+      "name": "ニューヨークチーズケーキ",
+      "category": "カフェ菓子",
+      "shape": "cake",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 520,
+      "color": "#e8b84a",
+      "label": "ニューヨークチーズケーキ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-243": {
+      "name": "抹茶パウンドケーキ",
+      "category": "カフェ菓子",
+      "shape": "cake",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 520,
+      "color": "#8a6444",
+      "label": "抹茶パウンドケーキ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-244": {
+      "name": "チョコレートスコーン",
+      "category": "カフェ菓子",
+      "shape": "pastry",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 360,
+      "color": "#d97757",
+      "label": "チョコレートスコーン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-245": {
+      "name": "シナモンロール",
+      "category": "カフェ菓子",
+      "shape": "pastry",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 360,
+      "color": "#7b4fb0",
+      "label": "シナモンロール",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-246": {
+      "name": "ベリーのブリスバー",
+      "category": "カフェ菓子",
+      "shape": "pastry",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 360,
+      "color": "#c0603f",
+      "label": "ベリーのブリスバー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-247": {
+      "name": "塩キャラメルクッキー",
+      "category": "カフェ菓子",
+      "shape": "pastry",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 360,
+      "color": "#e8b84a",
+      "label": "塩キャラメルクッキー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-248": {
+      "name": "バナナブレッド",
+      "category": "カフェ菓子",
+      "shape": "pastry",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 360,
+      "color": "#8a6444",
+      "label": "バナナブレッド",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-249": {
+      "name": "ナッツブラウニー",
+      "category": "カフェ菓子",
+      "shape": "pastry",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 520,
+      "color": "#d97757",
+      "label": "ナッツブラウニー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-250": {
+      "name": "ハムチーズクロワッサン",
+      "category": "カフェ朝食",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 420,
+      "color": "#8a6444",
+      "label": "ハムチーズクロワッサン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-251": {
+      "name": "たまごサンド",
+      "category": "カフェ朝食",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 380,
+      "color": "#d97757",
+      "label": "たまごサンド",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-252": {
+      "name": "ベーコンエッグマフィン",
+      "category": "カフェ朝食",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 450,
+      "color": "#e8b84a",
+      "label": "ベーコンエッグマフィン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-253": {
+      "name": "ヨーグルトとグラノーラ",
+      "category": "カフェ朝食",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 360,
+      "color": "#5f9e57",
+      "label": "ヨーグルトとグラノーラ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-254": {
+      "name": "バナナブレッド朝食プレート",
+      "category": "カフェ朝食",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 400,
+      "color": "#c0603f",
+      "label": "バナナブレッド朝食プレート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-255": {
+      "name": "朝のスコーン",
+      "category": "カフェ朝食",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 320,
+      "color": "#8a6444",
+      "label": "朝のスコーン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-256": {
+      "name": "シングルオリジン・ハンドドリップ",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 650,
+      "color": "#d97757",
+      "label": "シングルオリジン・ハンドドリップ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-257": {
+      "name": "季節のフルーツティー",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 620,
+      "color": "#e8b84a",
+      "label": "季節のフルーツティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-258": {
+      "name": "アフォガート",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 680,
+      "color": "#5f9e57",
+      "label": "アフォガート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-259": {
+      "name": "スパイスチャイ",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#c0603f",
+      "label": "スパイスチャイ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-260": {
+      "name": "ノンアルコール・ハーブソーダ",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 600,
+      "color": "#8a6444",
+      "label": "ノンアルコール・ハーブソーダ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-261": {
+      "name": "抹茶エスプレッソトニック",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 650,
+      "color": "#d97757",
+      "label": "抹茶エスプレッソトニック",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-262": {
+      "name": "季節野菜のオープンサンド",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 780,
+      "color": "#e8b84a",
+      "label": "季節野菜のオープンサンド",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-263": {
+      "name": "スモークサーモンのベーグル",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 880,
+      "color": "#5f9e57",
+      "label": "スモークサーモンのベーグル",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-264": {
+      "name": "ミニキッシュとサラダ",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 820,
+      "color": "#c0603f",
+      "label": "ミニキッシュとサラダ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-265": {
+      "name": "眺望カフェ・デザートプレート",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 980,
+      "color": "#8a6444",
+      "label": "眺望カフェ・デザートプレート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-266": {
+      "name": "スカイ・ペアリングセット",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#d97757",
+      "label": "スカイ・ペアリングセット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-267": {
+      "name": "ミーティングポットセット",
+      "category": "スカイカフェ",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "ミーティングポットセット",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-268": {
+      "name": "桜えびと春野菜のかき揚げ定食",
+      "category": "季節限定（社員食堂・春）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 780,
+      "color": "#5f9e57",
+      "label": "桜えびと春野菜のかき揚げ定食",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-269": {
+      "name": "筍ご飯と菜の花の味噌汁",
+      "category": "季節限定（社員食堂・春）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 680,
+      "color": "#c0603f",
+      "label": "筍ご飯と菜の花の味噌汁",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-270": {
+      "name": "いちごミルクティー",
+      "category": "季節限定（カフェテリア・春）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 520,
+      "color": "#8a6444",
+      "label": "いちごミルクティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-271": {
+      "name": "桜あんバタートースト",
+      "category": "季節限定（カフェテリア・春）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 480,
+      "color": "#d97757",
+      "label": "桜あんバタートースト",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-272": {
+      "name": "桜もち風どら焼き",
+      "category": "季節限定（購買・春）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "桜もち風どら焼き",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-273": {
+      "name": "春のレモン炭酸水",
+      "category": "季節限定（購買・春）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 150,
+      "color": "#5f9e57",
+      "label": "春のレモン炭酸水",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-274": {
+      "name": "桜と抹茶のアフタヌーンプレート",
+      "category": "季節限定（スカイカフェ・春）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 1100,
+      "color": "#c0603f",
+      "label": "桜と抹茶のアフタヌーンプレート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-275": {
+      "name": "春風ハーブティー",
+      "category": "季節限定（スカイカフェ・春）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 680,
+      "color": "#8a6444",
+      "label": "春風ハーブティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-276": {
+      "name": "冷やし担々麺",
+      "category": "季節限定（社員食堂・夏）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 720,
+      "color": "#d97757",
+      "label": "冷やし担々麺",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-277": {
+      "name": "夏野菜の彩りカレー",
+      "category": "季節限定（社員食堂・夏）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 760,
+      "color": "#e8b84a",
+      "label": "夏野菜の彩りカレー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-278": {
+      "name": "コールドブリュー・シトラス",
+      "category": "季節限定（カフェテリア・夏）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#5f9e57",
+      "label": "コールドブリュー・シトラス",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-279": {
+      "name": "マンゴーヨーグルトフラッペ",
+      "category": "季節限定（カフェテリア・夏）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 620,
+      "color": "#c0603f",
+      "label": "マンゴーヨーグルトフラッペ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-280": {
+      "name": "塩レモンゼリー",
+      "category": "季節限定（購買・夏）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 160,
+      "color": "#8a6444",
+      "label": "塩レモンゼリー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-281": {
+      "name": "凍らせて飲むスポーツドリンク",
+      "category": "季節限定（購買・夏）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 190,
+      "color": "#d97757",
+      "label": "凍らせて飲むスポーツドリンク",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-282": {
+      "name": "桃と紅茶のパフェ",
+      "category": "季節限定（スカイカフェ・夏）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 1050,
+      "color": "#e8b84a",
+      "label": "桃と紅茶のパフェ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-283": {
+      "name": "ブルーシトラスソーダ",
+      "category": "季節限定（スカイカフェ・夏）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 650,
+      "color": "#5f9e57",
+      "label": "ブルーシトラスソーダ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-284": {
+      "name": "きのこと秋鮭の炊き込み定食",
+      "category": "季節限定（社員食堂・秋）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 820,
+      "color": "#c0603f",
+      "label": "きのこと秋鮭の炊き込み定食",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-285": {
+      "name": "かぼちゃクリームパスタ",
+      "category": "季節限定（社員食堂・秋）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 780,
+      "color": "#8a6444",
+      "label": "かぼちゃクリームパスタ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-286": {
+      "name": "パンプキンスパイスラテ",
+      "category": "季節限定（カフェテリア・秋）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 560,
+      "color": "#d97757",
+      "label": "パンプキンスパイスラテ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-287": {
+      "name": "焼きりんごシナモンティー",
+      "category": "季節限定（カフェテリア・秋）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 520,
+      "color": "#e8b84a",
+      "label": "焼きりんごシナモンティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-288": {
+      "name": "焼き芋チップス季節袋",
+      "category": "季節限定（購買・秋）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 220,
+      "color": "#5f9e57",
+      "label": "焼き芋チップス季節袋",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-289": {
+      "name": "和栗モンブランプリン",
+      "category": "季節限定（購買・秋）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 280,
+      "color": "#c0603f",
+      "label": "和栗モンブランプリン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-290": {
+      "name": "栗とカシスのデザートプレート",
+      "category": "季節限定（スカイカフェ・秋）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 1120,
+      "color": "#8a6444",
+      "label": "栗とカシスのデザートプレート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-291": {
+      "name": "秋のシングルオリジン",
+      "category": "季節限定（スカイカフェ・秋）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 720,
+      "color": "#d97757",
+      "label": "秋のシングルオリジン",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-292": {
+      "name": "生姜焼きと根菜の温定食",
+      "category": "季節限定（社員食堂・冬）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 820,
+      "color": "#e8b84a",
+      "label": "生姜焼きと根菜の温定食",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-293": {
+      "name": "冬野菜のクリームシチュー",
+      "category": "季節限定（社員食堂・冬）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 700,
+      "color": "#5f9e57",
+      "label": "冬野菜のクリームシチュー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-294": {
+      "name": "ホワイトモカ",
+      "category": "季節限定（カフェテリア・冬）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 580,
+      "color": "#c0603f",
+      "label": "ホワイトモカ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-295": {
+      "name": "ゆずジンジャーティー",
+      "category": "季節限定（カフェテリア・冬）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 520,
+      "color": "#8a6444",
+      "label": "ゆずジンジャーティー",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-296": {
+      "name": "濃厚チョコまんじゅう",
+      "category": "季節限定（購買・冬）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 190,
+      "color": "#d97757",
+      "label": "濃厚チョコまんじゅう",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    },
+    "product-297": {
+      "name": "ホットゆずドリンク",
+      "category": "季節限定（購買・冬）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 180,
+      "color": "#e8b84a",
+      "label": "ホットゆずドリンク",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0.04
+      }
+    },
+    "product-298": {
+      "name": "焼きりんごとバニラの温デザート",
+      "category": "季節限定（スカイカフェ・冬）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 1080,
+      "color": "#5f9e57",
+      "label": "焼きりんごとバニラの温デザート",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": -0.04
+      }
+    },
+    "product-299": {
+      "name": "冬のスパイス・ハンドドリップ",
+      "category": "季節限定（スカイカフェ・冬）",
+      "shape": "bag",
+      "size": {
+        "w": 0.28,
+        "h": 0.34,
+        "d": 0.18
+      },
+      "material": "matte-card",
+      "price": 720,
+      "color": "#c0603f",
+      "label": "冬のスパイス・ハンドドリップ",
+      "labelScale": 0.012,
+      "placement": {
+        "shelfFacing": true,
+        "upright": true,
+        "rotationY": 0
+      }
+    }
+  }
+}
