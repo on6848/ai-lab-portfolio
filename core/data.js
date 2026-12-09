@@ -62,7 +62,7 @@ const setMode = (cls, txt) => { const e = $('mode'); e.className = 'chip ' + cls
 let msgOk = null; const CHIP = { run: 0, unk: 0 }; let agentsAvailable = STATIC ? null : true;
 function refreshChip() {
   if (STATIC) {
-    if (agentsAvailable === null) return setMode('demo', '接続確認中…');
+    if (agentsAvailable === null) return setMode('loading', '接続確認中…');
     if (!agentsAvailable) return setMode('demo', 'おやすみ中（PCに接続できません）');
     return setMode('live', `実データ（サブエージェント実行中 ${CHIP.run}${overflow ? `、うち表示 ${[...subs.values()].filter(c => c.stage !== 'leaving' && c.sv.state !== 'unknown').length}` : ''}${CHIP.unk ? `、不明 ${CHIP.unk}` : ''}）`);
   }
@@ -87,7 +87,9 @@ let lastTs = 0, firstPoll = true, pt;
 async function poll() {
   try { const r = await apiFetch('/api/messages', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json(); if (!PUB) state.act = d.activity || {}; state.msgs = d.messages || [];
     const fresh = state.msgs.filter(m => m.ts > lastTs); if (fresh.length) lastTs = fresh.at(-1).ts;
-    apply(); if (firstPoll) { state.ev = state.msgs.slice(-6).reverse(); panel(); firstPoll = false; } else fresh.slice(-4).forEach((m, i) => setTimeout(() => handoff(m), i * 1200));
+    apply(); if (PUB) { state.ev = state.msgs.slice(-50).reverse(); panel(); firstPoll = false; }
+    else if (firstPoll) { state.ev = state.msgs.slice(-6).reverse(); panel(); firstPoll = false; }
+    else fresh.slice(-4).forEach((m, i) => setTimeout(() => handoff(m), i * 1200));
     msgOk = true; refreshChip();
   } catch (e) { msgOk = false; refreshChip(); }
 }
@@ -121,7 +123,7 @@ else if (STATIC) {
   let syncing = false, boardAt = 0;
   const syncLive = async () => {
     if (syncing) return; syncing = true;
-    try { await pollAgents(); if (agentsAvailable) { await pollLife(); if (Date.now() - boardAt > 30000) { boardAt = Date.now(); await pollBoard(); } } }
+    try { await pollAgents(); if (agentsAvailable) { await poll(); await pollLife(); if (Date.now() - boardAt > 30000) { boardAt = Date.now(); await pollBoard(); } } }
     finally { syncing = false; }
   };
   syncLive(); pt = setInterval(syncLive, 5000);

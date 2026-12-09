@@ -34,6 +34,10 @@ body.act #cv{outline:3px solid #2f7de1;outline-offset:-3px}
 body.embed #hd{display:none}
 #chips{position:fixed;left:12px;top:54px;display:flex;gap:6px;align-items:center}
 .chip{font-size:11px;font-weight:600;border-radius:12px;padding:3px 10px;background:#fff;border:1px solid var(--line);color:var(--sub)}
+.chip.loading{position:relative;display:inline-flex;align-items:center;gap:6px;overflow:hidden}
+.chip.loading::before{content:"";width:9px;height:9px;flex:0 0 9px;border:2px solid #d5dde5;border-top-color:var(--blue);border-radius:50%;animation:sp .85s linear infinite}
+.chip.loading::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent 0 30%,var(--cyan) 45% 65%,transparent 80%);background-size:200% 100%;animation:loadline 1.2s ease-in-out infinite}
+@keyframes loadline{from{background-position:100% 0}to{background-position:-100% 0}}
 .chip.live{color:#1b7f6b;border-color:#bfe3d8}.chip.demo{background:var(--org);border-color:var(--org);color:#fff;font-size:13px;padding:4px 14px}.chip.err{background:#d64545;border-color:#d64545;color:#fff;font-size:12px}
 #btns{position:fixed;right:6px;bottom:calc(6px + var(--sh,0px));z-index:5;flex-direction:column}#btns.row{flex-direction:row}#btns.grid{display:grid!important;grid-template-columns:44px 44px}
 #btns{display:flex;gap:0}#btns button{position:relative;width:44px;height:44px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
@@ -75,10 +79,11 @@ body.tch #card{left:0;right:0;top:auto;bottom:0;width:100%;max-height:none;borde
 body.tch #card .grab{display:block;position:absolute;left:0;right:0;top:0;height:22px}body.tch #card .grab::after{content:"";position:absolute;left:50%;top:7px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#cfd8e2}
 body.tch #card .grab{touch-action:none}body.tch #card h3{margin-top:2px}body.tch #card.sm{max-height:136px;overflow:hidden}body.tch #card.sm .row:nth-of-type(n+3){display:none}body.tch #card.lg{max-height:62vh;overflow:auto;touch-action:pan-y}
 body.tch .chip.demo{font-size:12px}
+@media (prefers-reduced-motion:reduce){.chip.loading::before,.chip.loading::after{animation:none}}
 </style></head><body>
 <script>window.LAB_PUBLIC = true; window.LAB_STATIC = true; window.LAB_API_BASE = 'https://ai-lab.tail4c9dd2.ts.net';</script>
 <canvas id="cv"></canvas><div id="ov"></div>
-<div id="hd"><strong>AIラボ</strong><span>リアルタイムでAIの使用状況が見られる、たのしい箱庭</span></div><div id="chips"><span class="chip" id="mode">接続中…</span></div>
+<div id="hd"><strong>AIラボ</strong><span>リアルタイムでAIの使用状況が見られる、たのしい箱庭</span></div><div id="chips"><span class="chip loading" id="mode" aria-live="polite">接続中…</span></div>
 <div id="sb" aria-live="polite"></div>
 <div id="btns">
 <button id="bReset" title="全体表示" aria-label="全体表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>

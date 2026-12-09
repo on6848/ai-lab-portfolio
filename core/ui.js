@@ -117,7 +117,7 @@ function panel() {
   const pnOn = $('pn').classList.contains('on');
   if (pnOn) { if (!PF) $('ags').innerHTML = '<div class="ev">プロフィールを読み込んでいる</div>'; else { if (!$('pfl')) $('ags').innerHTML = '<div id="pfl"></div><p class="nt" id="pfn"></p>'; PF.renderList($('pfl'));
     $('pfn').textContent = 'カードを選ぶとプロフィールが開く。性格・ステータス・セリフは架空のキャラクター設定で、実際の AI の性能評価ではない。dot は受付の演出専用で、研究員の数に入れない。'; } }
-  $('evs').innerHTML = PUB ? '' : state.ev.map(m => `<div class="ev"><b>${esc(m.from)}</b>→ ${esc(m.channel)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(m.text).replace(/\s+/g, ' ').slice(0, 40))}</span></div>`).join('') || '<div class="ev">まだない</div>';
+  $('evs').innerHTML = state.ev.map(m => `<div class="ev"><b>${esc(m.from)}</b>→ ${esc(m.channel)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(m.text).replace(/\s+/g, ' ').slice(0, 40))}</span></div>`).join('') || '<div class="ev">まだない</div>';
   if (DEMO) renderSB(null);
 }
 // ---------- 経路の確認表示（?debug=nav、LAB-SPEC-physics.md 12 節）。公開版では作らない ----------
