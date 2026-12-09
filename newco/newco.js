@@ -1,11 +1,22 @@
 // AI カンパニー（新）の画面の共通の部品（素の JS）。API は server.py の /api/newco/*（newco.py）
 export const $ = (s, el = document) => el.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 読み込み中の札：最初の読み込み（GET）が全部終わるまで出し、以後は出さない（5 秒ごとの更新では出さない）
+const LOAD = { n: 0, done: false, el: null };
+function loading(d) {
+  if (LOAD.done) return;
+  LOAD.n += d;
+  if (LOAD.n > 0 && !LOAD.el) { LOAD.el = document.createElement('div'); LOAD.el.className = 'nload'; LOAD.el.setAttribute('role', 'status'); LOAD.el.textContent = '読み込み中…'; document.body.appendChild(LOAD.el); }
+  if (LOAD.n <= 0 && LOAD.el) { LOAD.el.remove(); LOAD.done = true; }
+}
 export async function api(path, body) {
-  if (body) return { ok: false, status: 405, error: '公開版は閲覧のみ' };
+  if (!body) loading(1);
+  try {
+    if (body) return { ok: false, status: 405, error: '公開版は閲覧のみ' };
   const r = await fetch((window.LAB_API_BASE || 'https://ai-lab.tail4c9dd2.ts.net') + '/api/newco-public/' + path, { cache: 'no-store' }).catch(() => null);
   if (!r) { document.body.classList.add('offline'); return { ok: false, status: 0, error: '公開サーバーに接続できない' }; }
-  return { ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) };
+    return { ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) };
+  } finally { if (!body) loading(-1); }
 }
 let META; export const meta = async () => META ??= await api('meta').then(m => ({ ...m, P: Object.fromEntries(m.people.map(p => [p.id, p])), R: Object.fromEntries(m.rooms.map(r => [r.id, r])) }));
 export const hm = t => new Date(t * 1000).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', hour12: false });
