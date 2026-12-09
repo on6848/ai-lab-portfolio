@@ -1,0 +1,1427 @@
+{
+ "note": "3D 研究所の生活の演出の元データ（架空）。life.py が読む。好み・献立・行動・場所はここで変える。実際の AI の状態・性能とは関係しない。公開の画面にも出してよい内容だけを書く（研究の中身・実名を書かない）。仕様は LAB-SPEC-life2.md。",
+ "version": 1,
+ "life_states": [
+  "idle"
+ ],
+ "life_states_note": "実際の状態がこの一覧にある担当だけが生活の行動をする。それ以外の状態は real_places の場所に固定する（LAB-SPEC-life.md の表）",
+ "real_places": {
+  "working": "desk",
+  "waiting_approval": "approval_wait",
+  "waiting_dependency": "dep_wait",
+  "quota_wait": "charger",
+  "error": "issue_spot",
+  "manual_only": "desk",
+  "not_configured": "desk",
+  "unknown": "desk"
+ },
+ "idle_pause_s": 300,
+ "walk_mps": 1.1,
+ "dayparts": [
+  [
+   "late",
+   0
+  ],
+  [
+   "morning",
+   6
+  ],
+  [
+   "forenoon",
+   10
+  ],
+  [
+   "noon",
+   12
+  ],
+  [
+   "afternoon",
+   13
+  ],
+  [
+   "evening",
+   17
+  ],
+  [
+   "night",
+   20
+  ]
+ ],
+ "seasons": {
+  "spring": [
+   3,
+   4,
+   5
+  ],
+  "summer": [
+   6,
+   7,
+   8
+  ],
+  "autumn": [
+   9,
+   10,
+   11
+  ],
+  "winter": [
+   12,
+   1,
+   2
+  ]
+ },
+ "places": {
+  "street": {
+   "room": "plaza",
+   "zone": "outside",
+   "cap": 0,
+   "type": "pass",
+   "xz": [
+    -3,
+    27
+   ],
+   "name": "館外の歩道"
+  },
+  "gate": {
+   "room": "lob",
+   "zone": "inside",
+   "cap": 0,
+   "type": "pass",
+   "name": "入退館ゲート"
+  },
+  "reception_desk": {
+   "room": "lob",
+   "zone": "inside",
+   "cap": 1,
+   "type": "seat",
+   "name": "受付"
+  },
+  "reception_plants": {
+   "room": "lob",
+   "zone": "inside",
+   "cap": 1,
+   "type": "spot",
+   "name": "受付の植物"
+  },
+  "patrol": {
+   "room": "atr",
+   "zone": "inside",
+   "cap": 1,
+   "type": "spot",
+   "name": "館内の巡回"
+  },
+  "online_meeting_room": {
+   "room": "lead",
+   "zone": "inside",
+   "cap": 8,
+   "type": "meeting",
+   "xz": [
+    13.6,
+    3.9
+   ],
+   "name": "オンライン会議室（個室）"
+  },
+  "exp_monitor": {
+   "room": "vlm",
+   "zone": "inside",
+   "cap": 1,
+   "type": "spot",
+   "name": "実験室のモニター"
+  },
+  "coffee_stand": {
+   "room": "lob",
+   "zone": "inside",
+   "cap": 2,
+   "type": "seat",
+   "name": "受付のコーヒースタンド"
+  },
+  "tree_bench": {
+   "room": "atr",
+   "zone": "inside",
+   "cap": 4,
+   "type": "seat",
+   "name": "シンボルツリーの円形ベンチ"
+  },
+  "exhibit": {
+   "room": "atr",
+   "zone": "inside",
+   "cap": 3,
+   "type": "spot",
+   "name": "研究成果の展示"
+  },
+  "chess": {
+   "room": "board",
+   "zone": "inside",
+   "cap": 2,
+   "type": "equipment",
+   "name": "チェス盤（ボードゲームラウンジ）"
+  },
+  "board_game": {
+   "room": "board",
+   "zone": "inside",
+   "cap": 2,
+   "type": "equipment",
+   "name": "ボードゲームの机（ボードゲームラウンジ）"
+  },
+  "darts": {
+   "room": "play",
+   "zone": "inside",
+   "cap": 1,
+   "type": "equipment",
+   "name": "ダーツ（アクティブプレイルーム）"
+  },
+  "reading_sofa": {
+   "room": "relax",
+   "zone": "inside",
+   "cap": 2,
+   "type": "seat",
+   "name": "読書ソファ（リラックスルーム）"
+  },
+  "workbench": {
+   "room": "qa",
+   "zone": "inside",
+   "cap": 1,
+   "type": "equipment",
+   "name": "機械いじりの作業台（品質保証室の部署専用）"
+  },
+  "nap_bed": {
+   "room": "nap",
+   "zone": "inside",
+   "cap": 2,
+   "type": "seat",
+   "name": "仮眠のベッド"
+  },
+  "serve_counter": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 0,
+   "type": "queue",
+   "name": "配膳カウンターの列"
+  },
+  "tray_return": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 0,
+   "type": "pass",
+   "name": "食器の返却口"
+  },
+  "snack_corner": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 2,
+   "type": "seat",
+   "name": "軽食コーナー（カフェテリア）"
+  },
+  "cafe_counter_seat": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 3,
+   "type": "seat",
+   "name": "カウンター席（カフェテリア）"
+  },
+  "cafe_window": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 2,
+   "type": "seat",
+   "name": "窓際のおひとり様席（カフェテリア）"
+  },
+  "meal_counter": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 3,
+   "type": "queue",
+   "name": "定食・麺・カレーの料理カウンター"
+  },
+  "shop_snack": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 1,
+   "type": "queue",
+   "name": "購買・ミニコンビニ"
+  },
+  "shop_24h": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 1,
+   "type": "queue",
+   "name": "24時間無人購買"
+  },
+  "self_checkout": {
+   "room": "cafe",
+   "zone": "inside",
+   "cap": 1,
+   "type": "queue",
+   "name": "セルフレジ"
+  },
+  "terrace_table": {
+   "room": "terrace",
+   "zone": "grounds",
+   "cap": 2,
+   "type": "seat",
+   "name": "テラス席"
+  },
+  "garden_path": {
+   "room": "plaza",
+   "zone": "grounds",
+   "cap": 6,
+   "type": "spot",
+   "name": "庭の散歩道"
+  },
+  "garden_lawn": {
+   "room": "plaza",
+   "zone": "grounds",
+   "cap": 4,
+   "type": "spot",
+   "name": "芝生"
+  },
+  "flower_bed": {
+   "room": "plaza",
+   "zone": "grounds",
+   "cap": 2,
+   "type": "spot",
+   "name": "花壇"
+  },
+  "ball_field": {
+   "room": "plaza",
+   "zone": "grounds",
+   "cap": 4,
+   "type": "equipment",
+   "name": "屋外の広場"
+  },
+  "billiard": {
+   "room": "play",
+   "zone": "inside",
+   "cap": 2,
+   "type": "equipment",
+   "name": "ビリヤード台"
+  },
+  "play_watch": {
+   "room": "play",
+   "zone": "inside",
+   "cap": 1,
+   "type": "seat",
+   "name": "アクティブプレイルームの観戦の椅子",
+   "watch": [
+    "pingpong",
+    "billiard"
+   ]
+  },
+  "chess_watch": {
+   "room": "board",
+   "zone": "inside",
+   "cap": 2,
+   "type": "spot",
+   "name": "チェスの観戦の位置",
+   "watch": [
+    "chess"
+   ]
+  },
+  "board_watch": {
+   "room": "board",
+   "zone": "inside",
+   "cap": 2,
+   "type": "spot",
+   "name": "ボードゲームの観戦の位置",
+   "watch": [
+    "board_game"
+   ]
+  },
+  "board_sofa": {
+   "room": "board",
+   "zone": "inside",
+   "cap": 3,
+   "type": "seat",
+   "name": "ボードゲームラウンジのソファ"
+  },
+  "relax_sofa": {
+   "room": "relax",
+   "zone": "inside",
+   "cap": 3,
+   "type": "seat",
+   "name": "リラックスルームのソファ"
+  },
+  "relax_coffee": {
+   "room": "relax",
+   "zone": "inside",
+   "cap": 1,
+   "type": "equipment",
+   "name": "リラックスルームのコーヒーマシン"
+  },
+  "game_sofa": {
+   "room": "game",
+   "zone": "inside",
+   "cap": 3,
+   "type": "seat",
+   "name": "ゲームラウンジのソファ"
+  },
+  "tea_server": {
+   "room": "kit",
+   "zone": "inside",
+   "cap": 1,
+   "type": "equipment",
+   "name": "給湯室の給茶機"
+  },
+  "sink": {
+   "room": "kit",
+   "zone": "inside",
+   "cap": 1,
+   "type": "equipment",
+   "name": "給湯室の流し台"
+  }
+ },
+ "places_note": "layout.json の rest_spots と wait_spots の id（coffee・vending・cafe_table・sofa・game・pingpong・window・terrace_bench・charger・atrium_bench・approval_wait など）もそのまま場所として使う。desk:<担当 id> は担当の部署の机。xz の無い場所は部屋の中心で距離を見積もる",
+ "activities": {
+  "online_meeting": {
+   "places": [
+    "online_meeting_room"
+   ],
+   "dur": [
+    15,
+    45
+   ],
+   "w": 0,
+   "group": [
+    2,
+    8
+   ],
+   "wrap": "close_laptop",
+   "note": "チャットから開始するオンライン会議"
+  },
+  "morning_meeting": {
+   "places": [
+    "cafe_table"
+   ],
+   "dur": [
+    10,
+    15
+   ],
+   "w": 1.4,
+   "group": [
+    2,
+    8
+   ],
+   "allow_human": false,
+   "wrap": "stand_up",
+   "hours": [
+    8,
+    10
+   ],
+   "dp": {
+    "morning": 4
+   },
+   "note": "朝会。短時間だけ集まり、終わったら各自の持ち場へ戻る"
+  },
+  "pause": {
+   "who": [],
+   "dur": [
+    5,
+    5
+   ],
+   "note": "待機になって 5 分以内はその場に留まる（LAB-SPEC-life.md）。予定には選ばない"
+  },
+  "coffee": {
+   "places": [
+    "coffee_stand",
+    "coffee",
+    "relax_coffee",
+    "tea_server"
+   ],
+   "dur": [
+    1,
+    2
+   ],
+   "w": 3,
+   "wrap": "put_cup",
+   "dp": {
+    "morning": 2.5,
+    "afternoon": 1.5,
+    "late": 0.3
+   }
+  },
+  "read": {
+   "places": [
+    "reading_sofa",
+    "window",
+    "atrium_bench",
+    "tree_bench",
+    "relax_sofa",
+    "rest_window"
+   ],
+   "dur": [
+    15,
+    40
+   ],
+   "w": 2,
+   "wrap": "close_book",
+   "dp": {
+    "late": 0.5
+   }
+  },
+  "exhibit": {
+   "places": [
+    "exhibit"
+   ],
+   "dur": [
+    5,
+    12
+   ],
+   "w": 1,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.1
+   }
+  },
+  "bench": {
+   "places": [
+    "tree_bench",
+    "atrium_bench",
+    "terrace_bench",
+    "rest_window"
+   ],
+   "dur": [
+    8,
+    20
+   ],
+   "w": 2,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.5
+   }
+  },
+  "bench_chat": {
+   "places": [
+    "tree_bench",
+    "atrium_bench",
+    "terrace_bench",
+    "board_sofa"
+   ],
+   "dur": [
+    8,
+    18
+   ],
+   "w": 1.5,
+   "pair": true,
+   "allow_human": true,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.2
+   }
+  },
+  "chess": {
+   "places": [
+    "chess"
+   ],
+   "dur": [
+    20,
+    40
+   ],
+   "w": 1,
+   "pair": true,
+   "wrap": "put_piece",
+   "dp": {
+    "late": 0.2
+   },
+   "variants": [
+    "チェス",
+    "将棋"
+   ],
+   "label": "チェス",
+   "game": true
+  },
+  "board_game": {
+   "places": [
+    "board_game"
+   ],
+   "dur": [
+    15,
+    35
+   ],
+   "w": 0.8,
+   "pair": true,
+   "wrap": "put_piece",
+   "dp": {
+    "late": 0.2
+   },
+   "variants": [
+    "オセロ",
+    "カードゲーム"
+   ],
+   "label": "ボードゲーム",
+   "game": true
+  },
+  "pingpong": {
+   "places": [
+    "pingpong"
+   ],
+   "dur": [
+    10,
+    25
+   ],
+   "w": 1,
+   "pair": true,
+   "wrap": "put_racket",
+   "dp": {
+    "late": 0.1
+   },
+   "label": "卓球",
+   "game": true,
+   "variants": [
+    "卓球"
+   ]
+  },
+  "darts": {
+   "places": [
+    "darts"
+   ],
+   "dur": [
+    8,
+    18
+   ],
+   "w": 0.8,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.2
+   }
+  },
+  "video_game": {
+   "places": [
+    "game",
+    "game_sofa"
+   ],
+   "dur": [
+    15,
+    30
+   ],
+   "w": 0.8,
+   "wrap": "put_controller",
+   "dp": {
+    "late": 0.2
+   }
+  },
+  "tinker": {
+   "places": [
+    "workbench"
+   ],
+   "dur": [
+    15,
+    30
+   ],
+   "w": 0.1,
+   "wrap": "put_tool",
+   "dp": {
+    "late": 0.2
+   }
+  },
+  "nap": {
+   "places": [
+    "nap_bed",
+    "sofa",
+    "relax_sofa"
+   ],
+   "dur": [
+    20,
+    45
+   ],
+   "w": 0.5,
+   "wrap": "wake_up",
+   "dp": {
+    "late": 8,
+    "afternoon": 1.5,
+    "morning": 0.2
+   }
+  },
+  "stroll": {
+   "places": [
+    "garden_path"
+   ],
+   "dur": [
+    10,
+    25
+   ],
+   "w": 2,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.1,
+    "noon": 1.5,
+    "afternoon": 1.5
+   }
+  },
+  "sunbathe": {
+   "places": [
+    "garden_lawn",
+    "terrace_bench"
+   ],
+   "dur": [
+    10,
+    25
+   ],
+   "w": 1,
+   "wrap": "stand_up",
+   "hours": [
+    9,
+    16
+   ]
+  },
+  "water_plants": {
+   "places": [
+    "flower_bed",
+    "reception_plants"
+   ],
+   "dur": [
+    5,
+    12
+   ],
+   "w": 0.3,
+   "wrap": "put_can",
+   "hours": [
+    7,
+    18
+   ]
+  },
+  "bubbles": {
+   "places": [
+    "garden_lawn",
+    "terrace_bench"
+   ],
+   "dur": [
+    8,
+    15
+   ],
+   "w": 0.2,
+   "wrap": "put_toy",
+   "hours": [
+    9,
+    18
+   ]
+  },
+  "catch_ball": {
+   "places": [
+    "ball_field"
+   ],
+   "dur": [
+    10,
+    20
+   ],
+   "w": 1,
+   "pair": true,
+   "wrap": "put_ball",
+   "hours": [
+    8,
+    18
+   ]
+  },
+  "chase": {
+   "places": [
+    "ball_field",
+    "garden_lawn"
+   ],
+   "dur": [
+    5,
+    12
+   ],
+   "w": 0.8,
+   "pair": true,
+   "wrap": "stand_up",
+   "hours": [
+    8,
+    18
+   ]
+  },
+  "exercise": {
+   "places": [
+    "ball_field",
+    "garden_lawn"
+   ],
+   "dur": [
+    5,
+    10
+   ],
+   "w": 0.5,
+   "wrap": "stand_up",
+   "hours": [
+    6,
+    10
+   ]
+  },
+  "patrol_outdoor": {
+   "places": [
+    "garden_path",
+    "ball_field"
+   ],
+   "dur": [
+    10,
+    20
+   ],
+   "w": 0.1,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.1
+   }
+  },
+  "stargaze": {
+   "places": [
+    "terrace_bench",
+    "terrace_table"
+   ],
+   "dur": [
+    10,
+    25
+   ],
+   "w": 1.5,
+   "wrap": "stand_up",
+   "hours": [
+    19,
+    3
+   ]
+  },
+  "laptop": {
+   "who": [
+    "human"
+   ],
+   "places": [
+    "terrace_table",
+    "cafe_table",
+    "tree_bench",
+    "reading_sofa"
+   ],
+   "dur": [
+    20,
+    50
+   ],
+   "w": 3,
+   "wrap": "close_laptop"
+  },
+  "lunch": {
+   "meal": "lunch",
+   "places": [
+    "cafe_table",
+    "cafe_counter_seat",
+    "cafe_window",
+    "terrace_table"
+   ],
+   "dur": [
+    15,
+    20
+   ],
+   "w": 12,
+   "wrap": "return_tray",
+   "hours": [
+    11.5,
+    14
+   ]
+  },
+  "dinner": {
+   "meal": "lunch",
+   "places": [
+    "cafe_table",
+    "terrace_table",
+    "sofa"
+   ],
+   "dur": [
+    15,
+    20
+   ],
+   "w": 6,
+   "wrap": "return_tray",
+   "hours": [
+    18,
+    20.5
+   ]
+  },
+  "night_snack": {
+   "meal": "night_snack",
+   "places": [
+    "cafe_counter_seat",
+    "cafe_table",
+    "rest_window"
+   ],
+   "dur": [
+    10,
+    20
+   ],
+   "w": 4,
+   "wrap": "return_tray",
+   "hours": [
+    21,
+    3
+   ]
+  },
+  "go_home": {
+   "who": [
+    "agents"
+   ],
+   "places": [
+    "street"
+   ],
+   "dur": [
+    0,
+    0
+   ],
+   "w": 0,
+   "wrap": "pack_bag",
+   "note": "架空の退勤。重みは modes の go_home で決める"
+  },
+  "reception": {
+   "who": [
+    "dot"
+   ],
+   "places": [
+    "reception_desk"
+   ],
+   "dur": [
+    30,
+    90
+   ],
+   "w": 10,
+   "wrap": "stand_up"
+  },
+  "reception_night": {
+   "who": [
+    "dot"
+   ],
+   "places": [
+    "reception_desk"
+   ],
+   "dur": [
+    60,
+    120
+   ],
+   "w": 0,
+   "dp": {
+    "late": 30
+   },
+   "wrap": "wake_up",
+   "note": "受付の夜間モード（深夜は受付で静かに待機）"
+  },
+  "decorate": {
+   "who": [
+    "dot"
+   ],
+   "places": [
+    "reception_plants",
+    "exhibit"
+   ],
+   "dur": [
+    5,
+    12
+   ],
+   "w": 1,
+   "wrap": "stand_up",
+   "hours": [
+    7,
+    21
+   ]
+  },
+  "greet": {
+   "who": [
+    "dot"
+   ],
+   "places": [
+    "gate"
+   ],
+   "dur": [
+    3,
+    6
+   ],
+   "w": 1.5,
+   "wrap": "stand_up",
+   "hours": [
+    7,
+    20
+   ],
+   "dp": {
+    "morning": 3,
+    "evening": 3
+   }
+  },
+  "group_tea": {
+   "places": [
+    "cafe_table",
+    "terrace_table",
+    "tree_bench"
+   ],
+   "dur": [
+    12,
+    25
+   ],
+   "w": 1.0,
+   "group": [
+    2,
+    4
+   ],
+   "allow_human": true,
+   "wrap": "put_cup",
+   "dp": {
+    "late": 0.1,
+    "afternoon": 1.5
+   },
+   "note": "誘い合いのお茶（2〜4 人）"
+  },
+  "group_walk": {
+   "places": [
+    "garden_path"
+   ],
+   "dur": [
+    10,
+    20
+   ],
+   "w": 0.8,
+   "group": [
+    2,
+    4
+   ],
+   "allow_human": true,
+   "wrap": "stand_up",
+   "hours": [
+    7,
+    20
+   ],
+   "note": "誘い合いの散歩（2〜4 人）"
+  },
+  "shop_snack": {
+   "places": [
+    "vending",
+    "shop_snack",
+    "shop_24h"
+   ],
+   "dur": [
+    3,
+    6
+   ],
+   "w": 0.25,
+   "wrap": "stand_up",
+   "dp": {
+    "evening": 2,
+    "night": 2,
+    "late": 1
+   },
+   "note": "軽食の買い物（紙袋を持って帰る）。商店街ができたら場所を足す"
+  },
+  "billiards": {
+   "places": [
+    "billiard"
+   ],
+   "dur": [
+    15,
+    30
+   ],
+   "w": 0.4,
+   "pair": true,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.1
+   },
+   "label": "ビリヤード",
+   "game": true,
+   "variants": [
+    "ビリヤード"
+   ]
+  },
+  "watch_game": {
+   "places": [
+    "chess_watch",
+    "board_watch",
+    "play_watch"
+   ],
+   "dur": [
+    5,
+    15
+   ],
+   "w": 0.8,
+   "wrap": "stand_up",
+   "label": "観戦",
+   "note": "対局中の盤の近くに立って観戦する（0〜2 人）。対局が無い盤は選ばない"
+  },
+  "consult": {
+   "visit": "desk",
+   "purpose": "consult",
+   "dur": [
+    3,
+    8
+   ],
+   "w": 0.5,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.05,
+    "night": 0.3
+   },
+   "hours": [
+    8,
+    20
+   ],
+   "label": "業務の相談",
+   "note": "他部署の研究員の机の横で相談する。相手が机にいるときだけ",
+   "who": [
+    "agents"
+   ]
+  },
+  "deliver": {
+   "visit": "tray",
+   "purpose": "deliver",
+   "dur": [
+    1,
+    3
+   ],
+   "w": 0.2,
+   "wrap": "stand_up",
+   "dp": {
+    "late": 0.05,
+    "night": 0.3
+   },
+   "hours": [
+    8,
+    20
+   ],
+   "label": "資料の受け渡し",
+   "note": "他部署の滞留の受け台へ資料を届ける",
+   "who": [
+    "agents"
+   ]
+  }
+ },
+ "who_note": "who が無い行動は研究員（agents）と代表（human）。dot の行動は who に dot を含むものだけ",
+ "dot_also": [
+  "coffee",
+  "water_plants"
+ ],
+ "human_also_excluded": [
+  "go_home",
+  "nap",
+  "tinker",
+  "darts",
+  "chase",
+  "catch_ball",
+  "exercise",
+  "patrol_outdoor",
+  "bubbles",
+  "video_game",
+  "chess",
+  "board_game",
+  "pingpong"
+ ],
+ "modes": {
+  "flex": {
+   "label": "フレックス",
+   "go_home": {
+    "evening": 0.15,
+    "night": 0.3,
+    "late": 0.5
+   },
+   "return_hours": [
+    8,
+    10
+   ],
+   "act": {}
+  },
+  "office": {
+   "label": "通常勤務",
+   "go_home": {
+    "evening": 6,
+    "night": 8,
+    "late": 10
+   },
+   "return_hours": [
+    8,
+    10
+   ],
+   "act": {
+    "lunch": {
+     "noon": 2
+    },
+    "coffee": {
+     "morning": 1.5
+    }
+   }
+  },
+  "night": {
+   "label": "夜型",
+   "go_home": {
+    "morning": 6,
+    "forenoon": 8,
+    "noon": 4
+   },
+   "return_hours": [
+    17,
+    19
+   ],
+   "act": {
+    "night_snack": {
+     "night": 2,
+     "late": 2
+    },
+    "stargaze": {
+     "night": 2
+    },
+    "lunch": {
+     "noon": 0.4
+    }
+   }
+  }
+ },
+ "menu": {
+  "lunch": [
+   "カレーライス",
+   "オムライス",
+   "サンドイッチ",
+   "パスタ",
+   "ラーメン",
+   "定食",
+   "サラダ"
+  ],
+  "sweets": [
+   "クッキー"
+  ],
+  "drinks": [
+   "コーヒー",
+   "ジュース",
+   "エナジードリンク",
+   "紅茶"
+  ],
+  "drink_temp": {"コーヒー": "hot", "紅茶": "hot", "ジュース": "cold", "エナジードリンク": "cold"},
+  "night_snack": [
+   "ラーメン",
+   "おにぎり",
+   "カップ麺",
+   "軽食"
+  ],
+  "special_note": "日替わり：lunch の中から日付（日本時間）のハッシュで 1 つを選び、選ばれる重みを 2 倍にする"
+ },
+ "prefs": {
+  "claude": {
+   "home_coffee": true,
+   "act": {
+    "coffee": 3,
+    "chess": 3,
+    "read": 2,
+    "exhibit": 2,
+    "bench": 2,
+    "pingpong": 0.3,
+    "chase": 0.2
+   },
+   "place": {
+    "coffee_stand": 3,
+    "tree_bench": 3,
+    "atrium_bench": 2
+   },
+   "food": [
+    "カレーライス"
+   ],
+   "drink": [
+    "コーヒー"
+   ]
+  },
+  "sonnet": {
+   "act": {
+    "pingpong": 4,
+    "darts": 4,
+    "video_game": 3,
+    "board_game": 1.5,
+    "read": 0.5
+   },
+   "place": {
+    "game": 2
+   },
+   "food": [
+    "ラーメン"
+   ],
+   "drink": [
+    "エナジードリンク"
+   ]
+  },
+  "haiku": {
+   "act": {
+    "chase": 4,
+    "catch_ball": 4,
+    "pingpong": 2,
+    "stroll": 1.5,
+    "nap": 0.6
+   },
+   "place": {
+    "ball_field": 3,
+    "garden_lawn": 2
+   },
+   "food": [
+    "オムライス",
+    "クッキー"
+   ],
+   "drink": [
+    "ジュース"
+   ]
+  },
+  "codex": {
+   "act": {
+    "read": 4,
+    "chess": 3,
+    "board_game": 2,
+    "chase": 0.2,
+    "pingpong": 0.4
+   },
+   "place": {
+    "window": 3,
+    "cafe_window": 3,
+    "reading_sofa": 2
+   },
+   "food": [
+    "サンドイッチ"
+   ],
+   "drink": [
+    "紅茶"
+   ]
+  },
+  "antigravity": {
+   "act": {
+    "stroll": 3,
+    "bubbles": 6,
+    "read": 2,
+    "sunbathe": 2,
+    "stargaze": 2
+   },
+   "place": {
+    "garden_path": 2,
+    "reading_sofa": 2,
+    "terrace_table": 3,
+    "terrace_bench": 2
+   },
+   "food": [
+    "サラダ"
+   ],
+   "drink": [
+    "紅茶"
+   ]
+  },
+  "copilot": {
+   "act": {
+    "patrol_outdoor": 8,
+    "video_game": 3,
+    "tinker": 6,
+    "darts": 1.5
+   },
+   "place": {
+    "game": 2
+   },
+   "food": [
+    "定食"
+   ],
+   "drink": [
+    "コーヒー"
+   ]
+  },
+  "grok": {
+   "act": {
+    "bench_chat": 4,
+    "coffee": 3,
+    "exhibit": 3,
+    "stroll": 2,
+    "read": 1.5,
+    "video_game": 2,
+    "pingpong": 1.5,
+    "board_game": 1,
+    "laptop": 1.5
+   },
+   "place": {
+    "atrium_bench": 3,
+    "cafe_table": 3,
+    "coffee_stand": 2,
+    "exhibit": 2
+   },
+   "food": [
+    "ホットドッグ"
+   ],
+   "drink": [
+    "炭酸水"
+   ],
+   "note": "初期ペルソナ（LAB-SPEC-grok.md）。未接続のまま特別来訪者・採用候補者として生活する（agents.json の life.while_offline、2026-12-06）。アトリウムの雑談・カフェ・展示・散歩・図書館（read）・プレイルーム（video_game、pingpong、board_game）。スマホを見る仕草は架空の演出で、実際の情報収集ではない。dot の受付での雑談・サークル・勉強会の見学・面接は、行動の表に無いため、施設と仕組み（LAB-SPEC-org.md）ができたときに足す"
+  },
+  "dot": {
+   "act": {
+    "water_plants": 5,
+    "decorate": 2,
+    "coffee": 0.6
+   },
+   "place": {
+    "reception_plants": 3
+   },
+   "food": [
+    "クッキー"
+   ],
+   "drink": [
+    "ジュース"
+   ]
+  },
+  "human": {
+   "act": {
+    "stroll": 3,
+    "read": 3,
+    "laptop": 3,
+    "bench_chat": 2,
+    "lunch": 1.2
+   },
+   "place": {
+    "terrace_table": 3,
+    "terrace_bench": 2
+   },
+   "food": [
+    "パスタ",
+    "サンドイッチ"
+   ],
+   "drink": [
+    "コーヒー"
+   ]
+  }
+ },
+ "human_view_places": {
+  "home": "patrol",
+  "lab": "patrol",
+  "chat": "desk:human",
+  "portfolio": "desk:human",
+  "schedule": "desk:human",
+  "rules": "desk:human",
+  "experiments": "exp_monitor",
+  "figs": "exp_monitor",
+  "lit": "reading_sofa"
+ },
+ "notify_kinds": {
+  "enter": {
+   "label": "入館",
+   "default": true
+  },
+  "exit": {
+   "label": "退館",
+   "default": true
+  },
+  "connection": {
+   "label": "接続状態",
+   "default": true
+  },
+  "task_start": {
+   "label": "タスク開始",
+   "default": true
+  },
+  "task_done": {
+   "label": "タスク完了",
+   "default": true
+  },
+  "research": {
+   "label": "重要な研究イベント",
+   "default": true
+  },
+  "approval": {
+   "label": "承認依頼",
+   "default": true
+  },
+  "commute": {
+   "label": "架空の出退勤（履歴）",
+   "default": true
+  },
+  "life": {
+   "label": "生活演出",
+   "default": false
+  }
+ },
+ "places_noseat_note": "家具（利用位置）の無い場所は、行くと部屋の中の 1 点に立つ。2026-12-07 に snack_corner・cafe_counter_seat・cafe_window へ家具と利用位置を足したため、カフェテリアの設備はすべて 3D の家具と対応する。残るのは garden_path・garden_lawn・flower_bed・ball_field（屋外）と patrol・exp_monitor などの立ち位置である。",
+ "places_access_note": "目的地は life.py の vet が、部屋の用途・利用範囲（layout.json の use・access）・訪問の目的・空き・ほかの研究員の活動・距離・営業時間（部屋の hours）・混雑・好みを確かめてから選ぶ。他部署の執務室には、目的（consult・deliver・meeting・invited・pickup）があるときだけ入る。visit:{担当}（机の横）と tray:{部屋}（滞留の受け台）は life.py が作る",
+ "visitors": [
+  "grok"
+ ],
+ "visitors_note": "来訪者（特別来訪者・採用候補者）。利用範囲が visitor の部屋には自由に入り、all の部屋（共用娯楽施設など）は研究員に招待されたときのみ入る"
+}

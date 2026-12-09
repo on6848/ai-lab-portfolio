@@ -1,114 +1,92 @@
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7f6">
-    <meta name="description" content="AIの研究所を3D空間として可視化したポートフォリオ。研究・開発の場を俯瞰できる静的な作品紹介です。">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="AI LAB — 3D Research Workspace">
-    <meta property="og:description" content="AIの仕事場を、ひとつの空間に。">
-    <meta property="og:url" content="https://on6848.github.io/ai-lab-portfolio/">
-    <meta property="og:image" content="https://on6848.github.io/ai-lab-portfolio/assets/lab-view.webp">
-    <meta property="og:image:alt" content="研究区画やサーバーエリアを俯瞰した3D研究所">
-    <meta name="twitter:card" content="summary_large_image">
-    <title>AI LAB — 3D Research Workspace</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%231a756b'/%3E%3Cpath d='M10 26 20 9l10 17h-6l-4-7-4 7z' fill='white'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="styles.css">
-  </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="#" aria-label="AI LAB ホーム">
-        <span class="brand-mark" aria-hidden="true">A</span>
-        <span>AI LAB <span class="brand-divider">/</span> 3D</span>
-      </a>
-      <a class="header-link" href="#project">プロジェクトについて <span aria-hidden="true">↘</span></a>
-    </header>
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI ラボ（3D）</title><meta name="description" content="リアルタイムでAIの使用状況が見られる、たのしい箱庭。AIの研究所を3Dで眺めるインタラクティブな公開サイトです。"><link rel="icon" href="data:,">
+<script type="importmap">{
+ "imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},
+ "integrity": {
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js": "sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js": "sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv",
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js": "sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw"}
+}</script>
+<style>
+:root{--ink:#1d2733;--sub:#5b6878;--line:#dde3ea;--blue:#2f7de1;--cyan:#33b8d6;--yel:#f2c230;--org:#f08a3c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#f1f5f9;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink)}
+#cv{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:pan-y}
+body.act #cv{outline:3px solid #2f7de1;outline-offset:-3px}
+#ov{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:11px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px #1d273314}
+.wk{position:absolute;transform:translate(-50%,-50%);width:var(--s,26px);height:var(--s,26px);border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--c,#8ea0b4),0 2px 6px #1d273366;transition:opacity .2s}
+.wk i{position:absolute;inset:0;border-radius:50%;border:calc(var(--s,26px)*0.15) solid transparent;border-top-color:var(--c);border-right-color:var(--c);animation:sp .9s linear infinite}
+.wk svg{position:absolute;inset:25%;width:50%;height:50%;stroke:#1d2733;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> 3D RESEARCH WORKSPACE</p>
-          <h1 id="hero-title"><span>AIの仕事場を、</span><span>ひとつの空間に。</span></h1>
-          <p class="hero-description">
-            AIの研究所を3D空間として設計したプロジェクトです。
-            研究・開発・レビューなどの場をひとつの建物にまとめ、
-            ラボ全体の構成を俯瞰できるようにしました。
-          </p>
-          <a class="primary-link" href="#model">
-            3Dモデルを見る
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg>
-          </a>
-          <div class="project-tags" aria-label="プロジェクトの分野">
-            <span>3D VISUALIZATION</span>
-            <span>AI WORKFLOW</span>
-            <span>SPATIAL DESIGN</span>
-          </div>
-        </div>
-
-        <figure class="model-card" id="model">
-          <div class="model-topline">
-            <span>RESEARCH LAB</span>
-            <span class="model-index">01 <span>/</span> 01</span>
-          </div>
-          <img
-            src="assets/lab-view.webp"
-            alt="研究区画やサーバーエリアを俯瞰した、等角投影の3D研究所"
-            width="1100"
-            height="585"
-            fetchpriority="high">
-          <figcaption>
-            <span>研究・開発・共用エリアをひとつの立体空間に</span>
-            <span class="caption-coordinate">AI LAB / 3D VIEW</span>
-          </figcaption>
-        </figure>
-        <div class="hero-index" aria-hidden="true">PORTFOLIO <span>—</span> 2026</div>
-      </section>
-
-      <section class="project-section" id="project" aria-labelledby="project-title">
-        <div class="section-heading">
-          <p class="eyebrow">ABOUT THE PROJECT</p>
-          <h2 id="project-title">空間から、活動を伝える。</h2>
-        </div>
-        <div class="project-content">
-          <p class="project-lead">
-            情報を並べるだけではなく、AIが働く環境そのものを見せる。
-            3Dの研究所を通して、複数の作業エリアとその関係を直感的に伝えることを目指しました。
-          </p>
-          <div class="feature-list">
-            <article class="feature">
-              <span class="feature-number">01</span>
-              <div>
-                <h3>ひと目でわかる全体像</h3>
-                <p>部屋や設備を立体的に配置し、研究所の構成を俯瞰できるビューにまとめています。</p>
-              </div>
-            </article>
-            <article class="feature">
-              <span class="feature-number">02</span>
-              <div>
-                <h3>作品紹介に特化した公開</h3>
-                <p>公開ページには稼働状況や研究データを含めず、3Dモデルを中心とした静的な展示にしています。</p>
-              </div>
-            </article>
-            <article class="feature">
-              <span class="feature-number">03</span>
-              <div>
-                <h3>いつでも閲覧できる</h3>
-                <p>このページはクラウド上の静的サイトです。制作PCやライブサーバーが停止していても閲覧できます。</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <a class="brand" href="#" aria-label="ページの先頭へ">
-        <span class="brand-mark" aria-hidden="true">A</span>
-        <span>AI LAB <span class="brand-divider">/</span> 3D</span>
-      </a>
-      <p>静的ポートフォリオ — ライブデータは掲載していません。</p>
-      <a class="back-to-top" href="#" aria-label="ページの先頭へ">↑</a>
-    </footer>
-  </body>
-</html>
+.wk.fail{background:#d64545;box-shadow:0 0 0 1px #fff}.wk.fail i,.wk.unk i{display:none}.wk.unk{background:#aab4c0;box-shadow:0 0 0 1px #fff}
+.wk b{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--s,26px)*0.4);line-height:1;color:#fff}
+.wk .wn{position:absolute;right:-7px;top:-7px;min-width:12px;height:12px;padding:0 2px;border-radius:6px;background:var(--ink);color:#fff;font:700 9px/12px system-ui;text-align:center;font-style:normal}
+.more{position:absolute;transform:translate(-50%,-50%);background:var(--ink);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700}
+#back{position:fixed;left:10px;top:44px;display:none;align-items:center;gap:5px;height:30px;padding:0 12px 0 8px;border-radius:15px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 12px inherit;font-family:inherit;cursor:pointer;box-shadow:0 1px 3px #1d273314}
+#back.on{display:flex}#back svg{width:15px;height:15px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#hd{position:fixed;left:12px;top:10px;display:flex;align-items:center;gap:9px;max-width:min(430px,calc(100vw - 24px));font-size:13px;font-weight:700;background:#ffffffe8;border:1px solid var(--line);border-radius:10px;padding:5px 10px}
+#hd strong{white-space:nowrap;font-size:13px}
+#hd span{font-size:9px;font-weight:500;line-height:1.4;color:var(--sub)}
+body.embed #hd{display:none}
+#chips{position:fixed;left:12px;top:54px;display:flex;gap:6px;align-items:center}
+.chip{font-size:11px;font-weight:600;border-radius:12px;padding:3px 10px;background:#fff;border:1px solid var(--line);color:var(--sub)}
+.chip.live{color:#1b7f6b;border-color:#bfe3d8}.chip.demo{background:var(--org);border-color:var(--org);color:#fff;font-size:13px;padding:4px 14px}.chip.err{background:#d64545;border-color:#d64545;color:#fff;font-size:12px}
+#btns{position:fixed;right:6px;bottom:calc(6px + var(--sh,0px));z-index:5;flex-direction:column}#btns.row{flex-direction:row}#btns.grid{display:grid!important;grid-template-columns:44px 44px}
+#btns{display:flex;gap:0}#btns button{position:relative;width:44px;height:44px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+#btns button::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px #1d273314}
+#btns svg{position:relative;width:18px;height:18px}#btns button.on::before{background:var(--ink)}#btns button.on{color:#fff}
+.x{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.rg{position:absolute;width:var(--s,16px);height:var(--s,16px);transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--c);background:#ffffff88;pointer-events:none}
+#sb{position:fixed;top:10px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;background:#ffffffee;border:1px solid var(--line);border-radius:12px;padding:3px 12px;white-space:nowrap;pointer-events:none}#sb.old{color:#a4262c;border-color:#e8b4b8}
+body.tch #sb{left:10px;transform:none;top:96px;max-width:calc(100vw - 20px);white-space:normal}
+body.tch #chips{left:10px;top:60px}body.tch .chip.live,body.tch #back{display:none!important}
+#menu{right:62px;bottom:calc(10px + var(--sh,0px));width:236px;padding:4px;z-index:6}
+#menu button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;border:0;background:none;text-align:left;font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;color:var(--ink);cursor:pointer}
+#menu button:hover:not(:disabled){background:#eef3f8}#menu button.soon{color:#9aa5b1;cursor:default}#menu small{font-size:10px;border:1px solid #cfd8e2;border-radius:8px;padding:0 6px}
+.ring{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #2f7de1;animation:rg .7s ease-out forwards}@keyframes rg{to{transform:scale(4);opacity:0}}
+.pn{position:fixed;background:#fffffff2;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;overflow:auto;display:none}
+.pn.on{display:block}
+#pn{right:62px;top:44px;width:290px;max-height:calc(100% - 64px)}
+.pn h2{font-size:12px;margin:6px 0 4px;color:var(--sub);font-weight:600}
+.pn p.nt{margin:6px 0 0;color:var(--sub);font-size:11px;line-height:1.5}
+.ag{display:grid;grid-template-columns:12px 1fr auto;gap:2px 6px;align-items:center;padding:4px 0}
+details.ag{display:block;padding:0;border-bottom:1px solid #eef1f5}details.ag summary{display:grid;grid-template-columns:56px 1fr auto;gap:2px 8px;align-items:center;grid-template-rows:auto auto auto;padding:6px 0;cursor:pointer;list-style:none}details.ag summary::-webkit-details-marker{display:none}
+.ag img.pt{width:56px;height:56px;border-radius:10px;background:#f1f4f8;border:2px solid var(--c,#cfd8e2);grid-row:1/4;object-fit:contain}.ag .nm{font-weight:600;font-size:12px}
+details.ag[open] img.pt{width:120px;height:120px}details.ag[open] summary{grid-template-columns:120px 1fr auto}
+.ag dl{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin:0 0 8px;font-size:11px;line-height:1.5}.ag dt{color:var(--sub);white-space:nowrap}.ag dd{margin:0}
+.ag .cc{grid-column:2/4;font-size:11px;color:#b5462a;font-weight:600;line-height:1.4}.ag .pfb dl{color:var(--sub);font-size:10px;border-top:1px dashed #dde3ea;padding-top:4px}
+.ag .t{grid-column:2/4;color:var(--sub);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:2px}.dots i{width:7px;height:7px;border-radius:2px;background:#cfd8e2}.dots i.on{background:var(--blue)}
+.st{font-size:11px;color:var(--sub)}.st.on{color:#1b7f6b;font-weight:600}
+.ev{display:flex;gap:6px;padding:2px 0;font-size:11px;color:var(--sub)}.ev b{color:var(--ink);font-weight:600}
+#card{position:fixed;right:10px;top:10px;width:300px;max-height:calc(100% - 64px);overflow:auto;background:#fffffff5;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;display:none;box-shadow:0 4px 14px #1d273322}
+#card.on{display:block}#card h3{margin:0;padding-right:26px;font-size:14px}#card .x{position:absolute;right:8px;top:8px;width:24px;height:24px;font-size:14px}
+#card .grab{display:none}
+#card .row{border-top:1px solid #eef1f4;padding:5px 0;line-height:1.5}#card .k{color:var(--sub);font-size:11px}
+#card .tag{display:inline-block;border:1px solid var(--line);border-radius:9px;padding:0 7px;font-size:11px;margin-right:4px}
+.pfo{display:block;margin:6px 0 2px;min-height:36px;padding:4px 12px;border:1px solid #cfd8e2;border-radius:10px;background:#fff;color:var(--ink);font:600 12px inherit;font-family:inherit;cursor:pointer}body.tch .pfo{min-height:44px;font-size:13px}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;display:none;max-width:260px}
+body.tch #pn{width:calc(100% - 80px)}
+body.tch #card{left:0;right:0;top:auto;bottom:0;width:100%;max-height:none;border-radius:16px 16px 0 0;border-width:1px 0 0;padding:20px 14px 18px;box-shadow:0 -4px 16px #1d273322;touch-action:none;z-index:4}
+body.tch #card .grab{display:block;position:absolute;left:0;right:0;top:0;height:22px}body.tch #card .grab::after{content:"";position:absolute;left:50%;top:7px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#cfd8e2}
+body.tch #card .grab{touch-action:none}body.tch #card h3{margin-top:2px}body.tch #card.sm{max-height:136px;overflow:hidden}body.tch #card.sm .row:nth-of-type(n+3){display:none}body.tch #card.lg{max-height:62vh;overflow:auto;touch-action:pan-y}
+body.tch .chip.demo{font-size:12px}
+</style></head><body>
+<script>window.LAB_PUBLIC = true; window.LAB_STATIC = true;</script>
+<canvas id="cv"></canvas><div id="ov"></div>
+<div id="hd"><strong>AIラボ</strong><span>リアルタイムでAIの使用状況が見られる、たのしい箱庭</span></div><div id="chips"><span class="chip" id="mode">接続中…</span></div>
+<div id="sb" aria-live="polite"></div>
+<div id="btns">
+<button id="bReset" title="全体表示" aria-label="全体表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+<button id="bPlay" title="一時停止" aria-label="再生・一時停止"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></button>
+<button id="bFs" title="全画面" aria-label="全画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button id="bMenu" title="メニュー" aria-label="メニュー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+<div class="pn" id="menu"></div>
+<div class="pn" id="pn"><h2>所属研究員</h2><div id="ags"></div><h2>最近の受け渡し</h2><div id="evs"></div></div>
+<button id="back" aria-label="全体に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>全体に戻る</button><div id="card"></div><div id="tip"></div>
+<script type="module" src="core/main.js"></script>
+</body></html>

@@ -1,0 +1,3470 @@
+{
+ "note": "3D 研究所の間取りの元データ（案 A：中央アトリウムの環状）。3D の描画・衝突判定・経路探索・部屋の選択・カメラの寄る位置は全てここから作る。1 単位 = 1 m。x=0 の辺と z=0 の辺が奥の壁（カメラから遠い）。部屋の place は agents.json の place に対応する。家具の配置は furniture（種類・位置・回転）が元データで、描画・衝突・利用位置はここから作る。種類ごとの既定値は lab/objtypes.json（LAB-SPEC-physics.md）。",
+ "version": 3,
+ "size": {
+  "w": 26,
+  "d": 35.5
+ },
+ "walls": {
+  "back_h": 3.4,
+  "partition_h": 2.6,
+  "front_h": 0.6,
+  "rule": "奥の 2 面（x=0・z=0）は高い壁。部屋の間の壁は partition_h。外周の手前の 2 面（x=26・z=28）は front_h まで下げる（カットアウェイ）。キャラクターを隠す壁は半透明にする。見た目で壁を消しても衝突判定は残す"
+ },
+ "floors": [
+  {
+   "id": "1F",
+   "elev": 0
+  }
+ ],
+ "rooms": [
+  {
+   "id": "lit",
+   "name": "文献資料室",
+   "place": [
+    "lit"
+   ],
+   "x": 0,
+   "z": 0,
+   "w": 7,
+   "d": 8,
+   "floor_h": 0,
+   "ceil_h": 4.2,
+   "floor_mat": "木の床（暖色）",
+   "accent": "#c98a5a",
+   "mezzanine": {
+    "z0": 0,
+    "z1": 3.5,
+    "h": 2.2,
+    "access": "移動式のはしご・階段"
+   },
+   "doors": [
+    {
+     "side": "e",
+     "at": 4.5,
+     "w": 1.2,
+     "to": "lead"
+    },
+    {
+     "side": "s",
+     "at": 3.5,
+     "w": 1.4,
+     "to": "ana"
+    },
+    {
+     "side": "e",
+     "at": 7,
+     "w": 1.6,
+     "to": "atr",
+     "note": "アトリウムへの直通の扉（2026-12-07）。品質保証室への接続（実際には接していない）を外し、通り抜けを無くした"
+    }
+   ],
+   "use": "office",
+   "access": {
+    "scope": "dept",
+    "dept": "文献資料室"
+   }
+  },
+  {
+   "id": "lead",
+   "name": "研究統括室",
+   "place": [
+    "lead"
+   ],
+   "x": 7,
+   "z": 0,
+   "w": 9,
+   "d": 6,
+   "floor_h": 0.8,
+   "ceil_h": 3,
+   "floor_mat": "カーペット（テラコッタ）",
+   "accent": "#d97757",
+   "walls_glass": [
+    "s"
+   ],
+   "doors": [
+    {
+     "side": "s",
+     "at": 4.5,
+     "w": 2,
+     "to": "atr",
+     "stairs": true,
+     "note": "アトリウムの大階段（見せ場）。車いすの担当は西隣のスロープを使う"
+    },
+    {
+     "side": "w",
+     "at": 4.5,
+     "w": 1.2,
+     "to": "lit"
+    },
+    {
+     "side": "e",
+     "at": 4.5,
+     "w": 1.2,
+     "to": "rev"
+    },
+    {
+     "side": "s",
+     "at": 1.0,
+     "w": 1.2,
+     "to": "atr",
+     "ramp": true,
+     "note": "大階段の西隣の車いす用スロープ（2026-12-07）。0.8 m の段差を 1.6 m で上がる"
+    }
+   ],
+   "use": "office",
+   "access": {
+    "scope": "invite",
+    "members": [
+     "claude",
+     "hr",
+     "human"
+    ],
+    "note": "研究統括室は所長・人事・代表の部屋。ほかの研究員は招待か業務の目的があるときのみ入る"
+   }
+  },
+  {
+   "id": "rev",
+   "name": "学術審査室",
+   "place": [
+    "review"
+   ],
+   "x": 16,
+   "z": 0,
+   "w": 10,
+   "d": 8,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "カーペット（青）",
+   "accent": "#5a7ff0",
+   "walls_glass": [
+    "w",
+    "s"
+   ],
+   "doors": [
+    {
+     "side": "s",
+     "at": 3,
+     "w": 1.2,
+     "to": "dev"
+    },
+    {
+     "side": "w",
+     "at": 4.5,
+     "w": 1.2,
+     "to": "lead"
+    },
+    {
+     "side": "w",
+     "at": 7,
+     "w": 1.6,
+     "to": "atr",
+     "note": "アトリウムへの直通の扉（2026-12-07）。研究統括室を通らずに入れる"
+    }
+   ],
+   "use": "office",
+   "access": {
+    "scope": "dept",
+    "dept": "学術審査室"
+   }
+  },
+  {
+   "id": "ana",
+   "name": "データ分析・可視化室",
+   "place": [
+    "ana"
+   ],
+   "x": 0,
+   "z": 8,
+   "w": 7,
+   "d": 8,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "樹脂の床（青緑）",
+   "accent": "#2aa38a",
+   "doors": [
+    {
+     "side": "e",
+     "at": 4,
+     "w": 1.6,
+     "to": "atr"
+    },
+    {
+     "side": "n",
+     "at": 3.5,
+     "w": 1.4,
+     "to": "lit"
+    },
+    {
+     "side": "s",
+     "at": 3.5,
+     "w": 1.2,
+     "to": "srv"
+    }
+   ],
+   "use": "office",
+   "access": {
+    "scope": "dept",
+    "dept": "データ分析・可視化室"
+   }
+  },
+  {
+   "id": "atr",
+   "name": "中央アトリウム",
+   "place": [
+    "atrium"
+   ],
+   "x": 7,
+   "z": 6,
+   "w": 9,
+   "d": 10,
+   "floor_h": 0,
+   "ceil_h": 6,
+   "floor_mat": "テラゾー（白）",
+   "accent": "#eef1f5",
+   "open": "吹き抜け。将来 2 階の渡り廊下をかける",
+   "doors": [],
+   "mezzanine": {
+    "name": "成果展示の回廊",
+    "edges": [
+     "n",
+     "w"
+    ],
+    "depth": 2,
+    "h": 2.6,
+    "access": "アトリウムの北西の角の階段",
+    "place": [
+     "exhibit"
+    ],
+    "note": "吹き抜けを囲む回廊に、完了した実験・図・論文・マイルストーンを展示する。回廊から 1 階のアトリウムを見下ろせる"
+   },
+   "use": "lobby",
+   "access": {
+    "scope": "visitor"
+   }
+  },
+  {
+   "id": "dev",
+   "name": "研究開発室",
+   "place": [
+    "dev",
+    "cowork"
+   ],
+   "x": 16,
+   "z": 8,
+   "w": 10,
+   "d": 8,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "樹脂の床（明るい黄）",
+   "accent": "#e8b84a",
+   "doors": [
+    {
+     "side": "w",
+     "at": 4,
+     "w": 2,
+     "to": "atr"
+    },
+    {
+     "side": "n",
+     "at": 3,
+     "w": 1.2,
+     "to": "rev"
+    },
+    {
+     "side": "s",
+     "at": 5,
+     "w": 1.6,
+     "to": "qa",
+     "conveyor": true
+    }
+   ],
+   "use": "office",
+   "access": {
+    "scope": "dept",
+    "dept": "研究開発室"
+   }
+  },
+  {
+   "id": "srv",
+   "name": "計算機室",
+   "place": [
+    "srv"
+   ],
+   "x": 0,
+   "z": 16,
+   "w": 7,
+   "d": 7,
+   "floor_h": 0.3,
+   "ceil_h": 3.6,
+   "floor_mat": "二重床のタイル（濃い灰）",
+   "accent": "#55627a",
+   "light": "ほかの部屋より暗くし、LED を目立たせる",
+   "doors": [
+    {
+     "side": "n",
+     "at": 3.5,
+     "w": 1.2,
+     "to": "ana",
+     "ramp": true,
+     "note": "二重床（0.3 m）へのスロープ（2026-12-07）。段差を 1.0 m で上がる"
+    }
+   ],
+   "use": "service",
+   "access": {
+    "scope": "dept",
+    "dept": "計算機室"
+   },
+   "suite_of": "ana",
+   "suite_reason": "計算機室はデータ分析・可視化室が運用する対の部屋（制御室と計算機室の関係）。共用の通路に面した扉を付けると、前庭（入館ゲートの外）から機材と配線の区画へ通行が入る"
+  },
+  {
+   "id": "vlm",
+   "name": "VLM 読み取り実験室",
+   "place": [
+    "exp"
+   ],
+   "x": 7,
+   "z": 16,
+   "w": 5,
+   "d": 7,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "樹脂の床（水色）",
+   "accent": "#33b8d6",
+   "walls_glass": [
+    "n",
+    "e"
+   ],
+   "subjects_only": "評価対象の VLM の席だけを置く。研究員の席・正解・採点の設備は置かない",
+   "doors": [
+    {
+     "side": "e",
+     "at": 3.5,
+     "w": 1.2,
+     "to": "hall"
+    }
+   ],
+   "use": "lab",
+   "access": {
+    "scope": "project",
+    "members": [
+     "claude",
+     "sonnet",
+     "haiku",
+     "groq",
+     "openrouter"
+    ],
+    "note": "VLM 読み取り実験の関係者のみ"
+   },
+   "note_doors": "計算機室との間の扉は 2026-12-07 に外した。実験室はエントランスホールから入る。計算機室への配線は壁の貫通部で通す"
+  },
+  {
+   "id": "hall",
+   "name": "エントランスホール",
+   "place": [],
+   "x": 12,
+   "z": 16,
+   "w": 4,
+   "d": 7,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "テラゾー（白）と床の誘導ライン",
+   "accent": "#cfd6de",
+   "doors": [
+    {
+     "side": "n",
+     "at": 2,
+     "w": 3,
+     "to": "atr"
+    },
+    {
+     "side": "s",
+     "at": 2,
+     "w": 3.4,
+     "to": "lob",
+     "gate": true
+    },
+    {
+     "side": "e",
+     "at": 1.7,
+     "w": 1.6,
+     "to": "qa",
+     "note": "退館の列（ゲートの前から北へ 0.9 m 間隔で 4 人、z 19.25 まで）の横を避けるため、3.5 から 1.7 へ北に移した（2026-12-07）"
+    }
+   ],
+   "use": "lobby",
+   "access": {
+    "scope": "visitor"
+   }
+  },
+  {
+   "id": "qa",
+   "name": "品質保証室",
+   "place": [
+    "qa"
+   ],
+   "x": 16,
+   "z": 16,
+   "w": 10,
+   "d": 4.4,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "格子の床（淡い紫）と黄黒の安全線",
+   "accent": "#8957e5",
+   "doors": [
+    {
+     "side": "n",
+     "at": 5,
+     "w": 1.6,
+     "to": "dev",
+     "conveyor": true
+    },
+    {
+     "side": "w",
+     "at": 1.7,
+     "w": 1.6,
+     "to": "hall",
+     "note": "退館の列（ゲートの前から北へ 0.9 m 間隔で 4 人、z 19.25 まで）の横を避けるため、3.5 から 1.7 へ北に移した（2026-12-07）"
+    }
+   ],
+   "use": "office",
+   "access": {
+    "scope": "dept",
+    "dept": "品質保証室"
+   },
+   "note": "南側（z 20.4〜23）を食堂への通路と給湯室にしたため、奥行きを 7 m から 4.4 m に縮めた（2026-12-07）"
+  },
+  {
+   "id": "cpass",
+   "name": "食堂への通路",
+   "place": [],
+   "x": 16,
+   "z": 20.4,
+   "w": 7,
+   "d": 2.6,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "テラゾー（白）と木の案内帯",
+   "accent": "#dce8e5",
+   "circulation": true,
+   "use": "corridor",
+   "access": {
+    "scope": "all"
+   },
+   "doors": [
+    {
+     "side": "w",
+     "at": 1.3,
+     "w": 1.6,
+     "to": "hall",
+     "note": "エントランスホールから入る（入館ゲートの内側）"
+    },
+    {
+     "side": "s",
+     "at": 1.7,
+     "w": 2.2,
+     "to": "cafe"
+    },
+    {
+     "side": "e",
+     "at": 1.3,
+     "w": 1.2,
+     "to": "kit"
+    }
+   ],
+   "note": "2026-12-07 に追加。エントランスホールからカフェテリアへ入る研究員の通路。品質保証室の南側を削って作り、入館ゲートの内側に置いた。東に給湯室が面する"
+  },
+  {
+   "id": "kit",
+   "name": "給湯室",
+   "place": [
+    "kitchenette"
+   ],
+   "x": 23,
+   "z": 20.4,
+   "w": 3,
+   "d": 2.6,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "樹脂の床（白）と壁の白いタイル",
+   "accent": "#7fb8a4",
+   "doors": [
+    {
+     "side": "w",
+     "at": 1.3,
+     "w": 1.2,
+     "to": "cpass"
+    }
+   ],
+   "use": "service",
+   "access": {
+    "scope": "all"
+   },
+   "note": "2026-12-07 に追加。流し・給茶機・電子レンジ・カップ棚を置く。食堂への通路に直接面し、入館ゲートの内側にあるため、研究棟から退館せずにお茶を淹れて席へ持ち帰れる"
+  },
+  {
+   "id": "lob",
+   "name": "受付・ロビー",
+   "place": [
+    "reception"
+   ],
+   "x": 7,
+   "z": 23,
+   "w": 9,
+   "d": 5,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "テラゾー（白）",
+   "accent": "#cfd6de",
+   "doors": [
+    {
+     "side": "n",
+     "at": 7,
+     "w": 3.4,
+     "to": "hall",
+     "gate": true,
+     "note": "入館ゲート（z=23）。受付の列（ロビー）からゲートを通ってホールへ入る"
+    },
+    {
+     "side": "w",
+     "at": 2.5,
+     "w": 2.4,
+     "to": "plaza",
+     "auto": true,
+     "main_entrance": true
+    }
+   ],
+   "furniture_hint": "受付のカウンター（受付担当 dot・専用の PC と椅子・呼び鈴）、研究所のロゴの壁、館内の案内モニター、待合のソファ、Muse（飾り）",
+   "security": {
+    "note": "受付とホールの境（z=23）に IC カードの入館ゲートを置く。西の通路が入館、東の通路が退館。閉じたゲートは経路探索でも衝突でも通れない。ゲートは、認証した 1 人の通過の間だけ開く。カフェテリア・テラス・福利厚生棟はゲートの内側に置き、食事のたびに退館しない動線にする（2026-12-07）",
+    "lanes": [
+     {
+      "id": "in",
+      "x": 13.15,
+      "dir": "in"
+     },
+     {
+      "id": "out",
+      "x": 14.85,
+      "dir": "out"
+     }
+    ],
+    "housings_x": [
+     12.4,
+     14,
+     15.6
+    ],
+    "z0": 22.4,
+    "z1": 23.6
+   },
+   "use": "lobby",
+   "access": {
+    "scope": "visitor"
+   }
+  },
+  {
+   "id": "cafe",
+   "name": "カフェテリア・購買",
+   "place": [
+    "lounge"
+   ],
+   "x": 16,
+   "z": 23,
+   "w": 7,
+   "d": 5,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "木の床（明るい）",
+   "accent": "#9cc96b",
+   "doors": [
+    {
+     "side": "n",
+     "at": 1.7,
+     "w": 2.2,
+     "to": "cpass",
+     "note": "食堂への通路から入る（入館ゲートの内側）"
+    },
+    {
+     "side": "e",
+     "at": 2.5,
+     "w": 1.6,
+     "to": "nap"
+    },
+    {
+     "side": "s",
+     "at": 3.5,
+     "w": 2.4,
+     "to": "terrace",
+     "glass": true
+    }
+   ],
+   "use": "cafe",
+   "access": {
+    "scope": "visitor"
+   },
+   "circulation": true,
+   "circulation_note": "研究員の共用動線（アトリウム → エントランスホール → 食堂への通路 → カフェテリア → テラス）。品質保証室と公開ロビーを通過せず、入館ゲートも通らない（2026-12-07）",
+   "note": "料理カウンター・配膳・食器返却・軽食コーナー・購買（棚・24 時間無人購買・セルフレジ）・食事席を 1 室にまとめる（2026-12-07）。休憩の設備（ソファ・コーヒーマシン・自動販売機）は休憩所へ移した"
+  },
+  {
+   "id": "nap",
+   "name": "仮眠・充電室",
+   "place": [
+    "charge"
+   ],
+   "x": 23,
+   "z": 23,
+   "w": 3,
+   "d": 5,
+   "floor_h": 0,
+   "ceil_h": 2.6,
+   "floor_mat": "カーペット（濃い緑）",
+   "accent": "#5e8f4f",
+   "light": "暗め",
+   "facility": "契約ごとの充電設備（claude-max ほか）。残りが取れない間は灰色で「不明」",
+   "doors": [
+    {
+     "side": "w",
+     "at": 2.5,
+     "w": 1.6,
+     "to": "cafe"
+    }
+   ],
+   "use": "rec",
+   "access": {
+    "scope": "all"
+   }
+  },
+  {
+   "id": "terrace",
+   "name": "テラス",
+   "place": [
+    "terrace"
+   ],
+   "x": 16,
+   "z": 28,
+   "w": 10,
+   "d": 3,
+   "floor_h": -0.1,
+   "ceil_h": null,
+   "outdoor": true,
+   "floor_mat": "ウッドデッキ",
+   "accent": "#b7d77a",
+   "doors": [
+    {
+     "side": "n",
+     "at": 3.5,
+     "w": 2.4,
+     "to": "cafe"
+    },
+    {
+     "side": "w",
+     "at": 1.2,
+     "w": 1.6,
+     "to": "wel",
+     "note": "福利厚生の廊下への入口（研究員の側の動線：カフェテリア → テラス → 福利厚生の廊下。2026-12-07）"
+    },
+    {
+     "side": "s",
+     "at": 5.0,
+     "w": 2.4,
+     "to": "rest",
+     "glass": true,
+     "note": "休憩所への入口（2026-12-07）。南の手すりを外して扉にした"
+    }
+   ],
+   "use": "garden",
+   "access": {
+    "scope": "visitor"
+   },
+   "circulation": true,
+   "circulation_note": "研究員の側の共用の動線（アトリウム → 入館ゲート → カフェテリア → テラス → 休憩所・福利厚生の廊下）として扱う（2026-12-07）"
+  },
+  {
+   "id": "plaza",
+   "name": "前庭（正面の入口）",
+   "place": [
+    "entrance"
+   ],
+   "x": 0,
+   "z": 23,
+   "w": 7,
+   "d": 5,
+   "floor_h": -0.1,
+   "ceil_h": null,
+   "outdoor": true,
+   "floor_mat": "石畳と植栽",
+   "accent": "#b7d77a",
+   "doors": [
+    {
+     "side": "e",
+     "at": 2.5,
+     "w": 2.4,
+     "to": "lob",
+     "auto": true
+    }
+   ],
+   "note": "建物の左手前の角を屋外にして、建物を L 字型にする。臨時研究員はここから入る",
+   "use": "garden",
+   "access": {
+    "scope": "visitor"
+   }
+  },
+  {
+   "id": "wel",
+   "name": "福利厚生の廊下",
+   "place": [],
+   "x": 0,
+   "z": 28,
+   "w": 16,
+   "d": 2.4,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "テラゾー（白）",
+   "accent": "#e0a96d",
+   "circulation": true,
+   "use": "lobby",
+   "access": {
+    "scope": "all"
+   },
+   "note": "カフェテリアからテラスを通って入る研究員の側の廊下。受付・ロビーと前庭には扉を持たない（来館者の動線と分ける）。4 室は廊下の南側に並ぶ",
+   "doors": [
+    {
+     "side": "e",
+     "at": 1.2,
+     "w": 1.6,
+     "to": "terrace"
+    },
+    {
+     "side": "s",
+     "at": 2.6,
+     "w": 1.3,
+     "to": "relax"
+    },
+    {
+     "side": "s",
+     "at": 6.7,
+     "w": 1.3,
+     "to": "board"
+    },
+    {
+     "side": "s",
+     "at": 9.0,
+     "w": 1.4,
+     "to": "game"
+    },
+    {
+     "side": "s",
+     "at": 11.7,
+     "w": 1.4,
+     "to": "play"
+    }
+   ]
+  },
+  {
+   "id": "play",
+   "name": "アクティブプレイルーム",
+   "place": [
+    "rec_play"
+   ],
+   "x": 10.5,
+   "z": 30.4,
+   "w": 5.5,
+   "d": 5.1,
+   "floor_mat": "スポーツ床（淡い青）",
+   "accent": "#4a9fd8",
+   "floor_h": 0,
+   "ceil_h": 3,
+   "use": "rec",
+   "access": {
+    "scope": "all"
+   },
+   "hours": [
+    7,
+    23
+   ],
+   "doors": [
+    {
+     "side": "n",
+     "at": 1.2,
+     "w": 1.4,
+     "to": "wel"
+    }
+   ],
+   "equipment": "卓球・ビリヤード・ダーツ",
+   "note": "前庭・受付から最も遠い東の端（テラスの側）に置いた"
+  },
+  {
+   "id": "relax",
+   "name": "リラックスルーム",
+   "place": [
+    "rec_relax"
+   ],
+   "x": 0,
+   "z": 30.4,
+   "w": 3.5,
+   "d": 5.1,
+   "floor_mat": "カーペット（生成り）",
+   "accent": "#8fb07a",
+   "light": "暖色の間接照明",
+   "floor_h": 0,
+   "ceil_h": 3,
+   "use": "rec",
+   "access": {
+    "scope": "all"
+   },
+   "hours": [
+    7,
+    23
+   ],
+   "doors": [
+    {
+     "side": "n",
+     "at": 2.6,
+     "w": 1.3,
+     "to": "wel"
+    }
+   ],
+   "equipment": "読書・仮眠・コーヒー",
+   "note": "前庭に近い西の端に置いた静かな部屋"
+  },
+  {
+   "id": "board",
+   "name": "ボードゲームラウンジ",
+   "place": [
+    "rec_board"
+   ],
+   "x": 3.5,
+   "z": 30.4,
+   "w": 4.0,
+   "d": 5.1,
+   "floor_mat": "木の床（暖色）",
+   "accent": "#c98a5a",
+   "light": "暖色の間接照明",
+   "floor_h": 0,
+   "ceil_h": 3,
+   "use": "rec",
+   "access": {
+    "scope": "all"
+   },
+   "hours": [
+    7,
+    23
+   ],
+   "doors": [
+    {
+     "side": "n",
+     "at": 3.2,
+     "w": 1.3,
+     "to": "wel"
+    }
+   ],
+   "equipment": "チェス・将棋・オセロ・カードゲーム"
+  },
+  {
+   "id": "game",
+   "name": "ゲームラウンジ",
+   "place": [
+    "rec_game"
+   ],
+   "x": 7.5,
+   "z": 30.4,
+   "w": 3.0,
+   "d": 5.1,
+   "floor_mat": "カーペット（灰青）",
+   "accent": "#7a86c8",
+   "light": "暖色の間接照明",
+   "floor_h": 0,
+   "ceil_h": 3,
+   "use": "rec",
+   "access": {
+    "scope": "all"
+   },
+   "hours": [
+    7,
+    23
+   ],
+   "doors": [
+    {
+     "side": "n",
+     "at": 1.5,
+     "w": 1.4,
+     "to": "wel"
+    }
+   ],
+   "equipment": "テレビゲーム・対戦ゲーム"
+  },
+  {
+   "id": "rest",
+   "name": "休憩所",
+   "place": [
+    "rest_lounge"
+   ],
+   "x": 16,
+   "z": 31,
+   "w": 10,
+   "d": 4.5,
+   "floor_h": 0,
+   "ceil_h": 3,
+   "floor_mat": "カーペット（砂色）と木の縁",
+   "accent": "#c2a878",
+   "light": "暖色の間接照明（壁の上端の帯とスタンド照明）",
+   "walls_glass": [
+    "n"
+   ],
+   "doors": [
+    {
+     "side": "n",
+     "at": 5.0,
+     "w": 2.4,
+     "to": "terrace",
+     "glass": true,
+     "note": "テラスから入る（研究員の側の動線：カフェテリア → テラス → 休憩所・福利厚生の廊下）"
+    }
+   ],
+   "use": "rec",
+   "access": {
+    "scope": "all"
+   },
+   "note": "2026-12-07 に追加。カフェテリアから休憩の設備を分けた部屋。テラスに面した北側はガラスと低い壁で、外の植栽とテラス席を見られる。ソファ席・テラス向きカウンター席・コーヒーマシン・自動販売機を置く"
+  }
+ ],
+ "furniture": [
+  {
+   "id": "lit.mezz",
+   "type": "mezzanine_shelf",
+   "room": "lit",
+   "x": 3.5,
+   "z": 1.8,
+   "w": 7,
+   "d": 3.6
+  },
+  {
+   "id": "lit.lectern",
+   "type": "lectern",
+   "room": "lit",
+   "x": 2.6,
+   "z": 5,
+   "rot": 45
+  },
+  {
+   "id": "lit.table",
+   "type": "table",
+   "room": "lit",
+   "x": 5.1,
+   "z": 6,
+   "w": 1.5,
+   "d": 0.7
+  },
+  {
+   "id": "lit.desk",
+   "type": "desk",
+   "room": "lit",
+   "x": 1.2,
+   "z": 6.6,
+   "rot": 90,
+   "w": 1.4,
+   "place": "desk:antigravity",
+   "owner": "antigravity"
+  },
+  {
+   "id": "lit.wagon",
+   "type": "cart",
+   "room": "lit",
+   "x": 2.3,
+   "z": 7.3
+  },
+  {
+   "id": "lit.boxes",
+   "type": "boxes",
+   "room": "lit",
+   "x": 1.4,
+   "z": 5.5,
+   "w": 0.38,
+   "d": 0.32
+  },
+  {
+   "id": "lit.plant",
+   "type": "plant",
+   "room": "lit",
+   "x": 6.4,
+   "z": 5.6,
+   "s": 0.9
+  },
+  {
+   "id": "lead.monitor",
+   "type": "wall_panel",
+   "room": "lead",
+   "x": 11.5,
+   "z": 0.38,
+   "w": 4.4,
+   "d": 0.1
+  },
+  {
+   "id": "lead.desk",
+   "type": "desk",
+   "room": "lead",
+   "x": 13.9,
+   "z": 1.9,
+   "rot": 180,
+   "w": 2.2,
+   "big": true,
+   "place": "desk:human",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": 0.55,
+     "face": 180,
+     "pose": "sit",
+     "approach": [
+      0.6,
+      1.05
+     ]
+    }
+   ],
+   "owner": "human"
+  },
+  {
+   "id": "lead.plan",
+   "type": "board_stand",
+   "room": "lead",
+   "x": 9.6,
+   "z": 2,
+   "rot": 45,
+   "w": 1.7,
+   "place": "desk:claude",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": 1.2,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "owner": "claude"
+  },
+  {
+   "id": "lead.tray",
+   "type": "cabinet",
+   "room": "lead",
+   "x": 9.4,
+   "z": 4.8,
+   "w": 0.9,
+   "d": 0.5,
+   "place": "approval_tray",
+   "shared": "dept"
+  },
+  {
+   "id": "lead.mtable",
+   "type": "table_round",
+   "room": "lead",
+   "x": 13.6,
+   "z": 3.9,
+   "r": 0.55,
+   "stools": {
+    "r": 0.95,
+    "a": [
+     0.9,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "lead.plant1",
+   "type": "plant",
+   "room": "lead",
+   "x": 15.4,
+   "z": 1,
+   "s": 1
+  },
+  {
+   "id": "lead.plant2",
+   "type": "plant",
+   "room": "lead",
+   "x": 7.7,
+   "z": 0.9,
+   "s": 0.9
+  },
+  {
+   "id": "lead.plant3",
+   "type": "plant",
+   "room": "lead",
+   "x": 15.4,
+   "z": 5.3,
+   "s": 0.8
+  },
+  {
+   "id": "rev.shelf1",
+   "type": "shelf",
+   "room": "rev",
+   "x": 17.4,
+   "z": 0.55,
+   "w": 1.6,
+   "h": 2.2
+  },
+  {
+   "id": "rev.shelf2",
+   "type": "shelf",
+   "room": "rev",
+   "x": 19.2,
+   "z": 0.55,
+   "w": 1.6,
+   "h": 2.2
+  },
+  {
+   "id": "rev.shelf3",
+   "type": "shelf",
+   "room": "rev",
+   "x": 21,
+   "z": 0.55,
+   "w": 1.6,
+   "h": 2.2
+  },
+  {
+   "id": "rev.check",
+   "type": "board_stand",
+   "room": "rev",
+   "x": 23.8,
+   "z": 1.4,
+   "w": 1.5
+  },
+  {
+   "id": "rev.desk1",
+   "type": "desk",
+   "room": "rev",
+   "x": 19.2,
+   "z": 3.4,
+   "w": 1.7,
+   "place": "desk:codex",
+   "owner": "codex"
+  },
+  {
+   "id": "rev.desk2",
+   "type": "desk",
+   "room": "rev",
+   "x": 22.4,
+   "z": 3.4,
+   "w": 1.7
+  },
+  {
+   "id": "rev.cmp",
+   "type": "table",
+   "room": "rev",
+   "x": 21.8,
+   "z": 6.5,
+   "w": 3,
+   "d": 0.8
+  },
+  {
+   "id": "rev.wallboard",
+   "type": "wall_panel",
+   "room": "rev",
+   "x": 25.2,
+   "z": 0.36,
+   "w": 1.9,
+   "d": 0.05
+  },
+  {
+   "id": "rev.bench",
+   "type": "bench",
+   "room": "rev",
+   "x": 17.6,
+   "z": 6.9,
+   "rot": 180,
+   "w": 1.6,
+   "place": "window",
+   "shared": "dept",
+   "note": "部署に残す小さな休憩設備：所属の研究員と招待された研究員のみ"
+  },
+  {
+   "id": "rev.plant1",
+   "type": "plant",
+   "room": "rev",
+   "x": 25.2,
+   "z": 7,
+   "s": 1
+  },
+  {
+   "id": "rev.plant2",
+   "type": "plant",
+   "room": "rev",
+   "x": 25.2,
+   "z": 4.6,
+   "s": 0.8
+  },
+  {
+   "id": "ana.graph",
+   "type": "wall_display",
+   "room": "ana",
+   "x": 0.4,
+   "z": 11.8,
+   "w": 0.8,
+   "d": 3.8
+  },
+  {
+   "id": "ana.desk1",
+   "type": "desk",
+   "room": "ana",
+   "x": 1.9,
+   "z": 10.9,
+   "rot": 180,
+   "w": 1.5
+  },
+  {
+   "id": "ana.desk2",
+   "type": "desk",
+   "room": "ana",
+   "x": 5.2,
+   "z": 10.9,
+   "rot": 180,
+   "w": 1.5
+  },
+  {
+   "id": "ana.desk3",
+   "type": "desk",
+   "room": "ana",
+   "x": 1.9,
+   "z": 14,
+   "rot": 180,
+   "w": 1.5
+  },
+  {
+   "id": "ana.desk4",
+   "type": "desk",
+   "room": "ana",
+   "x": 5.2,
+   "z": 14,
+   "rot": 180,
+   "w": 1.5
+  },
+  {
+   "id": "ana.hyp",
+   "type": "board_stand",
+   "room": "ana",
+   "x": 1.9,
+   "z": 8.8,
+   "w": 1.5
+  },
+  {
+   "id": "ana.printer",
+   "type": "cabinet",
+   "room": "ana",
+   "x": 6.3,
+   "z": 9,
+   "w": 0.7,
+   "d": 0.5
+  },
+  {
+   "id": "ana.plant1",
+   "type": "plant",
+   "room": "ana",
+   "x": 0.7,
+   "z": 15.2,
+   "s": 0.9
+  },
+  {
+   "id": "ana.plant2",
+   "type": "plant",
+   "room": "ana",
+   "x": 6.4,
+   "z": 15.2,
+   "s": 0.8
+  },
+  {
+   "id": "atr.post1",
+   "type": "post",
+   "room": "atr",
+   "x": 13.2,
+   "z": 7.9
+  },
+  {
+   "id": "atr.post2",
+   "type": "post",
+   "room": "atr",
+   "x": 15.7,
+   "z": 7.9
+  },
+  {
+   "id": "atr.post3",
+   "type": "post",
+   "room": "atr",
+   "x": 8.8,
+   "z": 10.7
+  },
+  {
+   "id": "atr.post4",
+   "type": "post",
+   "room": "atr",
+   "x": 8.8,
+   "z": 15.8
+  },
+  {
+   "id": "atr.post5",
+   "type": "post",
+   "room": "atr",
+   "x": 8.8,
+   "z": 13.2
+  },
+  {
+   "id": "atr.stairs",
+   "type": "stairs_mezz",
+   "room": "atr",
+   "x": 9.6,
+   "z": 9.3,
+   "w": 1.2,
+   "d": 2.6
+  },
+  {
+   "id": "atr.wb",
+   "type": "board_stand",
+   "room": "atr",
+   "x": 7.45,
+   "z": 14.6,
+   "rot": 90,
+   "w": 2
+  },
+  {
+   "id": "atr.map",
+   "type": "board_stand",
+   "room": "atr",
+   "x": 10.4,
+   "z": 15.2,
+   "w": 1.2
+  },
+  {
+   "id": "atr.bench1",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 14.6,
+   "z": 8.9,
+   "place": "atrium_bench",
+   "slot0": 0,
+   "shared": "all"
+  },
+  {
+   "id": "atr.bench2",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 15.4,
+   "z": 8.9,
+   "place": "atrium_bench",
+   "slot0": 1,
+   "shared": "all"
+  },
+  {
+   "id": "atr.bench3",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 13.8,
+   "z": 8.9,
+   "place": "atrium_bench",
+   "slot0": 2,
+   "note": "サーバーの定員（cap 3）に合わせて 3 台目を足した（2026-12-06）",
+   "shared": "all"
+  },
+  {
+   "id": "atr.pile",
+   "type": "crate",
+   "room": "atr",
+   "x": 8.9,
+   "z": 14.4,
+   "w": 1.5,
+   "d": 1.1,
+   "place": "archive",
+   "shared": "all"
+  },
+  {
+   "id": "atr.plant1",
+   "type": "plant",
+   "room": "atr",
+   "x": 15.3,
+   "z": 15.2,
+   "s": 1
+  },
+  {
+   "id": "atr.plant2",
+   "type": "plant",
+   "room": "atr",
+   "x": 14.6,
+   "z": 7,
+   "s": 1
+  },
+  {
+   "id": "dev.shelf1",
+   "type": "shelf",
+   "room": "dev",
+   "x": 17.2,
+   "z": 8.55,
+   "w": 1.6,
+   "h": 2.4
+  },
+  {
+   "id": "dev.shelf2",
+   "type": "shelf",
+   "room": "dev",
+   "x": 21,
+   "z": 8.55,
+   "w": 1.8,
+   "h": 2.4
+  },
+  {
+   "id": "dev.sheet",
+   "type": "board_stand",
+   "room": "dev",
+   "x": 24.3,
+   "z": 8.9,
+   "w": 1.3
+  },
+  {
+   "id": "dev.desk1",
+   "type": "desk",
+   "room": "dev",
+   "x": 17.6,
+   "z": 10.9,
+   "rot": 180,
+   "w": 1.5,
+   "place": "desk:sonnet",
+   "owner": "sonnet"
+  },
+  {
+   "id": "dev.desk2",
+   "type": "desk",
+   "room": "dev",
+   "x": 21.4,
+   "z": 10.9,
+   "rot": 180,
+   "w": 1.5,
+   "place": "desk:haiku",
+   "owner": "haiku"
+  },
+  {
+   "id": "dev.sub0",
+   "type": "desk_sub",
+   "room": "dev",
+   "x": 17.9,
+   "z": 13.3,
+   "w": 0.96,
+   "place": "sub_bench",
+   "slot0": 0,
+   "shared": "dept"
+  },
+  {
+   "id": "dev.sub1",
+   "type": "desk_sub",
+   "room": "dev",
+   "x": 18.95,
+   "z": 13.3,
+   "w": 0.96,
+   "place": "sub_bench",
+   "slot0": 1,
+   "shared": "dept"
+  },
+  {
+   "id": "dev.sub2",
+   "type": "desk_sub",
+   "room": "dev",
+   "x": 20,
+   "z": 13.3,
+   "w": 0.96,
+   "place": "sub_bench",
+   "slot0": 2,
+   "shared": "dept"
+  },
+  {
+   "id": "dev.sub3",
+   "type": "desk_sub",
+   "room": "dev",
+   "x": 21.05,
+   "z": 13.3,
+   "w": 0.96,
+   "place": "sub_bench",
+   "slot0": 3,
+   "shared": "dept"
+  },
+  {
+   "id": "dev.sub4",
+   "type": "desk_sub",
+   "room": "dev",
+   "x": 22.1,
+   "z": 13.3,
+   "w": 0.96,
+   "place": "sub_bench",
+   "slot0": 4,
+   "shared": "dept"
+  },
+  {
+   "id": "dev.sub5",
+   "type": "desk_sub",
+   "room": "dev",
+   "x": 23.15,
+   "z": 13.3,
+   "w": 0.96,
+   "place": "sub_bench",
+   "slot0": 5,
+   "shared": "dept"
+  },
+  {
+   "id": "dev.bench",
+   "type": "table",
+   "room": "dev",
+   "x": 24.6,
+   "z": 12,
+   "w": 0.8,
+   "d": 1.9
+  },
+  {
+   "id": "dev.parts",
+   "type": "shelf_tall",
+   "room": "dev",
+   "x": 25.45,
+   "z": 14.6,
+   "rot": 180,
+   "w": 0.5,
+   "d": 1.7
+  },
+  {
+   "id": "dev.tools",
+   "type": "shelf_tall",
+   "room": "dev",
+   "x": 25.45,
+   "z": 9.8,
+   "rot": 180,
+   "w": 0.45,
+   "d": 1.5
+  },
+  {
+   "id": "dev.wb",
+   "type": "board_stand",
+   "room": "dev",
+   "x": 16.45,
+   "z": 9.1,
+   "rot": 90,
+   "w": 1.9,
+   "overlap_ok": [
+    "dev.shelf1"
+   ]
+  },
+  {
+   "id": "dev.plant1",
+   "type": "plant",
+   "room": "dev",
+   "x": 25.3,
+   "z": 15.3,
+   "s": 0.9,
+   "overlap_ok": [
+    "dev.parts"
+   ]
+  },
+  {
+   "id": "dev.plant2",
+   "type": "plant",
+   "room": "dev",
+   "x": 16.8,
+   "z": 15.3,
+   "s": 0.9
+  },
+  {
+   "id": "dev.boxes",
+   "type": "boxes",
+   "room": "dev",
+   "x": 23.7,
+   "z": 15.25,
+   "w": 1.5,
+   "d": 0.45
+  },
+  {
+   "id": "srv.rack1",
+   "type": "rack",
+   "room": "srv",
+   "x": 1,
+   "z": 17.2
+  },
+  {
+   "id": "srv.rack2",
+   "type": "rack",
+   "room": "srv",
+   "x": 2.3,
+   "z": 17.2
+  },
+  {
+   "id": "srv.rack3",
+   "type": "rack",
+   "room": "srv",
+   "x": 4.9,
+   "z": 17.2
+  },
+  {
+   "id": "srv.rack4",
+   "type": "rack",
+   "room": "srv",
+   "x": 6.2,
+   "z": 17.2
+  },
+  {
+   "id": "srv.rack5",
+   "type": "rack",
+   "room": "srv",
+   "x": 1,
+   "z": 21.4
+  },
+  {
+   "id": "srv.rack6",
+   "type": "rack",
+   "room": "srv",
+   "x": 2.3,
+   "z": 21.4
+  },
+  {
+   "id": "srv.rack7",
+   "type": "rack",
+   "room": "srv",
+   "x": 3.6,
+   "z": 21.4
+  },
+  {
+   "id": "srv.rack8",
+   "type": "rack",
+   "room": "srv",
+   "x": 4.9,
+   "z": 21.4
+  },
+  {
+   "id": "srv.rack9",
+   "type": "rack",
+   "room": "srv",
+   "x": 6.2,
+   "z": 21.4
+  },
+  {
+   "id": "srv.cooler",
+   "type": "cabinet",
+   "room": "srv",
+   "x": 0.9,
+   "z": 19.2,
+   "w": 1,
+   "d": 1.3
+  },
+  {
+   "id": "srv.power",
+   "type": "cabinet",
+   "room": "srv",
+   "x": 6.5,
+   "z": 19.6,
+   "w": 0.5,
+   "d": 0.9
+  },
+  {
+   "id": "srv.monitor",
+   "type": "monitor_stand",
+   "room": "srv",
+   "x": 3.6,
+   "z": 19.2,
+   "w": 0.9,
+   "d": 0.5
+  },
+  {
+   "id": "srv.plant",
+   "type": "plant",
+   "room": "srv",
+   "x": 0.7,
+   "z": 22.3,
+   "s": 0.9
+  },
+  {
+   "id": "vlm.booth1",
+   "type": "booth",
+   "room": "vlm",
+   "x": 8.1,
+   "z": 21.4
+  },
+  {
+   "id": "vlm.booth2",
+   "type": "booth",
+   "room": "vlm",
+   "x": 9.6,
+   "z": 21.4
+  },
+  {
+   "id": "vlm.booth3",
+   "type": "booth",
+   "room": "vlm",
+   "x": 11.1,
+   "z": 21.4
+  },
+  {
+   "id": "vlm.rcv",
+   "type": "cabinet",
+   "room": "vlm",
+   "x": 8,
+   "z": 17.5,
+   "w": 1,
+   "d": 0.6
+  },
+  {
+   "id": "vlm.sm",
+   "type": "cabinet",
+   "room": "vlm",
+   "x": 11.1,
+   "z": 17.6,
+   "w": 0.8,
+   "d": 0.7
+  },
+  {
+   "id": "vlm.plant",
+   "type": "plant",
+   "room": "vlm",
+   "x": 7.8,
+   "z": 22.2,
+   "s": 0.8
+  },
+  {
+   "id": "hall.sign",
+   "type": "sign",
+   "room": "hall",
+   "x": 12.2,
+   "z": 17.4,
+   "w": 0.7,
+   "rot": 90
+  },
+  {
+   "id": "hall.plant",
+   "type": "plant",
+   "room": "hall",
+   "x": 15.7,
+   "z": 16.35,
+   "s": 0.9
+  },
+  {
+   "id": "qa.conv",
+   "type": "conveyor",
+   "room": "qa",
+   "x": 21,
+   "z": 17.225,
+   "w": 0.7,
+   "d": 4.05,
+   "note": "送り台は研究開発室との境の戸口を通る（その戸口は人が通れない）。研究開発室の側の端がサブエージェント作業台の椅子の 0.3 m 先まで来ていて、作業台の東側へ通れなかったため、北の端を z 14.35 から 15.2 へ縮めた（2026-12-06）"
+  },
+  {
+   "id": "qa.inspect",
+   "type": "table",
+   "room": "qa",
+   "x": 22.9,
+   "z": 18.6,
+   "w": 2,
+   "d": 0.85,
+   "place": "desk:copilot",
+   "owner": "copilot"
+  },
+  {
+   "id": "qa.shelf1",
+   "type": "shelf_tall",
+   "room": "qa",
+   "x": 25.4,
+   "z": 17.5,
+   "rot": 180,
+   "w": 0.5,
+   "d": 1.8
+  },
+  {
+   "id": "qa.shelf2",
+   "type": "shelf_tall",
+   "room": "qa",
+   "x": 25.4,
+   "z": 19.4,
+   "rot": 180,
+   "w": 0.5,
+   "d": 1.8
+  },
+  {
+   "id": "qa.warn",
+   "type": "post",
+   "room": "qa",
+   "x": 24,
+   "z": 17
+  },
+  {
+   "id": "qa.plant1",
+   "type": "plant",
+   "room": "qa",
+   "x": 16.5,
+   "z": 19.9,
+   "s": 0.9
+  },
+  {
+   "id": "qa.plant2",
+   "type": "plant",
+   "room": "qa",
+   "x": 24.3,
+   "z": 19.9,
+   "s": 0.9
+  },
+  {
+   "id": "lob.logo",
+   "type": "wall_panel",
+   "room": "lob",
+   "x": 9.6,
+   "z": 23.36,
+   "w": 2.6,
+   "d": 0.06
+  },
+  {
+   "id": "lob.counter",
+   "type": "counter",
+   "room": "lob",
+   "x": 9.6,
+   "z": 24.28,
+   "w": 2.6,
+   "d": 0.86
+  },
+  {
+   "id": "lob.dotchair",
+   "type": "stool",
+   "room": "lob",
+   "x": 9.6,
+   "z": 23.62,
+   "r": 0.26,
+   "place": "reception",
+   "shared": "all"
+  },
+  {
+   "id": "lob.mon",
+   "type": "monitor_stand",
+   "room": "lob",
+   "x": 11.75,
+   "z": 23.4,
+   "w": 1.12,
+   "d": 0.3
+  },
+  {
+   "id": "lob.sofa",
+   "type": "sofa_side",
+   "room": "lob",
+   "x": 15.45,
+   "z": 26.2,
+   "w": 0.7,
+   "d": 1.6,
+   "place": "lobby_sofa",
+   "shared": "all",
+   "note": "待合ソファ（Muse の席）。東の壁沿い"
+  },
+  {
+   "id": "lob.sofa_b",
+   "type": "sofa",
+   "room": "lob",
+   "x": 14.0,
+   "z": 26.75,
+   "rot": 90,
+   "w": 1.8,
+   "d": 0.8,
+   "place": "lobby_sofa_b",
+   "shared": "all",
+   "note": "待合ソファ。ゲートの東の壁沿い"
+  },
+  {
+   "id": "lob.plant2",
+   "type": "plant",
+   "room": "lob",
+   "x": 10.4,
+   "z": 27.4,
+   "s": 0.9
+  },
+  {
+   "id": "rest.vending",
+   "type": "machine",
+   "room": "rest",
+   "x": 25.0,
+   "z": 31.6,
+   "w": 0.9,
+   "d": 0.6,
+   "place": "vending",
+   "uses": [
+    {
+     "dx": -0.45,
+     "dz": 0.8,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "shared": "all",
+   "note": "カフェテリアから休憩所へ移した（2026-12-07）"
+  },
+  {
+   "id": "rest.coffee",
+   "type": "machine",
+   "room": "rest",
+   "x": 23.2,
+   "z": 31.6,
+   "w": 1.8,
+   "d": 0.6,
+   "place": "coffee",
+   "uses": [
+    {
+     "dx": -0.45,
+     "dz": 0.7,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "shared": "all",
+   "note": "カフェテリアから休憩所へ移した（2026-12-07）"
+  },
+  {
+   "id": "cafe.table1",
+   "type": "table_round",
+   "room": "cafe",
+   "x": 20.2,
+   "z": 26.5,
+   "r": 0.5,
+   "stools": {
+    "r": 0.85,
+    "a": [
+     0.5,
+     1.9,
+     3.3,
+     4.7
+    ]
+   },
+   "place": "cafe_table",
+   "slot0": 0,
+   "seats": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "shared": "all",
+   "note": "食事テーブル（4 席）。配膳の列・テラスの扉・仮眠室への扉の前を避けて置いた（2026-12-07）"
+  },
+  {
+   "id": "rest.sofa",
+   "type": "sofa",
+   "room": "rest",
+   "x": 18.0,
+   "z": 33.5,
+   "rot": 0,
+   "w": 1.8,
+   "d": 0.8,
+   "place": "sofa",
+   "shared": "all",
+   "note": "カフェテリアから休憩所へ移した（2026-12-07）",
+   "slot0": 0
+  },
+  {
+   "id": "cafe.plant",
+   "type": "plant",
+   "room": "cafe",
+   "x": 16.4,
+   "z": 27.5,
+   "s": 1
+  },
+  {
+   "id": "cafe.meal_counter",
+   "type": "counter",
+   "room": "cafe",
+   "x": 16.45,
+   "z": 24.45,
+   "w": 2.5,
+   "d": 0.6,
+   "place": "meal_counter",
+   "uses": [
+    {
+     "dx": -0.85,
+     "dz": 0.75,
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "dx": 0,
+     "dz": 0.75,
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "dx": 0.85,
+     "dz": 0.75,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "shared": "all",
+   "note": "定食・麺・カレーの料理カウンター。西の壁沿い（北の壁の西端は通路への入口にしたため、2026-12-07 に移した）",
+   "rot": 90
+  },
+  {
+   "id": "cafe.shop_shelf",
+   "type": "shelf",
+   "room": "cafe",
+   "x": 21.5,
+   "z": 23.5,
+   "w": 1.1,
+   "d": 0.45,
+   "place": "shop_snack",
+   "shared": "all",
+   "h": 1.6,
+   "uses": [
+    {
+     "dx": 0,
+     "dz": 0.7,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "note": "購買の棚（お菓子・飲料・文房具・研究用品）。2026-12-07 に利用位置を足した"
+  },
+  {
+   "id": "cafe.shop_24h",
+   "type": "machine",
+   "room": "cafe",
+   "x": 22.45,
+   "z": 23.5,
+   "w": 0.6,
+   "d": 0.45,
+   "place": "shop_24h",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": 0.65,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "shared": "all",
+   "note": "24 時間利用できる無人購買。カフェテリアの営業時間外でも使う"
+  },
+  {
+   "id": "cafe.checkout",
+   "type": "counter",
+   "room": "cafe",
+   "x": 22.4,
+   "z": 24.95,
+   "w": 0.55,
+   "d": 0.6,
+   "place": "self_checkout",
+   "uses": [
+    {
+     "dx": -0.75,
+     "dz": 0.3,
+     "face": 90,
+     "pose": "stand"
+    }
+   ],
+   "shared": "all",
+   "note": "セルフレジ。購買の棚と無人購買の手前（2026-12-07。配膳の列との重なりを解消）"
+  },
+  {
+   "id": "cafe.window_bar",
+   "type": "counter",
+   "room": "cafe",
+   "x": 17.6,
+   "z": 27.6,
+   "w": 1.8,
+   "d": 0.35,
+   "place": "cafe_window",
+   "uses": [
+    {
+     "dx": -0.45,
+     "dz": -0.65,
+     "face": 0,
+     "pose": "sit"
+    },
+    {
+     "dx": 0.45,
+     "dz": -0.65,
+     "face": 0,
+     "pose": "sit"
+    }
+   ],
+   "shared": "all",
+   "note": "窓際のおひとり様席（2 席）。テラスへのガラス戸の西。place を window_seat から cafe_window に直した（2026-12-07）"
+  },
+  {
+   "id": "nap.charger",
+   "type": "charger",
+   "room": "nap",
+   "x": 25.2,
+   "z": 24.4,
+   "place": "charger",
+   "shared": "all"
+  },
+  {
+   "id": "nap.plant",
+   "type": "plant",
+   "room": "nap",
+   "x": 25.3,
+   "z": 23.4,
+   "s": 0.8
+  },
+  {
+   "id": "ter.bench1",
+   "type": "bench_back",
+   "room": "terrace",
+   "x": 18.4,
+   "z": 30.3,
+   "w": 1.4,
+   "place": "terrace_bench",
+   "slot0": 0,
+   "rot": 180,
+   "shared": "all"
+  },
+  {
+   "id": "ter.bench2",
+   "type": "bench_back",
+   "room": "terrace",
+   "x": 21.4,
+   "z": 30.3,
+   "w": 1.4,
+   "place": "terrace_bench",
+   "slot0": 1,
+   "rot": 180,
+   "shared": "all"
+  },
+  {
+   "id": "ter.bench3",
+   "type": "bench_back",
+   "room": "terrace",
+   "x": 24.4,
+   "z": 30.3,
+   "w": 1.4,
+   "place": "terrace_bench",
+   "slot0": 2,
+   "rot": 180,
+   "shared": "all"
+  },
+  {
+   "id": "ter.table",
+   "type": "table_round",
+   "room": "terrace",
+   "x": 21.7,
+   "z": 28.8,
+   "r": 0.55,
+   "stools": {
+    "r": 0.85,
+    "a": [
+     1.571,
+     4.712
+    ]
+   },
+   "place": "terrace_table",
+   "slot0": 0,
+   "seats": [
+    0,
+    1
+   ],
+   "parasol": true,
+   "note": "テラスの東半分へ通れなかったため、z を 29.3 から 28.8 へ移した（2026-12-06）",
+   "shared": "all"
+  },
+  {
+   "id": "ter.planter1",
+   "type": "planter",
+   "room": "terrace",
+   "x": 16.45,
+   "z": 30.65
+  },
+  {
+   "id": "ter.planter2",
+   "type": "planter",
+   "room": "terrace",
+   "x": 25.55,
+   "z": 28.6
+  },
+  {
+   "id": "ter.railW",
+   "type": "rail",
+   "room": "terrace",
+   "x": 16.1,
+   "z": 30.525,
+   "w": 0.1,
+   "d": 0.95
+  },
+  {
+   "id": "ter.railE",
+   "type": "rail",
+   "room": "terrace",
+   "x": 25.9,
+   "z": 29.6,
+   "w": 0.1,
+   "d": 2.8
+  },
+  {
+   "id": "plaza.tree1",
+   "type": "tree",
+   "room": "plaza",
+   "x": 1.6,
+   "z": 24.2,
+   "s": 1.2
+  },
+  {
+   "id": "plaza.tree2",
+   "type": "tree",
+   "room": "plaza",
+   "x": 1.6,
+   "z": 26.9,
+   "s": 1
+  },
+  {
+   "id": "plaza.bench",
+   "type": "bench_back",
+   "room": "plaza",
+   "x": 3.6,
+   "z": 27.3,
+   "rot": 180,
+   "w": 1.4
+  },
+  {
+   "id": "plaza.sign",
+   "type": "sign",
+   "room": "plaza",
+   "x": 5.6,
+   "z": 23.9,
+   "w": 1.2
+  },
+  {
+   "id": "plaza.planter1",
+   "type": "planter",
+   "room": "plaza",
+   "x": 0.35,
+   "z": 23.6
+  },
+  {
+   "id": "plaza.planter2",
+   "type": "planter",
+   "room": "plaza",
+   "x": 0.35,
+   "z": 27.65
+  },
+  {
+   "id": "plaza.planter3",
+   "type": "planter",
+   "room": "plaza",
+   "x": 3.2,
+   "z": 27.7,
+   "overlap_ok": [
+    "plaza.bench"
+   ]
+  },
+  {
+   "id": "ptab.haiku",
+   "type": "pile_table",
+   "room": "dev",
+   "x": 22.4,
+   "z": 9.7,
+   "agent": "haiku"
+  },
+  {
+   "id": "ptab.codex",
+   "type": "pile_table",
+   "room": "rev",
+   "x": 25,
+   "z": 3.3,
+   "agent": "codex"
+  },
+  {
+   "id": "ptab.antigravity",
+   "type": "pile_table",
+   "room": "lit",
+   "x": 0.9,
+   "z": 4.6,
+   "agent": "antigravity"
+  },
+  {
+   "id": "ptab.copilot",
+   "type": "pile_table",
+   "room": "qa",
+   "x": 18.5,
+   "z": 19.4,
+   "agent": "copilot"
+  },
+  {
+   "id": "atr.wait-approval0",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 10.8,
+   "z": 8.0,
+   "place": "approval_wait",
+   "slot0": 0,
+   "shared": "all"
+  },
+  {
+   "id": "atr.wait-approval1",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 11.6,
+   "z": 8.0,
+   "place": "approval_wait",
+   "slot0": 1,
+   "shared": "all"
+  },
+  {
+   "id": "atr.wait-approval2",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 12.4,
+   "z": 8.0,
+   "place": "approval_wait",
+   "slot0": 2,
+   "shared": "all"
+  },
+  {
+   "id": "atr.wait-dep0",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 13.2,
+   "z": 6.65,
+   "place": "dep_wait",
+   "slot0": 0,
+   "shared": "all"
+  },
+  {
+   "id": "atr.wait-dep1",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 14,
+   "z": 6.65,
+   "place": "dep_wait",
+   "slot0": 1,
+   "shared": "all"
+  },
+  {
+   "id": "atr.wait-dep2",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 15.3,
+   "z": 6.65,
+   "place": "dep_wait",
+   "slot0": 2,
+   "shared": "all"
+  },
+  {
+   "id": "atr.wait-dep3",
+   "type": "bench_cube",
+   "room": "atr",
+   "x": 7.7,
+   "z": 10.9,
+   "rot": 90,
+   "place": "dep_wait",
+   "slot0": 3,
+   "uses": [
+    {
+     "dx": 0,
+     "dz": 0.05,
+     "face": 0,
+     "pose": "sit",
+     "approach": [
+      -0.6,
+      0.75
+     ]
+    }
+   ],
+   "shared": "all"
+  },
+  {
+   "id": "cafe.serve",
+   "type": "counter",
+   "room": "cafe",
+   "x": 19.2,
+   "z": 23.55,
+   "w": 0.6,
+   "d": 0.6,
+   "place": "serve_counter",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": 1.0,
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "dx": 0,
+     "dz": 1.95,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "shared": "all",
+   "note": "配膳・トレー受け取り。列は配膳口の正面から南へ並ぶ（2026-12-07。料理カウンターを西へ移したため列も引き直した）"
+  },
+  {
+   "id": "cafe.return",
+   "type": "counter",
+   "room": "cafe",
+   "x": 16.5,
+   "z": 26.45,
+   "w": 0.55,
+   "d": 0.7,
+   "place": "tray_return",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": 0.9,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "shared": "all",
+   "note": "食器返却口。西の壁沿いの南（料理カウンターの先）",
+   "rot": 90
+  },
+  {
+   "id": "atr.tree",
+   "type": "tree_bench",
+   "room": "atr",
+   "x": 11.9,
+   "z": 11.6,
+   "place": "tree_bench",
+   "note": "アトリウムの中心（参考図の配置）。atr.mtable を外して置く。会議は研究統括室の lead.mtable を使う",
+   "shared": "all"
+  },
+  {
+   "id": "atr.signage",
+   "type": "signage_wall",
+   "room": "atr",
+   "x": 7.11,
+   "z": 8,
+   "rot": 90,
+   "place": "exhibit",
+   "note": "大型案内モニター（掲示板の 4 面を 2×2）。成果の面を含むため、研究成果の展示（life-data の exhibit）を兼ねる。アトリウムに別の展示板を置く床が無い",
+   "uses": [
+    {
+     "dx": -0.5,
+     "dz": 1,
+     "face": 180,
+     "pose": "stand",
+     "anim": "look_board"
+    },
+    {
+     "dx": 0,
+     "dz": 1,
+     "face": 180,
+     "pose": "stand",
+     "anim": "look_board"
+    },
+    {
+     "dx": 0.65,
+     "dz": 1,
+     "face": 180,
+     "pose": "stand",
+     "anim": "look_board"
+    }
+   ],
+   "shared": "all"
+  },
+  {
+   "id": "lob.signage",
+   "type": "signage_pylon",
+   "room": "lob",
+   "x": 10.85,
+   "z": 25.35,
+   "rot": 90,
+   "note": "受付の自立サイネージ（両面）。待合が狭く、立ち止まって見る位置は設けない（通りがかりに見る。2026-12-07）",
+   "uses": []
+  },
+  {
+   "id": "lob.coffee",
+   "type": "coffee_stand",
+   "room": "lob",
+   "x": 12.65,
+   "z": 27.67,
+   "rot": 180,
+   "place": "coffee_stand",
+   "note": "コーヒースタンド",
+   "shared": "all"
+  },
+  {
+   "id": "nap.beds",
+   "type": "nap_bed",
+   "room": "nap",
+   "x": 24.6,
+   "z": 27.35,
+   "rot": 180,
+   "place": "nap_bed",
+   "note": "仮眠・充電室のベッド 2 台。利用位置の無い nap.bed（描画だけのベッド）と置き換える",
+   "shared": "all"
+  },
+  {
+   "id": "qa.workbench",
+   "type": "workbench",
+   "room": "qa",
+   "x": 17.2,
+   "z": 16.33,
+   "place": "workbench",
+   "note": "品質保証室の作業台（Copilot の好み） 部署に残す小さな休憩設備：所属の研究員と招待された研究員のみ",
+   "shared": "dept"
+  },
+  {
+   "id": "lead.backlog",
+   "type": "backlog_tray",
+   "room": "lead",
+   "x": 14.45,
+   "z": 5.67,
+   "rot": 180,
+   "dept": "lead",
+   "note": "部門の滞留の受け台（入口の近く）",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": 0.65,
+     "face": 180,
+     "pose": "stand",
+     "anim": "put_box",
+     "approach": [
+      0,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dev.backlog",
+   "type": "backlog_tray",
+   "room": "dev",
+   "x": 18.7,
+   "z": 15.67,
+   "rot": 180,
+   "dept": "dev",
+   "note": "部門の滞留の受け台（入口の近く）"
+  },
+  {
+   "id": "rev.backlog",
+   "type": "backlog_tray",
+   "room": "rev",
+   "x": 16.33,
+   "z": 6.45,
+   "rot": 90,
+   "dept": "rev",
+   "note": "部門の滞留の受け台（入口の近く）",
+   "uses": [
+    {
+     "dx": 0.15,
+     "dz": 0.75,
+     "face": 180,
+     "pose": "stand",
+     "anim": "put_box",
+     "approach": [
+      0.15,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lit.backlog",
+   "type": "backlog_tray",
+   "room": "lit",
+   "x": 5.7,
+   "z": 7.67,
+   "rot": 180,
+   "dept": "lit",
+   "note": "部門の滞留の受け台（入口の近く）"
+  },
+  {
+   "id": "qa.backlog",
+   "type": "backlog_tray",
+   "room": "qa",
+   "x": 17.7,
+   "z": 19.9,
+   "rot": 180,
+   "dept": "qa",
+   "note": "部門の滞留の受け台（入口の近く）"
+  },
+  {
+   "id": "play.pingpong",
+   "type": "pingpong_table",
+   "room": "play",
+   "x": 13.2,
+   "z": 34.3,
+   "place": "pingpong",
+   "moved_from": "atr",
+   "shared": "all"
+  },
+  {
+   "id": "play.darts",
+   "type": "darts",
+   "room": "play",
+   "x": 10.65,
+   "z": 32.4,
+   "place": "darts",
+   "note": "ダーツ（活動的な場所）",
+   "moved_from": "qa",
+   "shared": "all",
+   "rot": 90
+  },
+  {
+   "id": "board.chess",
+   "type": "chess",
+   "room": "board",
+   "x": 4.9,
+   "z": 32.3,
+   "place": "chess",
+   "note": "静かな部屋のチェス席（Opus・Codex の好み）",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": -0.62,
+     "face": 0,
+     "pose": "sit",
+     "anim": "play_chess",
+     "approach": [
+      0.55,
+      -0.62
+     ]
+    },
+    {
+     "dx": 0.15,
+     "dz": 0.82,
+     "face": 180,
+     "pose": "sit",
+     "anim": "play_chess",
+     "approach": [
+      -0.4,
+      0.82
+     ]
+    }
+   ],
+   "moved_from": "rev",
+   "shared": "all"
+  },
+  {
+   "id": "board.boardgame",
+   "type": "board_game",
+   "room": "board",
+   "x": 6.2,
+   "z": 34.0,
+   "rot": 0,
+   "place": "board_game",
+   "note": "ボードゲームの机（活動的な場所）",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": -0.28,
+     "face": 0,
+     "pose": "sit",
+     "anim": "play_board",
+     "approach": [
+      0.65,
+      -0.28
+     ]
+    },
+    {
+     "dx": 0,
+     "dz": 0.68,
+     "face": 180,
+     "pose": "sit",
+     "anim": "play_board",
+     "approach": [
+      -0.65,
+      0.68
+     ]
+    }
+   ],
+   "moved_from": "atr",
+   "shared": "all"
+  },
+  {
+   "id": "game.arcade1",
+   "type": "arcade",
+   "room": "game",
+   "x": 9.2,
+   "z": 35.15,
+   "rot": 180,
+   "place": "game",
+   "slot0": 0,
+   "moved_from": "atr",
+   "shared": "all"
+  },
+  {
+   "id": "game.arcade2",
+   "type": "arcade",
+   "room": "game",
+   "x": 10.0,
+   "z": 35.15,
+   "rot": 180,
+   "place": "game",
+   "slot0": 1,
+   "moved_from": "atr",
+   "shared": "all"
+  },
+  {
+   "id": "relax.reading",
+   "type": "reading_sofa",
+   "room": "relax",
+   "x": 0.45,
+   "z": 32.0,
+   "place": "reading_sofa",
+   "note": "文献資料室の読書ラウンジ（静か）",
+   "uses": [
+    {
+     "dx": -0.33,
+     "dz": 0.1,
+     "face": 0,
+     "pose": "sit",
+     "anim": "read",
+     "approach": [
+      -0.33,
+      0.85
+     ]
+    },
+    {
+     "dx": 0.18,
+     "dz": 0.1,
+     "face": 0,
+     "pose": "sit",
+     "anim": "read",
+     "approach": [
+      0.18,
+      0.85
+     ]
+    }
+   ],
+   "moved_from": "rev",
+   "shared": "all",
+   "rot": 90
+  },
+  {
+   "id": "play.billiard",
+   "type": "table",
+   "room": "play",
+   "x": 14.4,
+   "z": 31.9,
+   "w": 2.2,
+   "d": 1.15,
+   "place": "billiard",
+   "shared": "all",
+   "note": "ビリヤード台"
+  },
+  {
+   "id": "play.bench",
+   "type": "bench_cube",
+   "room": "play",
+   "x": 15.6,
+   "z": 35.1,
+   "place": "play_watch",
+   "shared": "all",
+   "note": "観戦の椅子",
+   "rot": 180
+  },
+  {
+   "id": "play.plant",
+   "type": "plant",
+   "room": "play",
+   "x": 15.6,
+   "z": 30.8,
+   "s": 0.9
+  },
+  {
+   "id": "play.drinks",
+   "type": "table",
+   "room": "play",
+   "x": 11.2,
+   "z": 35.25,
+   "w": 0.8,
+   "d": 0.4,
+   "shared": "all",
+   "note": "飲み物の棚（水・スポーツドリンク）"
+  },
+  {
+   "id": "relax.sofa",
+   "type": "sofa",
+   "room": "relax",
+   "x": 1.75,
+   "z": 35.05,
+   "place": "relax_sofa",
+   "shared": "all",
+   "note": "仮眠もできるソファ",
+   "rot": 180
+  },
+  {
+   "id": "relax.coffee",
+   "type": "machine",
+   "room": "relax",
+   "x": 3.2,
+   "z": 32.6,
+   "w": 0.9,
+   "d": 0.5,
+   "place": "relax_coffee",
+   "shared": "all",
+   "note": "コーヒーマシン",
+   "rot": -90
+  },
+  {
+   "id": "relax.plant1",
+   "type": "plant",
+   "room": "relax",
+   "x": 0.35,
+   "z": 35.1,
+   "s": 1.1
+  },
+  {
+   "id": "relax.plant2",
+   "type": "plant",
+   "room": "relax",
+   "x": 3.15,
+   "z": 35.1,
+   "s": 0.9
+  },
+  {
+   "id": "relax.lamp",
+   "type": "post",
+   "room": "relax",
+   "x": 0.35,
+   "z": 33.6,
+   "note": "暖色のフロアランプ"
+  },
+  {
+   "id": "board.drinks",
+   "type": "table",
+   "room": "board",
+   "x": 7.25,
+   "z": 32.4,
+   "w": 1.0,
+   "d": 0.4,
+   "shared": "all",
+   "note": "飲み物のカウンター",
+   "rot": 90
+  },
+  {
+   "id": "board.sofa",
+   "type": "sofa",
+   "room": "board",
+   "x": 3.85,
+   "z": 34.3,
+   "place": "board_sofa",
+   "shared": "all",
+   "note": "観戦のソファ",
+   "rot": 90
+  },
+  {
+   "id": "board.stool1",
+   "type": "stool",
+   "room": "board",
+   "x": 7.15,
+   "z": 34.3,
+   "shared": "all",
+   "note": "観戦の椅子"
+  },
+  {
+   "id": "board.stool2",
+   "type": "stool",
+   "room": "board",
+   "x": 3.85,
+   "z": 30.85,
+   "shared": "all",
+   "note": "観戦の椅子"
+  },
+  {
+   "id": "board.plant1",
+   "type": "plant",
+   "room": "board",
+   "x": 7.15,
+   "z": 35.15,
+   "s": 0.9
+  },
+  {
+   "id": "board.plant2",
+   "type": "plant",
+   "room": "board",
+   "x": 4.6,
+   "z": 35.15,
+   "s": 0.9
+  },
+  {
+   "id": "game.tv",
+   "type": "wall_panel",
+   "room": "game",
+   "x": 10.42,
+   "z": 32.9,
+   "w": 1.8,
+   "d": 0.08,
+   "note": "対戦ゲームの大型テレビ",
+   "rot": -90
+  },
+  {
+   "id": "game.sofa",
+   "type": "sofa",
+   "room": "game",
+   "x": 8.0,
+   "z": 32.9,
+   "place": "game_sofa",
+   "shared": "all",
+   "note": "テレビゲームのソファ",
+   "rot": 90
+  },
+  {
+   "id": "game.plant",
+   "type": "plant",
+   "room": "game",
+   "x": 10.15,
+   "z": 30.8,
+   "s": 0.9
+  },
+  {
+   "id": "game.lamp",
+   "type": "post",
+   "room": "game",
+   "x": 7.85,
+   "z": 35.15,
+   "note": "暖色のフロアランプ"
+  },
+  {
+   "id": "wel.plant",
+   "type": "plant",
+   "room": "wel",
+   "x": 0.4,
+   "z": 28.4,
+   "s": 0.9
+  },
+  {
+   "id": "cafe.snack",
+   "type": "counter",
+   "room": "cafe",
+   "x": 20.3,
+   "z": 23.55,
+   "w": 1.1,
+   "d": 0.55,
+   "place": "snack_corner",
+   "shared": "all",
+   "uses": [
+    {
+     "dx": -0.35,
+     "dz": 0.75,
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "dx": 0.35,
+     "dz": 0.75,
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "note": "パンと軽食の販売コーナー（2026-12-07 に追加）。深夜の軽食はここで受け取る（life.py の _meal）"
+  },
+  {
+   "id": "cafe.counter",
+   "type": "counter",
+   "room": "cafe",
+   "x": 21.75,
+   "z": 27.6,
+   "w": 2.0,
+   "d": 0.35,
+   "place": "cafe_counter_seat",
+   "shared": "all",
+   "uses": [
+    {
+     "dx": -0.7,
+     "dz": -0.65,
+     "face": 0,
+     "pose": "sit"
+    },
+    {
+     "dx": 0,
+     "dz": -0.65,
+     "face": 0,
+     "pose": "sit"
+    },
+    {
+     "dx": 0.7,
+     "dz": -0.65,
+     "face": 0,
+     "pose": "sit"
+    }
+   ],
+   "note": "カウンター席（3 席）。南の壁沿いの東（2026-12-07 に追加）"
+  },
+  {
+   "id": "rest.sofa2",
+   "type": "sofa",
+   "room": "rest",
+   "x": 20.8,
+   "z": 33.5,
+   "rot": 0,
+   "w": 1.8,
+   "d": 0.8,
+   "place": "sofa",
+   "slot0": 3,
+   "shared": "all",
+   "note": "休憩所のソファ 2 脚目（2026-12-07 に追加）"
+  },
+  {
+   "id": "rest.bar",
+   "type": "counter",
+   "room": "rest",
+   "x": 18.2,
+   "z": 31.5,
+   "w": 2.4,
+   "d": 0.4,
+   "place": "rest_window",
+   "shared": "all",
+   "uses": [
+    {
+     "dx": -0.8,
+     "dz": 0.7,
+     "face": 180,
+     "pose": "sit"
+    },
+    {
+     "dx": 0,
+     "dz": 0.7,
+     "face": 180,
+     "pose": "sit"
+    },
+    {
+     "dx": 0.8,
+     "dz": 0.7,
+     "face": 180,
+     "pose": "sit"
+    }
+   ],
+   "note": "テラスを見るカウンター席（3 席）。北側の低い壁とガラスの前（2026-12-07 に追加）"
+  },
+  {
+   "id": "rest.table1",
+   "type": "table_round",
+   "room": "rest",
+   "x": 18.0,
+   "z": 34.8,
+   "r": 0.5,
+   "note": "ソファの前のローテーブル（席は無い）"
+  },
+  {
+   "id": "rest.table2",
+   "type": "table_round",
+   "room": "rest",
+   "x": 20.8,
+   "z": 34.8,
+   "r": 0.5,
+   "note": "ソファの前のローテーブル（席は無い）"
+  },
+  {
+   "id": "rest.plant1",
+   "type": "plant",
+   "room": "rest",
+   "x": 22.6,
+   "z": 34.6,
+   "s": 1.0
+  },
+  {
+   "id": "rest.plant2",
+   "type": "plant",
+   "room": "rest",
+   "x": 25.2,
+   "z": 34.6,
+   "s": 0.9
+  },
+  {
+   "id": "rest.lamp",
+   "type": "post",
+   "room": "rest",
+   "x": 23.9,
+   "z": 34.6,
+   "note": "暖色のフロアランプ"
+  },
+  {
+   "id": "kit.sink",
+   "type": "counter",
+   "room": "kit",
+   "x": 24.5,
+   "z": 20.9,
+   "w": 2.2,
+   "d": 0.6,
+   "place": "sink",
+   "shared": "all",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": -0.75,
+     "face": 0,
+     "pose": "stand"
+    }
+   ],
+   "note": "流し台（電子レンジ・電気ポット・水切り）。北の壁沿いで、立つ位置は南（部屋の側）",
+   "rot": 180
+  },
+  {
+   "id": "kit.tea",
+   "type": "machine",
+   "room": "kit",
+   "x": 25.6,
+   "z": 22.2,
+   "w": 0.7,
+   "d": 0.5,
+   "place": "tea_server",
+   "shared": "all",
+   "uses": [
+    {
+     "dx": 0,
+     "dz": -0.75,
+     "face": 0,
+     "pose": "stand"
+    }
+   ],
+   "note": "給茶機（お茶・白湯）。東の壁沿いで、操作面と立つ位置は西（部屋の側）",
+   "rot": 90
+  },
+  {
+   "id": "kit.cups",
+   "type": "shelf",
+   "room": "kit",
+   "x": 23.7,
+   "z": 22.65,
+   "w": 1.0,
+   "d": 0.3,
+   "h": 0.9,
+   "note": "カップとマグの棚（席は無い）。南の壁沿い",
+   "rot": 180
+  }
+ ],
+ "growth": "部屋は追加のみ。既存の部屋の位置は動かさない。2 階は、受付の列（z=23〜28）と右の列（x=16〜26）の上に足す。足したら dept_founded・facility_added のイベントを記録する。屋上庭園は、2 階を足したときにその屋上に置く。2026-12-07：受付の南の外構に福利厚生棟（福利厚生ホール・アクティブプレイルーム・リラックスルーム・ボードゲームラウンジ・ゲームラウンジ）を足した（既存の部屋は動かしていない）。同日、動線を直した：受付からの扉をなくし、カフェテリア → テラス → 福利厚生の廊下から入る形にした。2026-12-07：食堂内側通路の南半分を給湯室にし、テラスの南に休憩所を足した（既存の部屋は動かしていない）。動線を直した：文献資料室と学術審査室にアトリウムへの直通の扉を付け、研究統括室と計算機室に車いす用のスロープを付けた",
+ "outdoor_note": "テラス（x 16〜26、z 28〜31）は建物の外。壁は無く、手すりだけを付ける。受付の南（x 0〜16、z 28〜35.5）は福利厚生棟（北に福利厚生の廊下、南に共用娯楽施設 4 室。2026-12-07 に外構を置き換えて足した。入口はテラスの西の辺のみ）。テラスの南（x 16〜26、z 31〜35.5）は休憩所（2026-12-07 に追加。入口はテラスの側のみ）",
+ "rest_spots": {
+  "note": "休憩の場所と席の数。同じ席に 2 体は座らない。埋まっていたら次の候補へ行く",
+  "spots": [
+   {
+    "id": "coffee",
+    "room": "rest",
+    "kind": "コーヒーマシン（休憩所）",
+    "cap": 1
+   },
+   {
+    "id": "vending",
+    "room": "rest",
+    "kind": "自動販売機（休憩所）",
+    "cap": 1
+   },
+   {
+    "id": "cafe_table",
+    "room": "cafe",
+    "kind": "食事テーブル（カフェテリア）",
+    "cap": 4
+   },
+   {
+    "id": "sofa",
+    "room": "rest",
+    "kind": "休憩所のソファ（2 脚）",
+    "cap": 6
+   },
+   {
+    "id": "lobby_sofa_b",
+    "room": "lob",
+    "kind": "受付待合ソファ",
+    "cap": 2
+   },
+   {
+    "id": "game",
+    "room": "game",
+    "kind": "アーケードゲーム機（ゲームラウンジ）",
+    "cap": 2
+   },
+   {
+    "id": "pingpong",
+    "room": "play",
+    "kind": "卓球台（アクティブプレイルーム）",
+    "cap": 2
+   },
+   {
+    "id": "window",
+    "room": "rev",
+    "kind": "窓際のベンチ（学術審査室の部署専用の休憩設備）",
+    "cap": 1
+   },
+   {
+    "id": "terrace_bench",
+    "room": "terrace",
+    "kind": "テラスのベンチ",
+    "cap": 3
+   },
+   {
+    "id": "charger",
+    "room": "nap",
+    "kind": "充電設備（回復待ち専用）",
+    "cap": 4
+   },
+   {
+    "id": "atrium_bench",
+    "room": "atr",
+    "kind": "アトリウムのベンチ",
+    "cap": 3
+   },
+   {
+    "id": "rest_window",
+    "room": "rest",
+    "kind": "テラス向きカウンター席（休憩所）",
+    "cap": 3
+   }
+  ]
+ },
+ "wait_spots": {
+  "note": "待ちの状態のキャラクターが立つ場所。休憩の場所とは分ける",
+  "spots": [
+   {
+    "id": "approval_tray",
+    "room": "lead",
+    "kind": "代表の承認トレイ（書類を置く台）",
+    "cap": 1,
+    "for": "waiting_approval"
+   },
+   {
+    "id": "approval_wait",
+    "room": "atr",
+    "kind": "統括室の階段の下の待合ベンチ",
+    "cap": 3,
+    "for": "waiting_approval"
+   },
+   {
+    "id": "dep_wait",
+    "room": "atr",
+    "kind": "アトリウムの待合ベンチ（資料を持って座る）",
+    "cap": 4,
+    "for": "waiting_dependency"
+   },
+   {
+    "id": "issue_spot",
+    "room": "*",
+    "kind": "問題が起きた設備の正面（実験の失敗は計算機室、依頼の失敗は担当の机）",
+    "cap": 6,
+    "for": "error"
+   }
+  ]
+ },
+ "shape": "L 字型。左手前の角（x 0〜7、z 23〜28）を屋外の前庭にする。右手前にはテラスが張り出す。アトリウムは 2 層の吹き抜けで、北と西の辺に成果展示の回廊（中二階）がある。文献資料室の中二階、統括室の 0.8 m の段、計算機室の 0.3 m の段で、床の高さを変える",
+ "stations": {
+  "note": "研究員の持ち場（待機の位置 idle と、作業の段取り st）。[x, z, 向き（ラジアン。+z が 0、+x が π/2）]。lab/index.html の SP から移した（2026-12-06）。通れるかは tools/check_layout.mjs が確かめる",
+  "claude": {
+   "idle": [
+    9.4,
+    3.3,
+    0.6
+   ],
+   "st": [
+    {
+     "at": [
+      11.5,
+      3.2,
+      0.4
+     ],
+     "act": "point",
+     "dur": 1000000000
+    }
+   ]
+  },
+  "sonnet": {
+   "idle": [
+    23,
+    11.6,
+    0.5
+   ],
+   "st": [
+    {
+     "at": [
+      23.7,
+      12,
+      1.5707963267948966
+     ],
+     "act": "type",
+     "dur": 7
+    },
+    {
+     "at": [
+      24.4,
+      14.2,
+      1.5707963267948966
+     ],
+     "act": "put",
+     "dur": 1.8,
+     "carry": true
+    }
+   ]
+  },
+  "haiku": {
+   "idle": [
+    23.4,
+    10.6,
+    0.5
+   ],
+   "st": [
+    {
+     "at": [
+      24.5,
+      13.35,
+      3.141592653589793
+     ],
+     "act": "grab",
+     "dur": 1.2,
+     "carry": true
+    },
+    {
+     "at": [
+      24.3,
+      9.8,
+      0
+     ],
+     "act": "mark",
+     "dur": 6,
+     "carry": true
+    }
+   ]
+  },
+  "codex": {
+   "idle": [
+    21,
+    5.2,
+    0
+   ],
+   "st": [
+    {
+     "at": [
+      23.8,
+      2.3,
+      0
+     ],
+     "act": "tick",
+     "dur": 1000000000
+    }
+   ]
+  },
+  "antigravity": {
+   "idle": [
+    3.8,
+    4.6,
+    0.6
+   ],
+   "st": [
+    {
+     "at": [
+      3.7,
+      4,
+      1.5707963267948966
+     ],
+     "act": "read",
+     "dur": 1000000000
+    }
+   ]
+  },
+  "copilot": {
+   "idle": [
+    18.6,
+    17.8,
+    0.6
+   ],
+   "st": [
+    {
+     "at": [
+      19.9,
+      18.4,
+      1.5707963267948966
+     ],
+     "act": "scan",
+     "dur": 1000000000
+    }
+   ]
+  },
+  "grok": {
+   "idle": [
+    12.6,
+    18.4,
+    1.5708
+   ],
+   "st": [
+    {
+     "at": [
+      12.6,
+      18.4,
+      1.5708
+     ],
+     "act": "phone",
+     "dur": 1000000000
+    }
+   ],
+   "note": "エントランスホールの西の壁ぎわ（ゲートを入ってすぐ、受付の隣）。grok は life.py の生活で館内の席へも行くため、持ち場はゲートの内側に置く（ロビーはゲートの外で、館内から経路が無い）。入館の列・ゲートの出口（x 12.5〜13.9）・サブエージェントの待ち位置（x 14.8）から離れた空いた床（tools/check_layout.mjs で確認、2026-12-06）"
+  },
+  "cleaner": {
+   "idle": [
+    9.0,
+    18.0,
+    1.5707963267948966
+   ],
+   "st": [
+    {
+     "at": [
+      9.0,
+      18.0,
+      1.5707963267948966
+     ],
+     "act": "idle",
+     "dur": 1000000000
+    }
+   ]
+  },
+  "hr": {
+   "idle": [
+    10.0,
+    3.6,
+    0.6
+   ],
+   "st": [
+    {
+     "at": [
+      10.0,
+      3.6,
+      0.6
+     ],
+     "act": "type",
+     "dur": 1000000000
+    }
+   ]
+  },
+  "guard": {
+   "idle": [
+    6.0,
+    24.8,
+    -1.5707963267948966
+   ],
+   "st": [
+    {
+     "at": [
+      6.0,
+      24.8,
+      -1.5707963267948966
+     ],
+     "act": "idle",
+     "dur": 1000000000
+    }
+   ]
+  }
+ },
+ "reception": {
+  "note": "受付の列（queue。先頭が受付の前）、退館して見えなくなる位置（exit）、列を避けて出口へ回る点（xway）、前庭の入口（entrance）。lab/index.html の RSLOT・EXT・XWAY・ENT から移した（2026-12-06）",
+  "queue": [
+   [
+    9.6,
+    25.25
+   ],
+   [
+    8.6,
+    25.5
+   ],
+   [
+    7.6,
+    25.5
+   ],
+   [
+    6.4,
+    25.5
+   ]
+  ],
+  "exit": [
+   5.2,
+   26.6
+  ],
+  "xway": [
+   9.0,
+   26.9
+  ],
+  "entrance": [
+   4.6,
+   25.5
+  ]
+ },
+ "access_note": "部屋の use（用途）と access（利用範囲）は 3D の生活の演出の入室規則で、life.py の vet が目的地を選ぶ前に確かめる。実際の AI のファイルアクセス・研究上の権限とは関係しない。scope：dept＝部署専用（dept は部署の名前＝部屋の名前。その部屋に机がある研究員）、all＝全研究員、project＝members のみ、invite＝members と招待された人、personal＝owner のみ、visitor＝来訪者も可。家具の owner は個人の持ち物、shared は共用（shared が dept なら部署の共用）。use と scope の語は D 案の lab/concepts/d/floors.json と同じ（use：office・meeting・rec・cafe・lobby・library・lab・garden・gallery・private・service・plot）"
+}
