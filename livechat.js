@@ -3,7 +3,7 @@
 // 本館の data.js が 5 秒ごとに読む state.msgs をそのまま使い、サーバーへの読み込みは増やさない。
 import { state } from './core/data.js?v=chatfix-1';
 import { REG } from './core/config.js';
-import { CDN_TAGS, CSS, SENDERS, ICONS, md } from './chat-kit.js';
+import { CDN_TAGS, CSS, SENDERS, CHANNELS, ICONS, md } from './chat-kit.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PHONE = matchMedia('(pointer:coarse)').matches || innerWidth <= 760;
@@ -19,7 +19,9 @@ st.textContent = `
 #lchat .top small{font-weight:400;font-size:12px;color:var(--mu)}#lchat .top i{margin-left:auto;font-style:normal;color:var(--mu)}
 #lchat .list{flex:1;overflow-y:auto;padding:12px;min-height:0}
 #lchat .ch{margin-left:6px;color:var(--mu);font-size:11px;border:1px solid var(--bd);border-radius:8px;padding:0 6px}
-#lchat.min{bottom:auto}#lchat.min .list{display:none}
+#lchat .chs{flex:none;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd);scrollbar-width:thin}
+#lchat .chs button{flex:none;border:1px solid var(--bd);background:transparent;border-radius:12px;padding:0 10px;font:12px/22px "Segoe UI","Noto Sans JP",sans-serif;color:var(--mu);cursor:pointer}#lchat .chs button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}#lchat .chs button i{font-style:normal;margin-left:4px;opacity:.75}
+#lchat.min{bottom:auto}#lchat.min .list,#lchat.min .chs{display:none}
 ${CSS}
 #lcb{display:none}
 @media (max-width:760px),(pointer:coarse){#lchat{top:auto;bottom:calc(100px + var(--sh,0px));left:10px;right:62px;width:auto;height:50vh}#lchat.min{display:none}
@@ -27,11 +29,13 @@ ${CSS}
 document.head.appendChild(st);
 
 const el = document.createElement('section'); el.id = 'lchat'; el.setAttribute('aria-label', 'AI カンパニーのチャット');
-el.innerHTML = '<button type="button" class="top" aria-expanded="true">チャット<small>個人情報などを伏せて公開</small><i>－</i></button><div class="list" aria-live="polite"></div>';
+el.innerHTML = '<button type="button" class="top" aria-expanded="true">チャット<small>個人情報などを伏せて公開</small><i>－</i></button><div class="chs" role="tablist" aria-label="チャンネル"></div><div class="list" aria-live="polite"></div>';
 const cb = document.createElement('button'); cb.id = 'lcb'; cb.type = 'button'; cb.textContent = 'チャット';
 document.body.append(el, cb);
 for (const t of ['pointerdown', 'pointerup', 'pointermove', 'wheel']) el.addEventListener(t, e => e.stopPropagation());   // 欄の中の操作で 3D の画面を動かさない
-const head = el.firstElementChild, list = el.lastElementChild;
+const head = el.firstElementChild, chs = el.children[1], list = el.lastElementChild;
+let cur = '';   // 選んでいるチャンネル（'' はすべて）
+chs.onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = b.dataset.c; last = ''; draw.done = false; draw(); };
 const setMin = on => { el.classList.toggle('min', on); head.setAttribute('aria-expanded', String(!on)); head.querySelector('i').textContent = on ? '＋' : '－'; };
 head.onclick = () => setMin(!el.classList.contains('min'));
 cb.onclick = () => { setMin(!el.classList.contains('min')); list.scrollTop = list.scrollHeight; };   // 開いたら最新の発言を見せる
@@ -59,9 +63,11 @@ list.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; co
 
 let last = '';
 function draw() {
-  const ms = state.msgs || [], key = ms.length + ':' + (ms.at(-1)?.ts || 0) + ':' + CDN(); if (key === last) return; last = key;
+  const all = state.msgs || [], ms = cur ? all.filter(m => m.channel === cur) : all, key = all.length + ':' + (all.at(-1)?.ts || 0) + ':' + CDN() + ':' + cur; if (key === last) return; last = key;
+  const n = {}; for (const m of all) n[m.channel] = (n[m.channel] || 0) + 1;   // チャンネルの切替：公開チャンネルの順に、件数つき。発言の無いチャンネルも出す
+  chs.innerHTML = [['', 'すべて', all.length], ...CHANNELS.map(c => [c, c, n[c] || 0])].map(([c, l, k]) => `<button type="button" role="tab" data-c="${esc(c)}" aria-selected="${c === cur}" class="${c === cur ? 'on' : ''}">${esc(l)}<i>${k}</i></button>`).join('');
   const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40, top = list.scrollTop;
-  list.innerHTML = ms.length ? ms.map((m, i) => msgHtml(m, m.ts + i / 1000)).join('') : '<div class="th"><div class="msg">チャットを読み込んでいる（PC が止まっているときは表示されない）</div></div>';
+  list.innerHTML = ms.length ? ms.map((m, i) => msgHtml(m, m.ts + i / 1000)).join('') : `<div class="th"><div class="msg">${all.length ? 'このチャンネルの最近の発言はない' : 'チャットを読み込んでいる（PC が止まっているときは表示されない）'}</div></div>`;
   if (atEnd || !draw.done) { list.scrollTop = list.scrollHeight; draw.done = ms.length > 0; } else list.scrollTop = top;   // 新しい発言は下。読み返し中は位置を保つ
 }
 draw(); setInterval(draw, 2000);
