@@ -176,7 +176,7 @@ export async function initProfiles(ctx) {
     for (const [k, v] of Object.entries(d.rel || {})) { const [a, b] = k.split('>'), o = a === id ? b : b === id ? a : null;
       if (o && P()[o]) (m[o] ||= []).push(v.fam); }
     const os = Object.entries(m).map(([o, f]) => [o, f.reduce((a, b) => a + b, 0) / f.length]).sort((a, b) => b[1] - a[1]);
-    if (!os.length) return '<p class="pf-note">まだ誰とも話していない</p>';
+    if (!os.length) return '<p class="pf-note">休憩中の会話の記録がまだない</p>';
     const W = 320, H = 280, cx = W / 2, cy = H / 2 - 4, R = 100, node = (k, x, y, r) => { const u = ctx.face?.(k), n = P()[k]?.name || k;
       return `<g${k === id ? '' : ` class="pf-nd" data-go="${esc(k)}" role="button" tabindex="0" aria-label="${esc(n)}のプロフィールを開く"`}><clipPath id="c-${esc(k)}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>
         <circle cx="${x}" cy="${y}" r="${r + 2}" fill="#fff" stroke="${esc(P()[k]?.accent || '#999')}" stroke-width="2"/>
@@ -189,16 +189,25 @@ export async function initProfiles(ctx) {
       <p class="pf-leg" style="justify-content:center"><span style="color:#555"><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="${esc(ac)}" stroke-width="1.5" stroke-opacity=".4"/></svg> 浅い</span>
         <span style="color:#555"><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="${esc(ac)}" stroke-width="7" stroke-opacity=".95"/></svg> 親しい</span></p>`;
   }
+  // 実績の 5 項目（public.py の public_facts：直近 7 日の実際の記録）。外周は研究員のうちの最大。実績の無い人（代表・受付）は性格の値で描く
+  const FX = [['work_h', '稼働時間', 'h'], ['days', '稼働日数', '日'], ['msgs', '発言', '件'], ['asks', '依頼の対応', '件'], ['subs', 'サブエージェント', '件']];
   function radarSvg(id, d) {
+    const f = d.facts?.[id];
+    if (f) { const mx = Object.fromEntries(FX.map(([k]) => [k, Math.max(1e-9, ...Object.values(d.facts).map(x => x[k] || 0))]));
+      return radarDraw(id, FX.map(([k, l, u]) => [l, (f[k] || 0) / mx[k], `${f[k] || 0} ${u}`]))
+        + `<p class="pf-note" style="text-align:center">直近 ${d.facts_days || 7} 日の実際の記録。外周＝研究員のうちの最大</p>`; }
     const v = d.chars?.[id]; if (!v) return '<p class="pf-note">値がまだない</p>';
-    const ac = P()[id]?.accent || '#5b5fc7', W = 300, H = 250, cx = W / 2, cy = 128, R = 84, n = TR.length;
+    return radarDraw(id, TR.map(([k, l]) => [l, v[k] || 0, Math.round((v[k] || 0) * 100)])) + '<p class="pf-note" style="text-align:center">性格の値（0〜100）</p>';
+  }
+  function radarDraw(id, ax) {
+    const ac = P()[id]?.accent || '#5b5fc7', W = 300, H = 250, cx = W / 2, cy = 128, R = 84, n = ax.length;
     const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
-    const poly = r => TR.map((_, i) => pt(i, typeof r === 'function' ? r(i) : r).map(x => x.toFixed(1)).join(',')).join(' ');
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:340px;display:block;margin:auto" role="img" aria-label="${TR.map(([k, l]) => `${l} ${Math.round((v[k] || 0) * 100)}`).join('、')}">
+    const poly = r => ax.map((_, i) => pt(i, typeof r === 'function' ? r(i) : r).map(x => x.toFixed(1)).join(',')).join(' ');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:340px;display:block;margin:auto" role="img" aria-label="${ax.map(([l, , t]) => `${l} ${t}`).join('、')}">
       ${[0.25, 0.5, 0.75, 1].map(r => `<polygon points="${poly(R * r)}" fill="none" stroke="#dde1e6"/>`).join('')}
-      ${TR.map((_, i) => { const [x, y] = pt(i, R); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#dde1e6"/>`; }).join('')}
-      <polygon points="${poly(i => R * Math.max(0.02, v[TR[i][0]] || 0))}" fill="${esc(ac)}" fill-opacity=".28" stroke="${esc(ac)}" stroke-width="2"/>
-      ${TR.map(([k, l], i) => { const [x, y] = pt(i, R + 22); return `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" fill="#333">${l}<tspan x="${x}" dy="14" font-size="11" fill="#666">${Math.round((v[k] || 0) * 100)}</tspan></text>`; }).join('')}</svg>`;
+      ${ax.map((_, i) => { const [x, y] = pt(i, R); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#dde1e6"/>`; }).join('')}
+      <polygon points="${poly(i => R * Math.max(0.02, Math.min(1, ax[i][1])))}" fill="${esc(ac)}" fill-opacity=".28" stroke="${esc(ac)}" stroke-width="2"/>
+      ${ax.map(([l, , t], i) => { const [x, y] = pt(i, R + 22); return `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" fill="#333">${esc(l)}<tspan x="${x}" dy="14" font-size="11" fill="#666">${esc(t)}</tspan></text>`; }).join('')}</svg>`;
   }
   async function loadPub(id) {
     const d = await pubData(); if (cur !== id) return;
