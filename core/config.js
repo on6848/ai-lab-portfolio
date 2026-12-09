@@ -6,6 +6,10 @@ import * as NAV from '../nav.js';
 
 const Q = new URLSearchParams(location.search), DTMAX = +new URLSearchParams(location.search).get('dtmax') || 0.1,  // 検証用：描画が遅い環境で実時間に近づける
    PUB = !!window.LAB_PUBLIC, STATIC = !!window.LAB_STATIC, DEMO = Q.has('demo') && !PUB, SHEET = Q.has('sheet') && !PUB, EMBED = Q.has('embed');   // sheet：シルエット並べ（?sheet=sil で黒一色、&pose=walk|work）
+const API_BASE = String(window.LAB_API_BASE || '').replace(/\/+$/, ''), apiUrl = path => `${API_BASE}${path}`;
+const apiFetch = (path, options = {}) => fetch(apiUrl(path), {
+  ...options, ...(API_BASE && !options.signal && typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(6000) } : {})
+});
 if (EMBED) document.body.classList.add('embed'); if (PUB) document.body.classList.add('pub');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,4 +37,4 @@ const PLACE_ROOM = {}; for (const r of ROOMS) for (const p of r.place || []) PLA
 const WALLS = LAY.walls, BW = LAY.size.w, BD = LAY.size.d;
 
 export { Q, DTMAX, PUB, STATIC, DEMO, SHEET, EMBED, $, esc, hex, hexOf, REG, AGS, AGID, AGB, PLACE, DECOR, SUBREG, dept, READY, POOL, fatigueOf, LAY, OT, NW, ROOMS, RM,
-  roomAt, PLACE_ROOM, WALLS, BW, BD };
+  roomAt, PLACE_ROOM, WALLS, BW, BD, API_BASE, apiUrl, apiFetch };

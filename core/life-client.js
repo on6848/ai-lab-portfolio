@@ -9,6 +9,7 @@ import { E, chars, team, SP } from './characters.js';
 import { state, idleWant } from './data.js';
 import { OUTSIDE } from './ui.js';
 import { lab } from './state.js';
+import { apiFetch } from './config.js';
 
 // 保存された生活の状態を読む。行動・枠・食事の段階はサーバーが決め、画面では抽選し直さない。
 const LIFE_LABEL = { clean: 'お掃除', guard: '警備', rounds: '見回り', office: '席で計画表の確認', online_meeting: 'オンライン会議', coffee: 'コーヒー', read: '読書', bench: '休憩', bench_chat: '談笑', pingpong: '卓球', video_game: 'ゲーム', nap: '仮眠', lunch: '昼食', dinner: '夕食', night_snack: '夜食', pause: 'ひと休み', hold: '待機', come_in: '出勤', go_home: '退勤', off_site: '館外', stroll: '散歩', exhibit: '展示を見る', laptop: 'ノートPC', work: '作業', chess: 'チェス', board_game: 'ボードゲーム', darts: 'ダーツ', billiards: 'ビリヤード', watch_game: '観戦', consult: '業務の相談', deliver: '資料の受け渡し' };
@@ -145,7 +146,7 @@ function applyLife(snapshot) {
   }
 }
 async function pollLife() {
-  try { const r = await fetch('/api/life', { cache: 'no-store' }); if (r.ok) { const d = await r.json(); d._recv = Date.now() / 1000; applyLife(d); } } catch (_) { }
+  try { const r = await apiFetch('/api/life', { cache: 'no-store' }); if (r.ok) { const d = await r.json(); d._recv = Date.now() / 1000; applyLife(d); } } catch (_) { }
 }
 // 対局の一連の動作（2026-12-07）：誘い（サーバーの _invite）→ 向かい合って座る（家具の 2 つの利用位置）→ 交互に指す（1 手 6〜15 秒。種から決まるので、どの端末でも同じ順番）
 // → 観戦（0〜2 人が横に立つ）→ 終局の 25 秒前から勝敗の反応（勝ち：両手を上げる、負け：うつむいて頭に手、観戦：拍手）。勝敗はサーバーの決定的な乱数。

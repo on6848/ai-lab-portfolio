@@ -6,7 +6,7 @@ import { makeBoard } from '../board.js';
 import { makeBacklogTray } from '../backlog.js';
 import { makeTreeBench, makeCoffeeStand } from '../facilities-atrium.js';
 import { makeChess, makeBoardGame, makeDarts, makeReadingSofa, makeNapBed, makeWorkbench } from '../facilities-rest.js';
-import { PUB, EMBED, esc, LAY, NW, RM } from './config.js';
+import { PUB, EMBED, esc, LAY, NW, RM, apiFetch } from './config.js';
 import { FR, gF } from './building.js';
 import { chars } from './characters.js';
 import { state } from './data.js';
@@ -24,8 +24,8 @@ function facTick(t, dt) { const on = {};
   for (const u of Object.values(NW.uses)) { const f = FAC[u.furn]; if (!f) continue; const w = on[u.key] ?? null, c = f.occupied[u.idx]; if (c !== w) { if (c != null) f.release(u.idx); if (w) f.use(u.idx, w); } }
   for (const [id, f] of Object.entries(FAC)) { f.update(dt); if (f.throwDart && f.occupied.some(Boolean) && t > (f.nextDart ?? 0)) { f.nextDart = t + 2.5; f.throwDart(); } } }
 async function pollBoard() {   // 掲示板と部門の滞留（API は 60 秒は同じ値を返すため 30 秒ごと）。公開版は数だけの版が返る
-  try { const r = await fetch('/api/board', { cache: 'no-store' }); if (r.ok) { const d = await r.json(); BOARDS.forEach(id => FAC[id].setData(d)); } } catch (_) { }
-  try { const r = await fetch('/api/backlog', { cache: 'no-store' }); if (r.ok) { const d = state.backlog = await r.json(); TRAYS.forEach(id => FAC[id].set((d.departments || []).find(q => q.room === FR[id].dept) || { queued: 0 })); if (cardFn?.tray) renderCard(); } } catch (_) { } }
+  try { const r = await apiFetch('/api/board', { cache: 'no-store' }); if (r.ok) { const d = await r.json(); BOARDS.forEach(id => FAC[id].setData(d)); } } catch (_) { }
+  try { const r = await apiFetch('/api/backlog', { cache: 'no-store' }); if (r.ok) { const d = state.backlog = await r.json(); TRAYS.forEach(id => FAC[id].set((d.departments || []).find(q => q.room === FR[id].dept) || { queued: 0 })); if (cardFn?.tray) renderCard(); } } catch (_) { } }
 function openLink(link) { const v = link.slice(2); try { if (EMBED && parent !== window && parent.switchView) return parent.switchView(v.split('/')[0]); } catch (_) { } location.href = link; }   // 3D は chat.html の iframe の中。chat.html はハッシュで画面を切り替えないため switchView を呼ぶ
 function showBacklog(id) { const dept = FR[id].dept, fn = () => { const d = (state.backlog?.departments || []).find(q => q.room === dept), nm = RM[dept]?.name ?? dept;
     if (!d) return `<h3>${esc(nm)}の滞留</h3><div class="row k">滞留のデータはまだ届いていない。</div>`;
