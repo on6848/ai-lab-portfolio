@@ -165,6 +165,10 @@ export async function createWalk(THREE, { scene, renderer, P, id, q, cam, help }
 
   // ---- 部品（白基調。押す所は 44 px 以上）
   const css = (el, s) => (el.style.cssText = s, el), btn = 'min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1px solid #9ab;background:#fff;color:#1F4E79;font:14px system-ui,sans-serif;cursor:pointer';
+  // 階を選ぶボタンは実物のエレベーターの押しボタンに合わせる。丸い 48 px、階の表示だけを入れ、今いる階は橙色に点灯させる
+  const fbtn = 'width:48px;height:48px;padding:0;border-radius:50%;border:2px solid #c3ccd8;background:radial-gradient(circle at 50% 32%,#fff,#e6ebf1);color:#1F4E79;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 2px #0002,inset 0 -1px 2px #00000014';
+  const flit = 'border-color:#e8a33d;background:radial-gradient(circle at 50% 32%,#ffdc96,#e59b2c);color:#fff;box-shadow:0 0 0 4px #e8a33d44';
+  const fname = L => L === 0 ? 'B1' : String(L);
   const ui = css(document.createElement('div'), 'position:fixed;right:12px;top:88px;z-index:4;display:flex;gap:0;box-shadow:0 1px 4px #0002;border-radius:22px');
   ui.innerHTML = `<button data-v="fixed" style="${btn};border-radius:22px 0 0 22px">俯瞰</button><button data-v="walk" style="${btn};border-radius:0 22px 22px 0;border-left:0">歩く</button>`;
   document.body.appendChild(ui);
@@ -319,12 +323,12 @@ export async function createWalk(THREE, { scene, renderer, P, id, q, cam, help }
     else {
       const F = D.buildings[0].floors, f = F.find(f => f.level === st.level), v = f.vertical.find(v => v.at && Math.hypot(v.at[0] - st.x, v.at[1] - st.z) < 3.5 && (!(v._land ??= nearestFree(st.G, ...v.at, 8, st.G.inSpace(v.land)) >= 0) || st.G.inSpace(v.land)(cellOf(st.G, st.x, st.z))));   // 乗り場の空間の中で、at から 3.5 m（乗り場が 8 m の中に無い設備は、at からの距離だけで決める）
       if (v) { const core = v.core || v.id, Ls = F.filter(g => g.vertical.some(w => (w.core || w.id) === core)).map(g => g.level), lift = /core|elevator|freight/.test(v.kind);
-        key = core + st.level; html = `<span>${lift ? 'エレベーター' : '階段'}：</span>` + Ls.map(L => `<button data-lv="${L}" data-core="${core}" ${L === st.level ? 'disabled' : ''} style="${btn};${L === st.level ? 'background:#1F4E79;color:#fff' : ''}">${L === 0 ? 'B1' : L + ' 階'}</button>`).join(''); }
+        key = core + st.level; html = `<span>${lift ? 'エレベーター' : '階段'}：</span>` + Ls.map(L => `<button data-lv="${L}" data-core="${core}" ${L === st.level ? 'disabled' : ''} aria-label="${fname(L)} 階${L === st.level ? '（今いる階）' : 'へ行く'}" style="${fbtn};${L === st.level ? flit : ''}">${fname(L)}</button>`).join(''); }
       const e = D.entrances.find(e => e.level === st.level && /main|side|join/.test(e.kind) && Math.hypot(e.x - st.x, e.z - st.z) < 3);
       if (e) { const u = new URLSearchParams(location.search); u.set('plan', 'd'); u.set('view', 'walk'); u.set('at', `${e.x},${e.z}`); ['floor', 'cut', 'zoom', 'yaw', 'b'].forEach(k => u.delete(k));
         key += e.to + e.x; html += `<span>${e.note.split('（')[0]}</span><button data-go="?${u}" style="${btn};background:#1F4E79;color:#fff">外へ出る</button>`; }
     }
-    if (!city && st.level > 0) gridFor(st.level - 1).stairs.forEach((s, i) => { if (Math.hypot(s.top[0] - st.x, s.top[1] - st.z) < 2.5) { key += 'sd' + i; html += `<span>階段：</span><button data-sd="${i}" style="${btn}">${st.level - 1 === 0 ? 'B1' : st.level - 1 + ' 階'}へ下りる</button>`; } });   // 直階段の上の端
+    if (!city && st.level > 0) gridFor(st.level - 1).stairs.forEach((s, i) => { if (Math.hypot(s.top[0] - st.x, s.top[1] - st.z) < 2.5) { key += 'sd' + i; html += `<span>階段：</span><button data-sd="${i}" aria-label="${fname(st.level - 1)} 階へ下りる" style="${fbtn}">${fname(st.level - 1)}</button>`; } });   // 直階段の上の端
     if (key !== actKey) { actKey = key; act.innerHTML = html; act.style.display = html ? 'flex' : 'none'; }
   }
   // 小さい地図：今の階の格子を 1 区画 1 画素の絵にし、自分を中心に 50 m 四方を切り出す。北が上
