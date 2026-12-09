@@ -1,0 +1,99 @@
+// lab/core/data.js：実データの取得：/api/messages・/api/agents・/api/tasks を定期的に読み、作業中・待機・受け渡しを決める。状態の欄、接続の表示、見本（?demo）。
+// 担当と書き換えの規則は lab/core/OWNERS.md。元は lab/index.html の 1 つの <script type="module">（2026-12-07 に分けた）。
+import './life-client.js';   // 評価の順番を元の 1 ファイルと同じにする（前のモジュールの評価が終わってから、このモジュールを評価する）
+import * as NAV from '../nav.js';
+import { lab } from './state.js';
+import { Q, PUB, DEMO, SHEET, $, REG, AGS, AGID, AGB, PLACE, fatigueOf, NW, ROOMS, PLACE_ROOM } from './config.js';
+import { simT, printerKick } from './scene.js';
+import { pollBoard } from './roundb.js';
+import { ZONES } from './building.js';
+import { bodyOf, ARC, setWant, deliver, RC, startEntry, releaseRest, updateRest } from './movement.js';
+import { team, SP, busyOf, idleSpot, goStage, welcomeCheck, subs, overflow, reconcileSubs } from './characters.js';
+import { pollLife, updateHuman } from './life-client.js';
+import { panel, cardFn, renderCard } from './ui.js?v=chatfix-1';
+
+const state = { act: {}, msgs: [], ev: [], agents: [], tasks: [] }, prevN = {};
+const actOf = id => { const k = [id, ...(AGB[id]?.legacy_ids || [])].find(k => state.act[k]); return k ? state.act[k] : null; };   // gemini は antigravity の旧 id
+const WHO = k => AGID[k] && team[AGID[k]] ? AGID[k] : k === '\u4ef2\u8c37' ? 'human' : null;
+function setWorkRoom(ch, items) {
+  if (ch.key !== 'codex') return;
+  const room = items.find(i => ROOMS.some(r => r.id === i.work_room))?.work_room || null;
+  if (ch.workRoom === room) return;
+  ch.workRoom = room;
+  const r = ROOMS.find(r => r.id === room), actions = { dev: 'type', rev: 'tick', lit: 'read', ana: 'type', qa: 'scan', vlm: 'scan', srv: 'type' };
+  const target = r && NAV.nearestFree(NW, r.x + r.w / 2, r.z + r.d / 2, bodyOf(ch), { room }, 4);
+  ch.stages = target ? [{ at: [...target, Math.PI], act: actions[room] || 'type', dur: 1e9 }] : SP.codex.st;
+  if (ch.working) { ch.cur = null; ch.steps = []; ch.applied = null; goStage(ch, 0); }
+}
+function apply() {
+  if (SHEET) return;
+  for (const a of AGS) { const ch = team[a.id], act = actOf(a.id), items = act && act.working ? (act.items || []).filter(i => !i.sub) : [], n = items.length, prev = prevN[a.id] ?? 0;
+    if (n > 0 && ch.lifeManaged) {
+      releaseRest(ch); ch.lifeManaged = false; ch.lifeKey = null; ch.lifeNote = null;
+      if (!ch.visit) { ch.cur = null; ch.steps = []; ch.applied = null; }
+    }
+    if (n > 0 && ch.hidden && !ch.visit) {
+      ch.hidden = false; ch.root.visible = true;
+      startEntry(ch, { startedAt: Date.now() / 1000 });
+    }
+    setWorkRoom(ch, items);
+    ch.on = n > 0; ch.real = ch.on; ch.items = items; ch.task = n ? (items[0].ask || items[0].doing || items[0].kind || '作業中') : '';   // copilot も、実データが実行中と示したときだけ作業する
+    if (!lab.firstApply && prev > 0 && n === 0 && ch.kind !== 'job' && team.claude) deliver(ch, ARC, a.id === 'claude' ? null : team.claude, null);
+    prevN[a.id] = n; ch.busy = busyOf(a.id); ch.fat = fatigueOf(a.id);
+    if (n > 0 && ch.stages.length) { if (!ch.working) { ch.working = true; if (ch.rest) { releaseRest(ch); ch.snapAt = simT + 20; } goStage(ch, 0); } } else { ch.working = false; ch.stg = null; if (SP[a.id] && !ch.lifeManaged) idleSpot(ch); } }
+  for (const k of ['human', 'muse']) if (team[k]) idleWant(team[k]);
+  lab.firstApply = false; panel();
+}
+function idleWant(ch) { if (ch.hidden) return; if (ch.rest) { const r = ch.rest; setWant(ch, r.x, r.z, 0, r.rot, r.mode, 'idle', r.use); return; } const s = ch.home; if (ch.seat && ch.seat !== s && ch.seat.used === ch) ch.seat.used = null; ch.seat = s; setWant(ch, s.x, s.z, s.y, s.rot, 'sit', 'idle', s.use); }
+function handoff(m) {
+  if (SHEET) return; const k = WHO(m.from), src = k && team[k]; if (!src || src.role.off || src.kind === 'job' && src.cur) return;
+  state.ev.unshift(m); state.ev.length = Math.min(state.ev.length, 6); panel(); if (lab.paused) return;   // 一時停止中は動きを起こさず、再開のときに今の状態へ合わせる
+  const DEST = { 研究設計: 'review', 文献: 'lit', 実装: 'dev', 定型作業: 'srv', 進捗: 'arc', 一般: 'lead' }, dz = DEST[m.channel] || 'lead', rcv = PLACE[dz], who = rcv && team[rcv] !== src ? team[rcv] : null, z = ZONES[PLACE_ROOM[dz]] || ZONES.lead;
+  deliver(src, dz === 'arc' ? ARC : { x: z.x + (Math.random() - 0.5), z: z.z + (Math.random() - 0.5), rot: Math.PI }, dz === 'arc' ? null : who, () => { }, `${m.channel}へ`); printerKick();
+}
+// 状態の欄（画面上端の 1 行）。実際の /api/agents の状態から数える。古い応答（stale）のときは、最新ではないと明示する
+let LASTSB = null;
+function renderSB(d) { const e = $('sb'); if (!e) return; let w = 0, id = 0, ap = 0, dp = 0, rc = 0, nc = 0;
+  if (d) { LASTSB = d; for (const a of AGS) { const p = d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]], s = p?.state; if (s === 'working') w++; else if (s === 'waiting_approval') ap++; else if (s === 'waiting_dependency') dp++; else if (s === 'quota_wait' || s === 'rate_limited' || s === 'recovering') rc++; else if (s === 'not_configured' || (s === 'manual_only' && a.readiness === 'not_configured')) nc++; else id++; } }
+  else for (const a of AGS) { const c = team[a.id]; if (c?.real) w++; else if (a.readiness === 'not_configured') nc++; else id++; }
+  e.textContent = `作業中 ${w}・待機 ${id}・承認待ち ${ap}` + (dp ? `・依存待ち ${dp}` : '') + (rc ? `・回復待ち ${rc}` : '') + (nc ? `・未接続 ${nc}` : '') + (d?.stale ? `　状態は ${Math.round(d.snapshot_age ?? 0)} 秒前の値` : ''); e.classList.toggle('old', !!d?.stale); }
+// ---------- データ：本番は /api/messages と /api/agents。つながらないときは見本に切り替えず、接続できないと表示する ----------
+const setMode = (cls, txt) => { const e = $('mode'); e.className = 'chip ' + cls; e.textContent = txt; };
+let msgOk = null; const CHIP = { run: 0, unk: 0 };
+function refreshChip() { if (!REG && !DEMO && !SHEET) return setMode('err', '担当の登録表を取得できない（担当は描かない）'); if (msgOk == null || DEMO || SHEET) return; if (!msgOk) return setMode('err', '接続できない（実データを取得できていない）');
+  const sh = [...subs.values()].filter(c => c.stage !== 'leaving' && c.sv.state !== 'unknown').length; setMode('live', `実データ（サブエージェント実行中 ${CHIP.run}${overflow ? `、うち表示 ${sh}` : ''}${CHIP.unk ? `、不明 ${CHIP.unk}` : ''}）`); }
+let lastTs = 0, firstPoll = true, pt;
+async function poll() {
+  try { const r = await fetch('/api/messages', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json(); if (!PUB) state.act = d.activity || {}; state.msgs = d.messages || [];
+    const fresh = state.msgs.filter(m => m.ts > lastTs); if (fresh.length) lastTs = fresh.at(-1).ts;
+    apply(); if (PUB) { state.ev = state.msgs.slice(-50).reverse(); panel(); firstPoll = false; }
+    else if (firstPoll) { state.ev = state.msgs.slice(-6).reverse(); panel(); firstPoll = false; }
+    else fresh.slice(-4).forEach((m, i) => setTimeout(() => handoff(m), i * 1200));
+    msgOk = true; refreshChip();
+  } catch (e) { msgOk = false; refreshChip(); }
+}
+async function pollAgents() {
+  try { const r = await fetch('/api/agents', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json(); renderSB(d);
+    if (d.stale) return;   // 古い値のときは、新しい作業や待機への切り替えを始めない。次の新しい応答で通常に戻る
+    if (PUB) { state.act = Object.fromEntries(AGS.filter(a => (d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]])?.state === 'working').map(a => [a.id, { working: true, items: [{ kind: '作業中', work_room: d.permanent?.[a.id]?.work_room }] }])); apply(); }   // 公開版は、/api/agents の状態だけで作業中を決める
+    for (const a of AGS) updateRest(team[a.id], a, d);
+    updateHuman(d); if (!RC.wc) { RC.wc = 1; welcomeCheck(); }
+    CHIP.run = d.running; CHIP.unk = d.agents.filter(a => a.state === 'unknown' && Date.now() / 1000 - a.updated < 3600).length; reconcileSubs(d.agents); if (cardFn) renderCard(); }
+  catch (e) { msgOk = false; refreshChip(); } }
+
+let PSTAT = null;   // プロフィールの完了件数・最近の成果物（pollTasks が書く）
+async function pollTasks() { try { const r = await fetch('/api/tasks', { cache: 'no-store' }); if (r.ok) state.tasks = (await r.json()).tasks || []; } catch (e) { }
+  if (!PUB) try { const r = await fetch('/api/profile-stats', { cache: 'no-store' }); PSTAT = r.ok ? await r.json() : null; } catch (e) { PSTAT = null; } }   // プロフィールの完了件数・最近の成果物（無ければ「未取得」）   // 忙しさ：割り当て中のタスク数
+let demoT = 0; const HOLD = Q.get('hold');
+function demoPhase(ph) { const it = (n, o = 0, ask) => Array.from({ length: n }, (_, i) => ({ kind: 'サブエージェント', sub: true, ask: ask || ['図の一覧を直す', '刺激を生成', 'Z 順の再解析', '文献の基準値を調べる', '形式チェック'][(i + o) % 5], doing: null }));
+  state.act = [{ claude: { working: true, items: [{ kind: '会話', ask: '設計を確認', doing: 'Bash：実行' }] }, sonnet: { working: true, items: it(3, 0) } },
+    { claude: { working: true, items: it(2, 3) }, sonnet: { working: true, items: it(2, 3, '文献の基準値を調べる') }, haiku: { working: true, items: it(2, 4) } },
+    { claude: { working: true, items: [{ kind: '会話', ask: '審査の結果を読む', doing: 'Read：codex の回答' }] }, codex: { working: true, items: [{ kind: 'codex exec', ask: 'Z 順の設計を審査', doing: null }] }, sonnet: { working: true, items: it(1, 1) } },
+    { haiku: { working: true, items: it(1, 4) }, sonnet: { working: false, items: [] } }][ph % 4]; apply();
+  reconcileSubs(Object.entries(state.act).flatMap(([k, a]) => (a.items || []).filter(i => i.sub).map((i, n) => ({ id: k + n + i.ask, state: 'running', description: i.ask, model: k, parent: 'demo', depth: 1, t0: Date.now() / 1000, updated: Date.now() / 1000 })))); }
+function demoTick() { const ph = Math.floor(demoT++ / 5) % 4; if (HOLD == null) { demoPhase(ph); if (demoT % 3 === 0) handoff({ from: ['claude', 'sonnet', 'haiku'][demoT % 3 || 0] || 'claude', channel: ['研究設計', '実装', '進捗', '定型作業', '文献'][demoT % 5], text: '見本の発言', ts: Date.now() / 1000 }); } }
+if (SHEET) { setMode('demo', '見本（並べて確認）'); }
+else if (DEMO) { setMode('demo', '見本（実データではない）'); if (HOLD != null) demoPhase(+HOLD); else { setInterval(demoTick, 3000); demoTick(); } }
+else { pollBoard(); setInterval(pollBoard, 30000); poll(); pollAgents(); pollTasks(); pollLife(); pt = setInterval(() => { poll(); pollAgents(); pollTasks(); pollLife(); }, 5000); }
+
+export { state, actOf, WHO, apply, idleWant, handoff, LASTSB, renderSB, refreshChip, PSTAT, demoPhase };

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>チャット｜AI カンパニー（新）</title><link rel="stylesheet" href="./newco.css">
+<style>
+/* 旧研究所のポータル（chat.html）のチャットと同じ見た目：色・寸法・部品の名前は chat.html の値のまま */
+:root { --bg: #f5f5f5; --pn: #ffffff; --hv: #ebebeb; --bd: #e0e0e0; --tx: #242424; --mu: #616161; --ac: #5b5fc7; }
+body { font: 14px/1.6 "Segoe UI", "Noto Sans JP", sans-serif; color: var(--tx); background: var(--bg); }
+.col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.hdr { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--pn); border-bottom: 1px solid var(--bd); }
+.hdr b { font-size: 15px; } .hdr .sp { flex: 1; } .hdr small { color: var(--mu); }
+.pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--bd); border-radius: 12px; padding: 0 10px; font-size: 12px; color: var(--mu); background: var(--bg); white-space: nowrap; }
+.workspace { flex: 1; min-height: 0; position: relative; display: grid; grid-template-columns: 264px minmax(0, 1fr); }
+.side { display: flex; flex-direction: column; background: var(--pn); border-right: 1px solid var(--bd); padding: 8px 0; overflow-y: auto; min-height: 0; }
+.sec { font-size: 12px; color: var(--mu); margin: 12px 16px 4px; font-weight: 600; } .sec:first-child { margin-top: 4px; }
+.ch { display: flex; align-items: center; gap: 8px; padding: 6px 8px; cursor: pointer; border-radius: 6px; margin: 0 8px; border: 0; background: none; width: calc(100% - 16px); text-align: left; min-height: 0; }
+.ch:hover { background: var(--hv); } .ch.on { background: #e8e9fb; font-weight: 600; } .ch i { font-style: normal; color: var(--mu); width: 14px; text-align: center; }
+.ch .n { margin-left: auto; color: var(--mu); font-size: 11px; font-weight: 400; }
+.role { display: flex; gap: 8px; align-items: center; margin: 0 16px 6px; font-size: 12px; } .role small { display: block; color: var(--mu); line-height: 1.3; }
+.main { display: flex; flex-direction: column; background: var(--bg); min-width: 0; min-height: 0; }
+.top { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--bd); background: var(--pn); font-weight: 600; font-size: 15px; }
+.top .sp { flex: 1; } .top button { font-size: 13px; font-weight: 400; border-radius: 6px; min-height: 32px; padding: 2px 10px; }
+.menu-btn { display: none; border: 0 !important; background: var(--hv) !important; width: 32px; height: 32px; font-size: 16px; padding: 0 !important; justify-content: center; }
+.list { flex: 1; overflow-y: auto; padding: 16px; min-height: 0; }
+.th { max-width: 900px; margin: 0 auto 12px; border: 1px solid var(--bd); border-radius: 8px; background: var(--pn); overflow: hidden; } .th.me { background: #eef0fd; border-color: #c7caf0; }
+.msg { display: flex; gap: 8px; padding: 12px; } .msg .bd { min-width: 0; flex: 1; }
+.av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; }
+.ico-av { flex: none; display: inline-block; border-radius: 8px; line-height: 0; overflow: hidden; } .ico-av svg { width: 100%; height: 100%; display: block; }
+.who { font-size: 12px; color: var(--mu); display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; } .who b { color: var(--tx); font-size: 13px; }
+.txt { overflow-wrap: anywhere; white-space: pre-wrap; }
+.hint { font-size: 12px; color: var(--mu); padding: 6px 16px 0; }
+.compose { padding: 8px 16px 12px; display: flex; gap: 8px; } .compose textarea { flex: 1; height: 64px; background: var(--pn); border: 1px solid var(--bd); border-radius: 8px; padding: 8px; resize: vertical; } .compose textarea:focus { outline: 1px solid var(--ac); }
+.compose button { background: var(--ac); color: #fff; border: 0; border-radius: 8px; padding: 0 20px; font-weight: 700; cursor: pointer; }
+.empty { color: var(--mu); padding: 16px; }
+#calp { flex: 1; min-height: 0; display: none; } #calp iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.main.iscal .list, .main.iscal .hint, .main.iscal .compose { display: none; } .main.iscal #calp { display: block; }
+#scrim { display: none; }
+@media (max-width: 760px) {
+  .hdr { padding: 0 12px; } .workspace { grid-template-columns: 1fr; } .menu-btn { display: inline-flex; }
+  .side { position: fixed; left: 0; top: 0; bottom: calc(54px + env(safe-area-inset-bottom)); width: 82%; max-width: 300px; z-index: 30; transform: translateX(-102%); transition: transform .2s; }
+  body.drawer .side { transform: none; } body.drawer #scrim { display: block; position: fixed; inset: 0; bottom: 54px; background: #0008; z-index: 29; }
+  .list { padding: 8px; } .msg { padding: 8px; } .hint { display: none; } .compose { padding: 8px; } .compose textarea { height: 48px; font-size: 16px; } .top { padding: 0 8px; }
+}
+</style></head><body>
+<div class="col">
+<header class="hdr"><b>チャット</b><small>AI カンパニー（新）</small><span class="sp"></span><span class="pill" id="busy"></span></header>
+<div class="workspace">
+<aside class="side"><div class="sec">チャンネル</div><div id="chs"></div><div class="sec">会議室</div><div id="cals"></div><div class="sec">メンバー</div><div id="org"></div></aside>
+<main class="main" id="mainp"><div class="top"><button class="menu-btn" id="menu" aria-label="一覧を開く">☰</button><span id="title"></span><span class="sp"></span><button id="tg" type="button"></button></div>
+<div class="list" id="list" aria-live="polite"></div><div id="calp"></div>
+<div class="hint">新研究所の担当の発言は定型文であり、AI は呼ばない。会議室の予約は dots が受け付ける。</div>
+<form class="compose" id="f"><textarea id="box" placeholder="メッセージを入力" aria-label="メッセージ"></textarea><button id="send">送信</button></form></main>
+</div></div><div id="scrim"></div>
+<script type="module">
+import { $, esc, api, meta, ic, nav } from './newco.js';
+import { ICONS } from './icons.js';
+nav('chat');
+const M = await meta(), list = $('#list'), main = $('#mainp');
+const CH = [['all', '総合', () => true], ['rsv', '予約の通知', m => m.kind !== 'talk'], ['talk', '雑談', m => m.kind === 'talk']];
+const KIND = { ask: '予約の申し込み', confirm: '予約の確定', reject: '予約の断り', cancel: '予約の取り消し', start: '開始・入室', end: '終了・退室' };
+const tfmt = ts => new Date(ts * 1000).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+// アイコン：旧研究所の chat.html と同じ描き方（代表は紫の丸に「代」、担当はキャラクターの輪郭の SVG。形の無い担当は色の丸に名前の頭文字）
+const av = (id, s = 32) => { const p = M.P[id] || { color: '#9aa5b1', name: id };
+  if (id === 'human') return `<div class="av" style="background:#5b5fc7;width:${s}px;height:${s}px">代</div>`;
+  return ICONS[p.character] ? `<span class="ico-av" style="width:${s}px;height:${s}px;background:${p.color}22"><svg viewBox="0 0 32 32" aria-hidden="true">${ICONS[p.character](p.color)}</svg></span>` : `<div class="av" style="background:${p.color};width:${s}px;height:${s}px;font-size:${s > 28 ? 12 : 10}px">${esc(p.name[0])}</div>`; };
+let all = [], after = 0, cur = 'all', cal = new URLSearchParams(location.search).get('view') === 'cal';
+function render(force) {
+  const f = CH.find(c => c[0] === cur), atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40 || force;
+  $('#chs').innerHTML = CH.map(c => `<button class="ch${!cal && c[0] === cur ? ' on' : ''}" data-c="${c[0]}"><i>#</i>${c[1]}<span class="n">${all.filter(c[2]).length} 件</span></button>`).join('');
+  $('#cals').innerHTML = `<button class="ch${cal ? ' on' : ''}" data-c="cal"><i>${ic('cal').replace('class="ic"', 'class="ic" style="width:14px;height:14px"')}</i>会議室の予約（カレンダー）</button>`;
+  $('#title').textContent = cal ? '会議室の予約（カレンダー）' : '# ' + f[1]; $('#tg').innerHTML = cal ? ic('chat') + 'チャットへ戻る' : ic('cal') + '会議室の予約';
+  main.classList.toggle('iscal', cal); if (cal && !$('#calp iframe')) $('#calp').innerHTML = '<iframe title="会議室の予約" src="./rooms.html?embed=1"></iframe>';
+  list.innerHTML = all.filter(f[2]).map(m => { const p = M.P[m.who] || { name: m.who };
+    return `<div class="th${m.who === 'human' ? ' me' : ''}" data-kind="${esc(m.kind)}" data-who="${esc(m.who)}"><div class="msg">${av(m.who)}<div class="bd"><div class="who"><b>${esc(p.name)}</b><span>${esc(tfmt(m.t))}</span>${KIND[m.kind] ? `<span>${KIND[m.kind]}</span>` : ''}</div><div class="txt">${esc(m.text)}</div></div></div></div>`; }).join('') || '<p class="empty">まだメッセージはない。</p>';
+  if (atEnd) list.scrollTop = 1e9;
+}
+document.querySelector('.side').onclick = e => { const b = e.target.closest('.ch'); if (!b) return; cal = b.dataset.c === 'cal'; if (!cal) cur = b.dataset.c; document.body.classList.remove('drawer'); render(true); };
+$('#tg').onclick = () => { cal = !cal; render(true); };
+$('#menu').onclick = () => document.body.classList.toggle('drawer'); $('#scrim').onclick = () => document.body.classList.remove('drawer');
+$('#org').innerHTML = M.people.map(p => `<div class="role">${av(p.id, 24)}<div><b>${esc(p.name)}</b><small>${esc(p.title)}</small></div></div>`).join('');
+async function poll() {
+  const { messages = [], now } = await api('chat?after=' + after);
+  if (now) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); const r = await api(`reservations?from=${now}&to=${now}`); $('#busy').textContent = `使用中の会議室 ${new Set((r.items || []).map(x => x.room)).size} / ${M.rooms.length} 室`; }
+  if (!messages.length) return; const first = !after; all.push(...messages); after = messages.at(-1).n; render(first);
+}
+$('#f').onsubmit = async e => { e.preventDefault(); const t = $('#box').value.trim(); if (!t) return; $('#box').value = ''; await api('chat', { text: t }); await poll(); list.scrollTop = 1e9; };
+$('#box').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); $('#f').requestSubmit(); } };
+render(true); await poll(); setInterval(poll, 4000); window.__chat = { get n() { return after; }, get cal() { return cal; } };
+</script></body></html>

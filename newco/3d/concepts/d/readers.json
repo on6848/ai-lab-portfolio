@@ -1,0 +1,1958 @@
+[
+ {
+  "id": "b1-mech-reader-1",
+  "room": "b1-mech",
+  "roomName": "中央機械室",
+  "floor": 0,
+  "x": -24.85,
+  "z": -39.76,
+  "door": [
+   -25.9,
+   -38.8
+  ]
+ },
+ {
+  "id": "b1-mech-reader-2",
+  "room": "b1-mech",
+  "roomName": "中央機械室",
+  "floor": 0,
+  "x": -35.71,
+  "z": -38.03,
+  "door": [
+   -36.79,
+   -38.95
+  ]
+ },
+ {
+  "id": "b1-power-reader-1",
+  "room": "b1-power",
+  "roomName": "電力管理室",
+  "floor": 0,
+  "x": -12.41,
+  "z": -48.58,
+  "door": [
+   -13.72,
+   -48.02
+  ]
+ },
+ {
+  "id": "b1-ware-reader-1",
+  "room": "b1-ware",
+  "roomName": "物流倉庫",
+  "floor": 0,
+  "x": 2.46,
+  "z": -51.59,
+  "door": [
+   1.04,
+   -51.44
+  ]
+ },
+ {
+  "id": "b1-ware-reader-2",
+  "room": "b1-ware",
+  "roomName": "物流倉庫",
+  "floor": 0,
+  "x": 10.45,
+  "z": -65.88,
+  "door": [
+   10.35,
+   -64.46
+  ]
+ },
+ {
+  "id": "b1-shop-reader-1",
+  "room": "b1-shop",
+  "roomName": "メンテナンス工房",
+  "floor": 0,
+  "x": 21.47,
+  "z": -50.83,
+  "door": [
+   20.1,
+   -51.21
+  ]
+ },
+ {
+  "id": "b1-shop-reader-2",
+  "room": "b1-shop",
+  "roomName": "メンテナンス工房",
+  "floor": 0,
+  "x": 14.09,
+  "z": -62.9,
+  "door": [
+   14.28,
+   -64.31
+  ]
+ },
+ {
+  "id": "b1-clean-reader-1",
+  "room": "b1-clean",
+  "roomName": "清掃ロボット基地",
+  "floor": 0,
+  "x": 32.36,
+  "z": -48.65,
+  "door": [
+   31.11,
+   -49.33
+  ]
+ },
+ {
+  "id": "b1-locker-reader-1",
+  "room": "b1-locker",
+  "roomName": "大型ロッカー室",
+  "floor": 0,
+  "x": 42.06,
+  "z": -42.24,
+  "door": [
+   41.02,
+   -43.21
+  ]
+ },
+ {
+  "id": "b1-util-reader-1",
+  "room": "b1-util",
+  "roomName": "地下インフラ通路",
+  "floor": 0,
+  "x": 53.01,
+  "z": -29.38,
+  "door": [
+   52.32,
+   -30.62
+  ]
+ },
+ {
+  "id": "b1-util-reader-2",
+  "room": "b1-util",
+  "roomName": "地下インフラ通路",
+  "floor": 0,
+  "x": 50.63,
+  "z": -32.99,
+  "door": [
+   51.51,
+   -31.87
+  ]
+ },
+ {
+  "id": "webmeet-0-1-reader-1",
+  "room": "webmeet-0-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 0,
+  "x": 22.59,
+  "z": -52.4,
+  "door": [
+   22.95,
+   -52.26
+  ]
+ },
+ {
+  "id": "webmeet-0-2-reader-1",
+  "room": "webmeet-0-2",
+  "roomName": "オンライン会議ブース",
+  "floor": 0,
+  "x": 24.18,
+  "z": -66.68,
+  "door": [
+   23.82,
+   -66.81
+  ]
+ },
+ {
+  "id": "lab-1-vlm-reader-1",
+  "room": "lab-1-vlm",
+  "roomName": "VLM 読み取り実験室",
+  "floor": 1,
+  "x": -12.01,
+  "z": -48.8,
+  "door": [
+   -13.05,
+   -48.37
+  ]
+ },
+ {
+  "id": "lab-1-robots-reader-1",
+  "room": "lab-1-robots",
+  "roomName": "施設管理",
+  "floor": 1,
+  "x": -7.66,
+  "z": -50.67,
+  "door": [
+   -8.74,
+   -50.35
+  ]
+ },
+ {
+  "id": "lab-1-ana-reader-1",
+  "room": "lab-1-ana",
+  "roomName": "データ分析・可視化室",
+  "floor": 1,
+  "x": 32.3,
+  "z": -48.66,
+  "door": [
+   31.33,
+   -49.22
+  ]
+ },
+ {
+  "id": "lab-1-meet-reader-1",
+  "room": "lab-1-meet",
+  "roomName": "ガラスの会議室 1A",
+  "floor": 1,
+  "x": 36.87,
+  "z": -46.07,
+  "door": [
+   37.85,
+   -45.52
+  ]
+ },
+ {
+  "id": "lab-1-proto-reader-1",
+  "room": "lab-1-proto",
+  "roomName": "試作工房",
+  "floor": 1,
+  "x": 45.98,
+  "z": -44.91,
+  "door": [
+   45.18,
+   -45.7
+  ]
+ },
+ {
+  "id": "lab-1-robotlab-reader-1",
+  "room": "lab-1-robotlab",
+  "roomName": "ロボット実験室",
+  "floor": 1,
+  "x": 54.97,
+  "z": -34.73,
+  "door": [
+   54.41,
+   -35.7
+  ]
+ },
+ {
+  "id": "commons-1-kitchen-reader-1",
+  "room": "commons-1-kitchen",
+  "roomName": "厨房",
+  "floor": 1,
+  "x": -6.21,
+  "z": -42.18,
+  "door": [
+   -6.56,
+   -43.25
+  ]
+ },
+ {
+  "id": "commons-1-meet-reader-1",
+  "room": "commons-1-meet",
+  "roomName": "ガラスの会議室 C1",
+  "floor": 1,
+  "x": 39.92,
+  "z": -36.4,
+  "door": [
+   40.66,
+   -35.56
+  ]
+ },
+ {
+  "id": "commons-1-gallery-reader-1",
+  "room": "commons-1-gallery",
+  "roomName": "研究所の歩みの展示",
+  "floor": 1,
+  "x": 44.65,
+  "z": -31.29,
+  "door": [
+   45.42,
+   -30.1
+  ]
+ },
+ {
+  "id": "control-1-pr-reader-1",
+  "room": "control-1-pr",
+  "roomName": "広報部",
+  "floor": 1,
+  "x": 22.64,
+  "z": -74.29,
+  "door": [
+   21.55,
+   -74.56
+  ]
+ },
+ {
+  "id": "control-1-scicomm-reader-1",
+  "room": "control-1-scicomm",
+  "roomName": "科学コミュニケーション室",
+  "floor": 1,
+  "x": 33,
+  "z": -71.59,
+  "door": [
+   31.97,
+   -72.04
+  ]
+ },
+ {
+  "id": "webmeet-1-2-reader-1",
+  "room": "webmeet-1-2",
+  "roomName": "オンライン会議ブース",
+  "floor": 1,
+  "x": 18.73,
+  "z": -76.42,
+  "door": [
+   19.11,
+   -76.33
+  ]
+ },
+ {
+  "id": "webmeet-1-1-reader-1",
+  "room": "webmeet-1-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 1,
+  "x": 34.04,
+  "z": -82.46,
+  "door": [
+   33.69,
+   -82.61
+  ]
+ },
+ {
+  "id": "webmeet-1-3-reader-1",
+  "room": "webmeet-1-3",
+  "roomName": "オンライン会議ブース",
+  "floor": 1,
+  "x": 30.38,
+  "z": -74.05,
+  "door": [
+   30.73,
+   -73.9
+  ]
+ },
+ {
+  "id": "lab-2-pod-e-reader-1",
+  "room": "lab-2-pod-e",
+  "roomName": "ガラスの会議室 2P（研究の谷）",
+  "floor": 2,
+  "x": 29.73,
+  "z": -64.82,
+  "door": [
+   28.64,
+   -65.09
+  ]
+ },
+ {
+  "id": "lab-2-meet-a-reader-1",
+  "room": "lab-2-meet-a",
+  "roomName": "ガラスの会議室 2A",
+  "floor": 2,
+  "x": -30.21,
+  "z": -33.56,
+  "door": [
+   -30.94,
+   -32.71
+  ]
+ },
+ {
+  "id": "lab-2-qa-reader-1",
+  "room": "lab-2-qa",
+  "roomName": "品質保証室",
+  "floor": 2,
+  "x": -24.27,
+  "z": -40.27,
+  "door": [
+   -25.14,
+   -39.57
+  ]
+ },
+ {
+  "id": "lab-2-nap-reader-1",
+  "room": "lab-2-nap",
+  "roomName": "仮眠・充電室",
+  "floor": 2,
+  "x": -12.69,
+  "z": -48.47,
+  "door": [
+   -13.72,
+   -48.02
+  ]
+ },
+ {
+  "id": "lab-2-dev-reader-1",
+  "room": "lab-2-dev",
+  "roomName": "研究開発室",
+  "floor": 2,
+  "x": 38.16,
+  "z": -45.22,
+  "door": [
+   37.02,
+   -46.07
+  ]
+ },
+ {
+  "id": "lab-2-studio-reader-1",
+  "room": "lab-2-studio",
+  "roomName": "可変ワークスペース",
+  "floor": 2,
+  "x": 51.57,
+  "z": -31.62,
+  "door": [
+   52.41,
+   -30.47
+  ]
+ },
+ {
+  "id": "commons-2-podA-reader-1",
+  "room": "commons-2-podA",
+  "roomName": "ガラスの会議ポッド A",
+  "floor": 2,
+  "x": -23.58,
+  "z": -30.34,
+  "door": [
+   -22.89,
+   -31.23
+  ]
+ },
+ {
+  "id": "commons-2-podB-reader-1",
+  "room": "commons-2-podB",
+  "roomName": "ガラスの会議ポッド B",
+  "floor": 2,
+  "x": -0.82,
+  "z": -45.45,
+  "door": [
+   0.3,
+   -45.58
+  ]
+ },
+ {
+  "id": "commons-2-podC-reader-1",
+  "room": "commons-2-podC",
+  "roomName": "ガラスの会議ポッド C",
+  "floor": 2,
+  "x": 18.69,
+  "z": -45.88,
+  "door": [
+   19.77,
+   -45.57
+  ]
+ },
+ {
+  "id": "commons-2-podD-reader-1",
+  "room": "commons-2-podD",
+  "roomName": "ガラスの会議ポッド D",
+  "floor": 2,
+  "x": 39.27,
+  "z": -35.55,
+  "door": [
+   39.81,
+   -34.56
+  ]
+ },
+ {
+  "id": "control-2-lead-reader-1",
+  "room": "control-2-lead",
+  "roomName": "研究統括室",
+  "floor": 2,
+  "x": -49.28,
+  "z": -43.81,
+  "door": [
+   -49.97,
+   -42.92
+  ]
+ },
+ {
+  "id": "control-2-planning-reader-1",
+  "room": "control-2-planning",
+  "roomName": "研究企画部",
+  "floor": 2,
+  "x": -44.88,
+  "z": -49.69,
+  "door": [
+   -45.66,
+   -48.88
+  ]
+ },
+ {
+  "id": "control-2-plot-w-reader-1",
+  "room": "control-2-plot-w",
+  "roomName": "増床区画 C2-W",
+  "floor": 2,
+  "x": -42.04,
+  "z": -52.89,
+  "door": [
+   -42.87,
+   -52.14
+  ]
+ },
+ {
+  "id": "control-2-bigmeet-reader-1",
+  "room": "control-2-bigmeet",
+  "roomName": "大会議室 A（12〜20 人）",
+  "floor": 2,
+  "x": -33.71,
+  "z": -60.49,
+  "door": [
+   -34.64,
+   -59.86
+  ]
+ },
+ {
+  "id": "control-2-bigmeet-reader-2",
+  "room": "control-2-bigmeet",
+  "roomName": "大会議室 A（12〜20 人）",
+  "floor": 2,
+  "x": -36.62,
+  "z": -58.12,
+  "door": [
+   -37.51,
+   -57.44
+  ]
+ },
+ {
+  "id": "control-2-bigmeet-reader-3",
+  "room": "control-2-bigmeet",
+  "roomName": "大会議室 A（12〜20 人）",
+  "floor": 2,
+  "x": -30.67,
+  "z": -62.69,
+  "door": [
+   -31.64,
+   -62.12
+  ]
+ },
+ {
+  "id": "control-2-interview-reader-1",
+  "room": "control-2-interview",
+  "roomName": "面談室",
+  "floor": 2,
+  "x": -21.28,
+  "z": -68.18,
+  "door": [
+   -22.33,
+   -67.77
+  ]
+ },
+ {
+  "id": "control-2-hr-reader-1",
+  "room": "control-2-hr",
+  "roomName": "人事室",
+  "floor": 2,
+  "x": -11,
+  "z": -72.24,
+  "door": [
+   -12.1,
+   -72
+  ]
+ },
+ {
+  "id": "control-2-plot-m-reader-1",
+  "room": "control-2-plot-m",
+  "roomName": "増床区画 C2-M",
+  "floor": 2,
+  "x": -1.98,
+  "z": -74.42,
+  "door": [
+   -3.1,
+   -74.29
+  ]
+ },
+ {
+  "id": "control-2-plot-m-reader-2",
+  "room": "control-2-plot-m",
+  "roomName": "増床区画 C2-M",
+  "floor": 2,
+  "x": -6.64,
+  "z": -73.47,
+  "door": [
+   -7.74,
+   -73.26
+  ]
+ },
+ {
+  "id": "control-2-plot-m-reader-3",
+  "room": "control-2-plot-m",
+  "roomName": "増床区画 C2-M",
+  "floor": 2,
+  "x": 2.72,
+  "z": -75.04,
+  "door": [
+   1.6,
+   -75.01
+  ]
+ },
+ {
+  "id": "control-2-meet-reader-1",
+  "room": "control-2-meet",
+  "roomName": "統括会議室",
+  "floor": 2,
+  "x": 23.58,
+  "z": -74.1,
+  "door": [
+   22.5,
+   -74.4
+  ]
+ },
+ {
+  "id": "control-2-meet-reader-2",
+  "room": "control-2-meet",
+  "roomName": "統括会議室",
+  "floor": 2,
+  "x": 18.91,
+  "z": -74.87,
+  "door": [
+   17.8,
+   -75.07
+  ]
+ },
+ {
+  "id": "control-2-meet-reader-3",
+  "room": "control-2-meet",
+  "roomName": "統括会議室",
+  "floor": 2,
+  "x": 28.22,
+  "z": -73.04,
+  "door": [
+   27.16,
+   -73.41
+  ]
+ },
+ {
+  "id": "control-2-seminar-reader-1",
+  "room": "control-2-seminar",
+  "roomName": "研修・セミナー室",
+  "floor": 2,
+  "x": 36.25,
+  "z": -70.4,
+  "door": [
+   35.24,
+   -70.9
+  ]
+ },
+ {
+  "id": "control-2-seminar-reader-2",
+  "room": "control-2-seminar",
+  "roomName": "研修・セミナー室",
+  "floor": 2,
+  "x": 32.03,
+  "z": -71.95,
+  "door": [
+   30.98,
+   -72.35
+  ]
+ },
+ {
+  "id": "control-2-seminar-reader-3",
+  "room": "control-2-seminar",
+  "roomName": "研修・セミナー室",
+  "floor": 2,
+  "x": 40.38,
+  "z": -68.62,
+  "door": [
+   39.4,
+   -69.17
+  ]
+ },
+ {
+  "id": "control-2-store-reader-1",
+  "room": "control-2-store",
+  "roomName": "備品倉庫（2 階）",
+  "floor": 2,
+  "x": 44.32,
+  "z": -66.61,
+  "door": [
+   43.38,
+   -67.23
+  ]
+ },
+ {
+  "id": "control-2-plot-reader-1",
+  "room": "control-2-plot",
+  "roomName": "知的財産部",
+  "floor": 2,
+  "x": 48.02,
+  "z": -64.44,
+  "door": [
+   47.12,
+   -65.11
+  ]
+ },
+ {
+  "id": "control-2-ops-reader-1",
+  "room": "control-2-ops",
+  "roomName": "運用室",
+  "floor": 2,
+  "x": 56.35,
+  "z": -58.31,
+  "door": [
+   55.56,
+   -59.11
+  ]
+ },
+ {
+  "id": "control-2-plot-e-reader-1",
+  "room": "control-2-plot-e",
+  "roomName": "増床区画 C2-E",
+  "floor": 2,
+  "x": 65.33,
+  "z": -49.14,
+  "door": [
+   64.69,
+   -50.06
+  ]
+ },
+ {
+  "id": "control-2-plot-e-reader-2",
+  "room": "control-2-plot-e",
+  "roomName": "増床区画 C2-E",
+  "floor": 2,
+  "x": 69.77,
+  "z": -43.1,
+  "door": [
+   69.21,
+   -44.08
+  ]
+ },
+ {
+  "id": "pantry-2-w-reader-1",
+  "room": "pantry-2-w",
+  "roomName": "給湯室（2 階・西）",
+  "floor": 2,
+  "x": -39.12,
+  "z": -55.83,
+  "door": [
+   -39.99,
+   -55.12
+  ]
+ },
+ {
+  "id": "pantry-2-e-reader-1",
+  "room": "pantry-2-e",
+  "roomName": "給湯室（2 階・東）",
+  "floor": 2,
+  "x": 59.27,
+  "z": -55.68,
+  "door": [
+   58.52,
+   -56.52
+  ]
+ },
+ {
+  "id": "webmeet-2-1-reader-1",
+  "room": "webmeet-2-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 2,
+  "x": -11.16,
+  "z": -83.28,
+  "door": [
+   -11.53,
+   -83.23
+  ]
+ },
+ {
+  "id": "webmeet-2-2-reader-1",
+  "room": "webmeet-2-2",
+  "roomName": "オンライン会議ブース",
+  "floor": 2,
+  "x": -9.56,
+  "z": -83.69,
+  "door": [
+   -9.94,
+   -83.64
+  ]
+ },
+ {
+  "id": "webmeet-2-3-reader-1",
+  "room": "webmeet-2-3",
+  "roomName": "オンライン会議ブース",
+  "floor": 2,
+  "x": -7.96,
+  "z": -84.06,
+  "door": [
+   -8.34,
+   -84.02
+  ]
+ },
+ {
+  "id": "webmeet-2-4-reader-1",
+  "room": "webmeet-2-4",
+  "roomName": "オンライン会議ブース",
+  "floor": 2,
+  "x": -3.11,
+  "z": -85,
+  "door": [
+   -3.49,
+   -84.98
+  ]
+ },
+ {
+  "id": "webmeet-2-5-reader-1",
+  "room": "webmeet-2-5",
+  "roomName": "オンライン会議ブース",
+  "floor": 2,
+  "x": 68.25,
+  "z": -61.8,
+  "door": [
+   68.01,
+   -62.1
+  ]
+ },
+ {
+  "id": "webmeet-2-6-reader-1",
+  "room": "webmeet-2-6",
+  "roomName": "オンライン会議ブース",
+  "floor": 2,
+  "x": 69.38,
+  "z": -60.62,
+  "door": [
+   69.16,
+   -60.93
+  ]
+ },
+ {
+  "id": "webmeet-2-7-reader-1",
+  "room": "webmeet-2-7",
+  "roomName": "オンライン会議ブース",
+  "floor": 2,
+  "x": 70.51,
+  "z": -59.42,
+  "door": [
+   70.29,
+   -59.73
+  ]
+ },
+ {
+  "id": "lab-3-pod-w-reader-1",
+  "room": "lab-3-pod-w",
+  "roomName": "ガラスの会議室 3P-W（研究の谷）",
+  "floor": 3,
+  "x": -7.42,
+  "z": -65.21,
+  "door": [
+   -8.54,
+   -65.12
+  ]
+ },
+ {
+  "id": "lab-3-pod-e-reader-1",
+  "room": "lab-3-pod-e",
+  "roomName": "ガラスの会議室 3P-E（研究の谷）",
+  "floor": 3,
+  "x": 29.73,
+  "z": -64.82,
+  "door": [
+   28.64,
+   -65.09
+  ]
+ },
+ {
+  "id": "lab-3-practice-reader-1",
+  "room": "lab-3-practice",
+  "roomName": "発表練習室",
+  "floor": 3,
+  "x": -30.94,
+  "z": -32.56,
+  "door": [
+   -30.35,
+   -33.52
+  ]
+ },
+ {
+  "id": "lab-3-practice-reader-2",
+  "room": "lab-3-practice",
+  "roomName": "発表練習室",
+  "floor": 3,
+  "x": -46.46,
+  "z": -38.36,
+  "door": [
+   -45.79,
+   -39.26
+  ]
+ },
+ {
+  "id": "lab-3-post-reader-1",
+  "room": "lab-3-post",
+  "roomName": "資料の受け渡し室",
+  "floor": 3,
+  "x": -23.54,
+  "z": -40.97,
+  "door": [
+   -24.42,
+   -40.27
+  ]
+ },
+ {
+  "id": "lab-3-dev-reader-1",
+  "room": "lab-3-dev",
+  "roomName": "研究開発室",
+  "floor": 3,
+  "x": 38.16,
+  "z": -45.22,
+  "door": [
+   37.02,
+   -46.07
+  ]
+ },
+ {
+  "id": "lab-3-project-reader-1",
+  "room": "lab-3-project",
+  "roomName": "プロジェクト室 3",
+  "floor": 3,
+  "x": 51.73,
+  "z": -31.36,
+  "door": [
+   52.41,
+   -30.47
+  ]
+ },
+ {
+  "id": "control-3-rev-reader-1",
+  "room": "control-3-rev",
+  "roomName": "学術審査室",
+  "floor": 3,
+  "x": -43.78,
+  "z": -51,
+  "door": [
+   -44.57,
+   -50.2
+  ]
+ },
+ {
+  "id": "control-3-rev-reader-2",
+  "room": "control-3-rev",
+  "roomName": "学術審査室",
+  "floor": 3,
+  "x": -46.29,
+  "z": -47.95,
+  "door": [
+   -47.03,
+   -47.11
+  ]
+ },
+ {
+  "id": "control-3-rev-reader-3",
+  "room": "control-3-rev",
+  "roomName": "学術審査室",
+  "floor": 3,
+  "x": -40.05,
+  "z": -54.98,
+  "door": [
+   -40.89,
+   -54.23
+  ]
+ },
+ {
+  "id": "control-3-meet-a-reader-1",
+  "room": "control-3-meet-a",
+  "roomName": "一般会議室 3A（6〜8 人）",
+  "floor": 3,
+  "x": -35.65,
+  "z": -58.92,
+  "door": [
+   -36.56,
+   -58.26
+  ]
+ },
+ {
+  "id": "control-3-meet-b-reader-1",
+  "room": "control-3-meet-b",
+  "roomName": "一般会議室 3B（6〜8 人）",
+  "floor": 3,
+  "x": -30.82,
+  "z": -62.58,
+  "door": [
+   -31.79,
+   -62.02
+  ]
+ },
+ {
+  "id": "control-3-review-meet-reader-1",
+  "room": "control-3-review-meet",
+  "roomName": "審査会議室",
+  "floor": 3,
+  "x": -21.28,
+  "z": -68.18,
+  "door": [
+   -22.33,
+   -67.77
+  ]
+ },
+ {
+  "id": "control-3-archive-reader-1",
+  "room": "control-3-archive",
+  "roomName": "審査記録の書庫",
+  "floor": 3,
+  "x": -4.43,
+  "z": -73.93,
+  "door": [
+   -5.55,
+   -73.79
+  ]
+ },
+ {
+  "id": "control-3-archive-reader-2",
+  "room": "control-3-archive",
+  "roomName": "審査記録の書庫",
+  "floor": 3,
+  "x": -10.73,
+  "z": -72.34,
+  "door": [
+   -11.83,
+   -72.09
+  ]
+ },
+ {
+  "id": "control-3-archive-reader-3",
+  "room": "control-3-archive",
+  "roomName": "審査記録の書庫",
+  "floor": 3,
+  "x": 1.98,
+  "z": -74.98,
+  "door": [
+   0.86,
+   -74.91
+  ]
+ },
+ {
+  "id": "control-3-print-reader-1",
+  "room": "control-3-print",
+  "roomName": "印刷室（3 階）",
+  "floor": 3,
+  "x": 19.01,
+  "z": -74.83,
+  "door": [
+   17.91,
+   -75.06
+  ]
+ },
+ {
+  "id": "control-3-meet-s-reader-1",
+  "room": "control-3-meet-s",
+  "roomName": "小会議室 3S（2〜4 人）",
+  "floor": 3,
+  "x": 23.23,
+  "z": -74.16,
+  "door": [
+   22.15,
+   -74.46
+  ]
+ },
+ {
+  "id": "control-3-repro-reader-1",
+  "room": "control-3-repro",
+  "roomName": "再現性検証室",
+  "floor": 3,
+  "x": 29.15,
+  "z": -72.79,
+  "door": [
+   28.09,
+   -73.17
+  ]
+ },
+ {
+  "id": "control-3-plot-reader-1",
+  "room": "control-3-plot",
+  "roomName": "増床区画 C3",
+  "floor": 3,
+  "x": 41.49,
+  "z": -68.12,
+  "door": [
+   40.51,
+   -68.67
+  ]
+ },
+ {
+  "id": "control-3-plot-reader-2",
+  "room": "control-3-plot",
+  "roomName": "増床区画 C3",
+  "floor": 3,
+  "x": 33.42,
+  "z": -71.48,
+  "door": [
+   34.5,
+   -71.17
+  ]
+ },
+ {
+  "id": "control-3-projmeet-reader-1",
+  "room": "control-3-projmeet",
+  "roomName": "プロジェクト専用会議室",
+  "floor": 3,
+  "x": 59.78,
+  "z": -55.18,
+  "door": [
+   59.04,
+   -56.03
+  ]
+ },
+ {
+  "id": "control-3-projmeet-reader-2",
+  "room": "control-3-projmeet",
+  "roomName": "プロジェクト専用会議室",
+  "floor": 3,
+  "x": 56.29,
+  "z": -58.41,
+  "door": [
+   55.47,
+   -59.18
+  ]
+ },
+ {
+  "id": "control-3-projmeet-reader-3",
+  "room": "control-3-projmeet",
+  "roomName": "プロジェクト専用会議室",
+  "floor": 3,
+  "x": 63.08,
+  "z": -51.77,
+  "door": [
+   62.39,
+   -52.66
+  ]
+ },
+ {
+  "id": "pantry-3-e-reader-1",
+  "room": "pantry-3-e",
+  "roomName": "給湯室（3 階・東）",
+  "floor": 3,
+  "x": 48.02,
+  "z": -64.44,
+  "door": [
+   47.12,
+   -65.11
+  ]
+ },
+ {
+  "id": "webmeet-3-5-reader-1",
+  "room": "webmeet-3-5",
+  "roomName": "オンライン会議ブース",
+  "floor": 3,
+  "x": 33.91,
+  "z": -49.55,
+  "door": [
+   34.22,
+   -49.33
+  ]
+ },
+ {
+  "id": "webmeet-3-1-reader-1",
+  "room": "webmeet-3-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 3,
+  "x": 36.53,
+  "z": -81.65,
+  "door": [
+   36.18,
+   -81.82
+  ]
+ },
+ {
+  "id": "webmeet-3-2-reader-1",
+  "room": "webmeet-3-2",
+  "roomName": "オンライン会議ブース",
+  "floor": 3,
+  "x": 38.07,
+  "z": -81.1,
+  "door": [
+   37.73,
+   -81.28
+  ]
+ },
+ {
+  "id": "webmeet-3-3-reader-1",
+  "room": "webmeet-3-3",
+  "roomName": "オンライン会議ブース",
+  "floor": 3,
+  "x": 39.62,
+  "z": -80.53,
+  "door": [
+   39.28,
+   -80.71
+  ]
+ },
+ {
+  "id": "webmeet-3-4-reader-1",
+  "room": "webmeet-3-4",
+  "roomName": "オンライン会議ブース",
+  "floor": 3,
+  "x": 41.15,
+  "z": -79.91,
+  "door": [
+   40.81,
+   -80.1
+  ]
+ },
+ {
+  "id": "webmeet-3-6-reader-1",
+  "room": "webmeet-3-6",
+  "roomName": "オンライン会議ブース",
+  "floor": 3,
+  "x": 44.55,
+  "z": -78.43,
+  "door": [
+   44.22,
+   -78.63
+  ]
+ },
+ {
+  "id": "lab-4-pod-reader-1",
+  "room": "lab-4-pod",
+  "roomName": "空中会議室（吹き抜けに吊る）",
+  "floor": 4,
+  "x": 14.57,
+  "z": -64.14,
+  "door": [
+   15.66,
+   -63.87
+  ]
+ },
+ {
+  "id": "lab-4-relax-reader-1",
+  "room": "lab-4-relax",
+  "roomName": "リラックスルーム",
+  "floor": 4,
+  "x": -24.05,
+  "z": -40.48,
+  "door": [
+   -25.14,
+   -39.57
+  ]
+ },
+ {
+  "id": "lab-4-boardgame-reader-1",
+  "room": "lab-4-boardgame",
+  "roomName": "ボードゲームラウンジ",
+  "floor": 4,
+  "x": -10.17,
+  "z": -49.68,
+  "door": [
+   -11.49,
+   -49.15
+  ]
+ },
+ {
+  "id": "lab-4-active-reader-1",
+  "room": "lab-4-active",
+  "roomName": "アクティブプレイルーム",
+  "floor": 4,
+  "x": 32.57,
+  "z": -48.53,
+  "door": [
+   31.33,
+   -49.22
+  ]
+ },
+ {
+  "id": "lab-4-games-reader-1",
+  "room": "lab-4-games",
+  "roomName": "ゲームラウンジ",
+  "floor": 4,
+  "x": 40.96,
+  "z": -43.14,
+  "door": [
+   39.89,
+   -44.08
+  ]
+ },
+ {
+  "id": "lab-4-meet-b-reader-1",
+  "room": "lab-4-meet-b",
+  "roomName": "ガラスの会議室 4B",
+  "floor": 4,
+  "x": 51.73,
+  "z": -31.36,
+  "door": [
+   52.41,
+   -30.47
+  ]
+ },
+ {
+  "id": "control-4-dx-reader-1",
+  "room": "control-4-dx",
+  "roomName": "社内 DX 本部",
+  "floor": 4,
+  "x": -49.32,
+  "z": -43.8,
+  "door": [
+   -49.99,
+   -42.9
+  ]
+ },
+ {
+  "id": "control-4-plot-reader-1",
+  "room": "control-4-plot",
+  "roomName": "増床区画 C4",
+  "floor": 4,
+  "x": -34.27,
+  "z": -60.06,
+  "door": [
+   -35.19,
+   -59.41
+  ]
+ },
+ {
+  "id": "control-4-plot-reader-2",
+  "room": "control-4-plot",
+  "roomName": "増床区画 C4",
+  "floor": 4,
+  "x": -44.19,
+  "z": -50.56,
+  "door": [
+   -44.96,
+   -49.74
+  ]
+ },
+ {
+  "id": "control-4-plot-reader-3",
+  "room": "control-4-plot",
+  "roomName": "増床区画 C4",
+  "floor": 4,
+  "x": -22.73,
+  "z": -67.48,
+  "door": [
+   -23.76,
+   -67.03
+  ]
+ },
+ {
+  "id": "control-4-meet-reader-1",
+  "room": "control-4-meet",
+  "roomName": "ガラスの会議室 C4",
+  "floor": 4,
+  "x": 23.58,
+  "z": -74.1,
+  "door": [
+   22.5,
+   -74.4
+  ]
+ },
+ {
+  "id": "control-4-meet-reader-2",
+  "room": "control-4-meet",
+  "roomName": "ガラスの会議室 C4",
+  "floor": 4,
+  "x": 18.91,
+  "z": -74.87,
+  "door": [
+   17.8,
+   -75.07
+  ]
+ },
+ {
+  "id": "control-4-meet-reader-3",
+  "room": "control-4-meet",
+  "roomName": "ガラスの会議室 C4",
+  "floor": 4,
+  "x": 28.22,
+  "z": -73.04,
+  "door": [
+   27.16,
+   -73.41
+  ]
+ },
+ {
+  "id": "control-4-cc-reader-1",
+  "room": "control-4-cc",
+  "roomName": "計算機センター",
+  "floor": 4,
+  "x": 32.05,
+  "z": -71.91,
+  "door": [
+   31.01,
+   -72.34
+  ]
+ },
+ {
+  "id": "control-4-srv-reader-1",
+  "room": "control-4-srv",
+  "roomName": "計算機室",
+  "floor": 4,
+  "x": 41.96,
+  "z": -67.86,
+  "door": [
+   40.99,
+   -68.43
+  ]
+ },
+ {
+  "id": "control-4-srv-reader-2",
+  "room": "control-4-srv",
+  "roomName": "計算機室",
+  "floor": 4,
+  "x": 36.37,
+  "z": -70.35,
+  "door": [
+   35.36,
+   -70.85
+  ]
+ },
+ {
+  "id": "control-4-srv-reader-3",
+  "room": "control-4-srv",
+  "roomName": "計算機室",
+  "floor": 4,
+  "x": 47.32,
+  "z": -64.91,
+  "door": [
+   46.39,
+   -65.54
+  ]
+ },
+ {
+  "id": "control-4-meet-s1-reader-1",
+  "room": "control-4-meet-s1",
+  "roomName": "小会議室 4S1（2〜4 人）",
+  "floor": 4,
+  "x": 58.76,
+  "z": -56.18,
+  "door": [
+   57.99,
+   -57
+  ]
+ },
+ {
+  "id": "control-4-meet-s1-reader-2",
+  "room": "control-4-meet-s1",
+  "roomName": "小会議室 4S1（2〜4 人）",
+  "floor": 4,
+  "x": 55.96,
+  "z": -58.68,
+  "door": [
+   55.14,
+   -59.45
+  ]
+ },
+ {
+  "id": "control-4-meet-s1-reader-3",
+  "room": "control-4-meet-s1",
+  "roomName": "小会議室 4S1（2〜4 人）",
+  "floor": 4,
+  "x": 61.42,
+  "z": -53.55,
+  "door": [
+   60.7,
+   -54.41
+  ]
+ },
+ {
+  "id": "control-4-meet-s2-reader-1",
+  "room": "control-4-meet-s2",
+  "roomName": "小会議室 4S2（2〜4 人）",
+  "floor": 4,
+  "x": 63.95,
+  "z": -50.78,
+  "door": [
+   63.28,
+   -51.68
+  ]
+ },
+ {
+  "id": "pantry-4-w-reader-1",
+  "room": "pantry-4-w",
+  "roomName": "給湯室（4 階・西）",
+  "floor": 4,
+  "x": -46.27,
+  "z": -47.98,
+  "door": [
+   -47.02,
+   -47.14
+  ]
+ },
+ {
+  "id": "webmeet-4-1-reader-1",
+  "room": "webmeet-4-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 4,
+  "x": -53.81,
+  "z": -55.6,
+  "door": [
+   -54.08,
+   -55.33
+  ]
+ },
+ {
+  "id": "webmeet-4-2-reader-1",
+  "room": "webmeet-4-2",
+  "roomName": "オンライン会議ブース",
+  "floor": 4,
+  "x": -52.75,
+  "z": -56.87,
+  "door": [
+   -53.03,
+   -56.61
+  ]
+ },
+ {
+  "id": "lab-5-pod-w-reader-1",
+  "room": "lab-5-pod-w",
+  "roomName": "ガラスの会議室 5P（天窓の下）",
+  "floor": 5,
+  "x": -7.42,
+  "z": -65.21,
+  "door": [
+   -8.54,
+   -65.12
+  ]
+ },
+ {
+  "id": "lab-5-lit-reader-1",
+  "room": "lab-5-lit",
+  "roomName": "文献資料室",
+  "floor": 5,
+  "x": -29.86,
+  "z": -34.02,
+  "door": [
+   -30.6,
+   -33.18
+  ]
+ },
+ {
+  "id": "lab-5-lit-reader-2",
+  "room": "lab-5-lit",
+  "roomName": "文献資料室",
+  "floor": 5,
+  "x": -46.46,
+  "z": -38.36,
+  "door": [
+   -45.79,
+   -39.26
+  ]
+ },
+ {
+  "id": "lab-5-library-reader-1",
+  "room": "lab-5-library",
+  "roomName": "学術図書館（書庫）",
+  "floor": 5,
+  "x": -23.62,
+  "z": -40.89,
+  "door": [
+   -24.72,
+   -39.98
+  ]
+ },
+ {
+  "id": "lab-5-library-reader-2",
+  "room": "lab-5-library",
+  "roomName": "学術図書館（書庫）",
+  "floor": 5,
+  "x": -37.25,
+  "z": -50.25,
+  "door": [
+   -36.38,
+   -50.96
+  ]
+ },
+ {
+  "id": "lab-5-reading-reader-1",
+  "room": "lab-5-reading",
+  "roomName": "学術図書館（研究の谷の閲覧室）",
+  "floor": 5,
+  "x": -10.17,
+  "z": -49.68,
+  "door": [
+   -11.49,
+   -49.15
+  ]
+ },
+ {
+  "id": "lab-5-meet-reader-1",
+  "room": "lab-5-meet",
+  "roomName": "ガラスの会議室 5A",
+  "floor": 5,
+  "x": 32.3,
+  "z": -48.66,
+  "door": [
+   31.33,
+   -49.22
+  ]
+ },
+ {
+  "id": "lab-5-plot-reader-1",
+  "room": "lab-5-plot",
+  "roomName": "増床区画 5E",
+  "floor": 5,
+  "x": 40.72,
+  "z": -43.32,
+  "door": [
+   39.89,
+   -44.08
+  ]
+ },
+ {
+  "id": "control-5-meet-reader-1",
+  "room": "control-5-meet",
+  "roomName": "ガラスの会議室 C5",
+  "floor": 5,
+  "x": -41.88,
+  "z": -53.05,
+  "door": [
+   -42.72,
+   -52.3
+  ]
+ },
+ {
+  "id": "control-5-meet-reader-2",
+  "room": "control-5-meet",
+  "roomName": "ガラスの会議室 C5",
+  "floor": 5,
+  "x": -49.3,
+  "z": -43.77,
+  "door": [
+   -50,
+   -42.89
+  ]
+ },
+ {
+  "id": "control-5-meet-reader-3",
+  "room": "control-5-meet",
+  "roomName": "ガラスの会議室 C5",
+  "floor": 5,
+  "x": -34.54,
+  "z": -59.81,
+  "door": [
+   -35.47,
+   -59.18
+  ]
+ },
+ {
+  "id": "control-5-ai-reader-1",
+  "room": "control-5-ai",
+  "roomName": "AI 推進室",
+  "floor": 5,
+  "x": 19.01,
+  "z": -74.83,
+  "door": [
+   17.91,
+   -75.06
+  ]
+ },
+ {
+  "id": "control-5-plot-reader-1",
+  "room": "control-5-plot",
+  "roomName": "増床区画 C5",
+  "floor": 5,
+  "x": 31.54,
+  "z": -72.08,
+  "door": [
+   30.5,
+   -72.5
+  ]
+ },
+ {
+  "id": "control-5-plot-reader-2",
+  "room": "control-5-plot",
+  "roomName": "増床区画 C5",
+  "floor": 5,
+  "x": 38.57,
+  "z": -69.46,
+  "door": [
+   37.57,
+   -69.97
+  ]
+ },
+ {
+  "id": "control-5-studio-reader-1",
+  "room": "control-5-studio",
+  "roomName": "プロジェクトスタジオ 5",
+  "floor": 5,
+  "x": 45.57,
+  "z": -65.91,
+  "door": [
+   44.64,
+   -66.55
+  ]
+ },
+ {
+  "id": "control-5-meet-s-reader-1",
+  "room": "control-5-meet-s",
+  "roomName": "小会議室 5S（2〜4 人）",
+  "floor": 5,
+  "x": 59.78,
+  "z": -55.18,
+  "door": [
+   59.04,
+   -56.03
+  ]
+ },
+ {
+  "id": "control-5-mech-reader-1",
+  "room": "control-5-mech",
+  "roomName": "機械設備室",
+  "floor": 5,
+  "x": 63.96,
+  "z": -50.79,
+  "door": [
+   63.28,
+   -51.68
+  ]
+ },
+ {
+  "id": "pantry-5-c-reader-1",
+  "room": "pantry-5-c",
+  "roomName": "給湯室（5 階・中央）",
+  "floor": 5,
+  "x": 22.89,
+  "z": -74.23,
+  "door": [
+   21.8,
+   -74.52
+  ]
+ },
+ {
+  "id": "pantry-5-e-reader-1",
+  "room": "pantry-5-e",
+  "roomName": "給湯室（5 階・東）",
+  "floor": 5,
+  "x": 37.68,
+  "z": -45.52,
+  "door": [
+   36.8,
+   -46.21
+  ]
+ },
+ {
+  "id": "webmeet-5-1-reader-1",
+  "room": "webmeet-5-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 5,
+  "x": 47.65,
+  "z": -56.45,
+  "door": [
+   47.36,
+   -56.7
+  ]
+ },
+ {
+  "id": "webmeet-5-2-reader-1",
+  "room": "webmeet-5-2",
+  "roomName": "オンライン会議ブース",
+  "floor": 5,
+  "x": 27.04,
+  "z": -84.27,
+  "door": [
+   26.68,
+   -84.39
+  ]
+ },
+ {
+  "id": "webmeet-5-3-reader-1",
+  "room": "webmeet-5-3",
+  "roomName": "オンライン会議ブース",
+  "floor": 5,
+  "x": 28.65,
+  "z": -83.91,
+  "door": [
+   28.29,
+   -84.04
+  ]
+ },
+ {
+  "id": "pantry-6-reader-1",
+  "room": "pantry-6",
+  "roomName": "給湯室（6 階）",
+  "floor": 6,
+  "x": 3.15,
+  "z": -75.08,
+  "door": [
+   2.03,
+   -75.05
+  ]
+ },
+ {
+  "id": "control-6-studio-reader-1",
+  "room": "control-6-studio",
+  "roomName": "臨時研究員のプロジェクトスタジオ",
+  "floor": 6,
+  "x": -10.32,
+  "z": -72.47,
+  "door": [
+   -11.42,
+   -72.22
+  ]
+ },
+ {
+  "id": "control-6-studio-reader-2",
+  "room": "control-6-studio",
+  "roomName": "臨時研究員のプロジェクトスタジオ",
+  "floor": 6,
+  "x": -13.89,
+  "z": -71.31,
+  "door": [
+   -14.97,
+   -71
+  ]
+ },
+ {
+  "id": "control-6-studio-reader-3",
+  "room": "control-6-studio",
+  "roomName": "臨時研究員のプロジェクトスタジオ",
+  "floor": 6,
+  "x": -6.7,
+  "z": -73.43,
+  "door": [
+   -7.81,
+   -73.25
+  ]
+ },
+ {
+  "id": "webmeet-6-2-reader-1",
+  "room": "webmeet-6-2",
+  "roomName": "オンライン会議ブース",
+  "floor": 6,
+  "x": -15.47,
+  "z": -82,
+  "door": [
+   -15.84,
+   -81.93
+  ]
+ },
+ {
+  "id": "webmeet-6-1-reader-1",
+  "room": "webmeet-6-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 6,
+  "x": 29.45,
+  "z": -83.72,
+  "door": [
+   29.09,
+   -83.86
+  ]
+ },
+ {
+  "id": "pantry-7-reader-1",
+  "room": "pantry-7",
+  "roomName": "給湯室（7 階）",
+  "floor": 7,
+  "x": 3.15,
+  "z": -75.08,
+  "door": [
+   2.03,
+   -75.05
+  ]
+ },
+ {
+  "id": "control-7-studio-reader-1",
+  "room": "control-7-studio",
+  "roomName": "共同研究スタジオ",
+  "floor": 7,
+  "x": -7.92,
+  "z": -73.13,
+  "door": [
+   -9.02,
+   -72.92
+  ]
+ },
+ {
+  "id": "control-8-library-reader-1",
+  "room": "control-8-library",
+  "roomName": "眺めの書斎",
+  "floor": 8,
+  "x": 1.62,
+  "z": -74.93,
+  "door": [
+   0.5,
+   -74.87
+  ]
+ },
+ {
+  "id": "control-8-plot-reader-1",
+  "room": "control-8-plot",
+  "roomName": "増床区画 C8",
+  "floor": 8,
+  "x": 22.18,
+  "z": -74.37,
+  "door": [
+   21.09,
+   -74.63
+  ]
+ },
+ {
+  "id": "control-8-plot-reader-2",
+  "room": "control-8-plot",
+  "roomName": "増床区画 C8",
+  "floor": 8,
+  "x": 18.48,
+  "z": -74.92,
+  "door": [
+   17.37,
+   -75.12
+  ]
+ },
+ {
+  "id": "control-8-plot-reader-3",
+  "room": "control-8-plot",
+  "roomName": "増床区画 C8",
+  "floor": 8,
+  "x": 25.86,
+  "z": -73.62,
+  "door": [
+   24.79,
+   -73.95
+  ]
+ },
+ {
+  "id": "webmeet-8-1-reader-1",
+  "room": "webmeet-8-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 8,
+  "x": 18.13,
+  "z": -85.65,
+  "door": [
+   17.76,
+   -85.73
+  ]
+ },
+ {
+  "id": "webmeet-8-2-reader-1",
+  "room": "webmeet-8-2",
+  "roomName": "オンライン会議ブース",
+  "floor": 8,
+  "x": 19.76,
+  "z": -85.47,
+  "door": [
+   19.39,
+   -85.56
+  ]
+ },
+ {
+  "id": "control-9-strategy-reader-1",
+  "room": "control-9-strategy",
+  "roomName": "作戦室",
+  "floor": 9,
+  "x": 2.62,
+  "z": -75.02,
+  "door": [
+   1.5,
+   -74.99
+  ]
+ },
+ {
+  "id": "webmeet-9-1-reader-1",
+  "room": "webmeet-9-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 9,
+  "x": 18.94,
+  "z": -85.57,
+  "door": [
+   18.57,
+   -85.66
+  ]
+ },
+ {
+  "id": "control-10-ops-reader-1",
+  "room": "control-10-ops",
+  "roomName": "中央管制室",
+  "floor": 10,
+  "x": 19.36,
+  "z": -74.78,
+  "door": [
+   18.26,
+   -75.02
+  ]
+ },
+ {
+  "id": "webmeet-10-1-reader-1",
+  "room": "webmeet-10-1",
+  "roomName": "オンライン会議ブース",
+  "floor": 10,
+  "x": 18.13,
+  "z": -85.65,
+  "door": [
+   17.76,
+   -85.73
+  ]
+ }
+]

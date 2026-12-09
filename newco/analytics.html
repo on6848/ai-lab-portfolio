@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データ分析｜AI カンパニー（新）</title><link rel="stylesheet" href="./newco.css">
+<style>
+main { padding-top: 14px; padding-bottom: 60px; }
+section { margin: 0 0 56px; }
+h2 { font-size: 18px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; display: flex; align-items: center; gap: 6px; } h3 svg.ic { width: 17px; height: 17px; color: var(--sub); }
+.key { font-weight: 600; margin: 0 0 6px; }
+.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; margin-top: 20px; }
+.blk { background: var(--g1); border-radius: 12px; padding: 12px; min-width: 0; }
+figure { margin: 0; } figcaption { font-size: 12.5px; color: var(--sub); margin-top: 6px; }
+svg text { font-family: inherit; fill: var(--ink); }
+.lg { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; margin-right: 12px; white-space: nowrap; } .lg i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; } .tabs button { min-height: 30px; padding: 2px 10px; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; } td, th { text-align: left; padding: 3px 6px 3px 0; vertical-align: middle; }
+.bars td.b { width: 45%; } .bars.nw td:first-child { white-space: nowrap; } .bars .bar { height: 12px; border-radius: 3px; min-width: 1px; display: flex; overflow: hidden; } .bars .bar i { display: block; height: 100%; }
+.bars td.n { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; } .bars td.n small { color: var(--sub); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(104px, 1fr)); gap: 8px; overflow-x: auto; }
+.day { background: var(--w); border-radius: 10px; padding: 8px; text-align: center; font-size: 13px; cursor: help; } .day.wet { background: #E6EEF4; }
+.day b { display: block; font-size: 18px; } .day .wx { display: flex; justify-content: center; align-items: center; gap: 2px; margin: 4px 0; color: var(--sub); } .day .wx svg.ic { width: 24px; height: 24px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; } .chips span { font-size: 12px; background: var(--w); border-radius: 10px; padding: 1px 8px; }
+.dv { display: grid; grid-template-columns: 8em 1fr 1fr; gap: 4px 0; align-items: center; font-size: 13px; } .dv .l { display: flex; justify-content: flex-end; } .dv .bar { height: 14px; border-radius: 3px; font-size: 11px; line-height: 14px; padding: 0 4px; white-space: nowrap; color: #fff; }
+.dv .l .bar { background: #CF9C86; text-align: left; } .dv .r .bar { background: #6E9A75; text-align: right; } .dv .hd { font-size: 12px; color: var(--sub); }
+@media (max-width: 820px) { .grid, .grid3 { grid-template-columns: 1fr; } section { margin-bottom: 44px; } .dv { grid-template-columns: 6.5em 1fr 1fr; } }
+</style></head><body>
+<header class="bar"><h1 id="h"></h1><span class="muted">混雑と、食堂・購買の販売</span></header>
+<main>
+<section><h2 id="h1"></h2><div class="kpis" id="t1"></div><p class="key" id="k1"></p>
+<div class="grid"><div class="blk"><div class="tabs" id="tabs"></div><figure><div id="plan"></div><figcaption id="c1"></figcaption></figure></div>
+<div class="blk"><figure><div id="rank"></div><figcaption>図2　定員に対する人数の割合（上位 14 か所）</figcaption></figure></div></div>
+<p id="lg1"></p><details class="how" id="d1"></details></section>
+<section><h2 id="h2"></h2><div class="kpis" id="t2"></div><div class="blk"><figure><div id="line"></div><figcaption id="c3"></figcaption></figure></div><details class="how" id="d2"></details></section>
+<section><h2 id="h3"></h2><div class="kpis" id="t3"></div><p class="key" id="k3"></p>
+<div class="grid3" style="margin-top:0"><div class="blk" id="s_shop"></div><div class="blk" id="s_day"></div><div class="blk" id="s_hour"></div></div>
+<div class="grid3"><div class="blk" id="s_item"></div><div class="blk" id="s_wx"></div><div class="blk" id="s_lift"></div></div>
+<div class="blk" id="s_menu" style="margin-top:20px"></div>
+<div class="blk" id="s_prop" style="margin-top:20px"></div>
+<details class="how" id="d3"></details></section>
+</main>
+<script type="module">
+import { $, esc, api, hm, md, ic, nav } from './newco.js';
+const I2 = { crowd: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20a6 6 0 0 1 12 0M14 20a5 5 0 0 1 8-3"/>', line: '<path d="M3 20h18M4 15l5-5 4 3 7-8"/>', cart: '<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  alert: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/>', pin: '<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', yen: '<circle cx="12" cy="12" r="9"/><path d="M8.5 7l3.5 5 3.5-5M12 12v6M9 13h6M9 16h6"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', bowl: '<path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>', box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>', cloud: '<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9.5a4.2 4.2 0 0 1 0 8.5z"/>',
+  rain: '<path d="M7 14a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 5.5a4.2 4.2 0 0 1 0 8.5z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>', snow: '<path d="M7 14a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 5.5a4.2 4.2 0 0 1 0 8.5z"/><path d="M8 18h.01M12 20h.01M16 18h.01"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>' };
+const ic2 = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I2[n]}</svg>`;
+const kpi = (i, label, val, unit = '', small) => `<div class="kpi">${ic2(i)}<div><span>${label}</span><b${small ? ' class="s"' : ''}>${val}${unit ? `<small>${unit}</small>` : ''}</b></div></div>`;
+const how = items => `<summary>${ic2('info')}集計の方法</summary><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul>`;
+const wxIcon = s => String(s).split('のち').map(p => ic2(p.includes('雪') ? 'snow' : p.includes('雨') ? 'rain' : p.startsWith('晴') ? 'sun' : 'cloud')).join('<span style="font-size:11px">→</span>');
+$('#h').innerHTML = ic2('line') + 'データ分析'; nav('analytics');
+$('#h1').innerHTML = ic2('crowd') + '1　今の混雑'; $('#h2').innerHTML = ic2('line') + '2　時間帯ごとの推移'; $('#h3').innerHTML = ic2('cart') + '3　販売データ';
+const LV = { '空いている': '#7FB5A8', 'やや混雑': '#E0B94A', '混雑': '#D2604A' }, TC = { '食堂': '#C2775A', '購買': '#B8963F', 'カフェ': '#5F8F68', 'ラウンジ': '#5B86A6', '会議室': '#2E3640' };
+const SC = { '社員食堂': '#C2775A', 'カフェテリア': '#5F8F68', '購買': '#B8963F', '24時間購買': '#5B86A6', 'スカイカフェ': '#8A93A0' }, sc = s => SC[s] || '#8A93A0';
+$('#lg1').innerHTML = `<span class="lg"><i style="background:#7FB5A8"></i>空き（50 % 未満）</span><span class="lg"><i style="background:#E0B94A"></i>やや混雑（50〜80 %）</span><span class="lg"><i style="background:#D2604A"></i>混雑（80 % 以上）</span>`;
+let A, floor = 1;
+function plan() {
+  const all = A.plan.flatMap(f => f.outline), xs = all.map(p => p[0]), zs = all.map(p => p[1]), x0 = Math.min(...xs) - 2, z0 = Math.min(...zs) - 2, w = Math.max(...xs) - x0 + 2, h = Math.max(...zs) - z0 + 2;
+  const f = A.plan.find(f => f.level === floor), P = Object.fromEntries(A.places.map(p => [p.id, p])), pts = poly => poly.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  $('#tabs').innerHTML = A.plan.map(f => `<button data-f="${f.level}" class="${f.level === floor ? 'on' : ''}">${f.level} 階</button>`).join('');
+  $('#plan').innerHTML = `<svg viewBox="${x0} ${z0} ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="${floor} 階の平面図と混雑"><polygon points="${pts(f.outline)}" fill="#E2E6E8"/>` + f.rooms.map(r => { const p = P[r.id], cx = r.poly.reduce((s, q) => s + q[0], 0) / r.poly.length, cz = r.poly.reduce((s, q) => s + q[1], 0) / r.poly.length;
+    return `<g data-id="${p.id}"><title>${esc(p.name)}：${p.n} 人 / 定員 ${p.cap} 人（${Math.round(p.ratio * 100)} %、${p.level}）</title><polygon points="${pts(r.poly)}" fill="${LV[p.level]}" stroke="#fff" stroke-width="0.4"/><text x="${cx}" y="${cz + 1}" font-size="2.6" text-anchor="middle" font-weight="600">${p.n}</text></g>`; }).join('') + '</svg>';
+  $('#c1').textContent = `図1　${floor} 階の平面図と人数（数字は人数）`;
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { floor = +b.dataset.f; plan(); } };
+function rank() {
+  const top = [...A.places].sort((a, b) => b.ratio - a.ratio || b.n - a.n).slice(0, 14);
+  $('#rank').innerHTML = `<table class="bars">${top.map(p => `<tr title="${esc(p.name)}：${p.n} 人 / 定員 ${p.cap} 人、${p.level}"><td>${esc(p.name)}<span class="muted">（${p.floor} 階）</span></td><td class="b"><div style="background:#E2E6E8;border-radius:3px"><div class="bar" style="width:${Math.min(100, p.ratio * 100)}%;background:${LV[p.level]}"></div></div></td><td class="n">${Math.round(p.ratio * 100)} %　<small>${p.n}/${p.cap}</small></td></tr>`).join('')}</table>`;
+}
+function line() {
+  const W = 760, H = 300, L = 40, Rr = 16, T = 30, B = 28, mx = Math.max(10, ...A.types.flatMap(t => A.hourly[t])), X = h => L + (h + 0.5) / 24 * (W - L - Rr), Y = v => T + (1 - v / mx) * (H - T - B), nowH = new Date(A.now * 1000).getHours() + new Date(A.now * 1000).getMinutes() / 60 - 0.5;
+  const step = mx > 80 ? 40 : mx > 40 ? 20 : 10; let g = '';
+  for (let v = 0; v <= mx; v += step) g += `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E2E6E8"/><text x="${L - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${v}</text>`;
+  for (let h = 0; h < 24; h += 3) g += `<text x="${X(h - 0.5)}" y="${H - 8}" font-size="11" text-anchor="middle">${h} 時</text>`;
+  const pkAt = A.types.map((t, k) => { const m = Math.max(...A.hourly[t]), h = A.hourly[t].indexOf(m); return { t, x: X(h), y: Y(m) - 7 - (m / mx < 0.12 ? k * 13 : 0) }; });   // 名前は各系列の山の上に直接書く（山が低い系列は縦にずらす）
+  $('#line').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;min-width:520px" role="img" aria-label="時間帯ごとの人数の推移">${g}<text x="4" y="10" font-size="11">人数（人）</text>
+  <line x1="${X(nowH)}" x2="${X(nowH)}" y1="${T}" y2="${H - B}" stroke="#CF9C86" stroke-width="2"/><text x="${X(nowH) + 4}" y="${T + 10}" font-size="11">今 ${hm(A.now)}</text>` +
+    A.types.map(t => `<polyline fill="none" stroke="${TC[t]}" stroke-width="2.2" points="${A.hourly[t].map((v, h) => X(h) + ',' + Y(v)).join(' ')}"/>`).join('') + pkAt.map(e => `<text x="${e.x}" y="${e.y}" font-size="12" font-weight="600" text-anchor="middle" style="fill:${TC[e.t]}">${e.t}</text>`).join('') + '</svg>';
+  $('#line').style.overflowX = 'auto';
+  // 種類ごとの山（最大の人数とその時間帯）をタイルにする。色の点は図3の線の色と同じ
+  $('#t2').innerHTML = A.types.map(t => { const m = Math.max(...A.hourly[t]), h = A.hourly[t].indexOf(m);
+    return `<div class="kpi"><i class="dotc" style="width:14px;height:14px;background:${TC[t]}"></i><div><span>${t}の山（定員 ${A.cap[t]}）</span><b>${m ? `${h}<small>時台</small> ${m}<small>人</small>` : '—'}</b></div></div>`; }).join('');
+  $('#c3').textContent = `図3　場所の種類ごとの人数（${md(A.now)}）`;
+}
+// rows: [名前, 値, 色 または [[値, 色, 説明], ...]（積み上げ）, 右の文字]
+const bars = (rows, cls = '') => { const tot = r => Array.isArray(r[2]) ? r[2].reduce((s, x) => s + x[0], 0) : r[1], mx = Math.max(1, ...rows.map(tot));
+  return `<table class="bars ${cls}">${rows.map(r => `<tr><td>${r[0]}</td><td class="b"><div class="bar" style="width:${100 * tot(r) / mx}%">${Array.isArray(r[2]) ? r[2].map(x => `<i style="flex:${x[0]};background:${x[1]}" title="${esc(x[2])}"></i>`).join('') : `<i style="flex:1;background:${r[2]}"></i>`}</div></td><td class="n">${r[3]}</td></tr>`).join('')}</table>`; };
+function sales() {
+  const O = A.orders, WX = { clear: ['晴れ', 'sun'], cloudy: ['くもり', 'cloud'], rain: ['雨', 'rain'], snow: ['雪', 'snow'] }, sh = Object.entries(O.shops).sort((a, b) => (b[1].revenue || 0) - (a[1].revenue || 0));
+  const items = Object.entries(O.shops).flatMap(([s, v]) => v.items.filter(i => i.n).map(i => [i.item, i.n, s])).sort((a, b) => b[1] - a[1]), top = items[0];
+  $('#t3').innerHTML = kpi('receipt', `注文（直近 ${O.days} 日）`, O.n.toLocaleString(), '件') + kpi('yen', '売上', (O.revenue || 0).toLocaleString(), '円') + kpi('yen', '客単価（1 件あたり）', O.n ? Math.round(O.revenue / O.n).toLocaleString() : '—', '円')
+    + kpi('star', '最も多い品', top ? esc(top[0]) : '—', top ? `${top[1]} 件` : '', true);
+  $('#k3').textContent = top ? `最も多い品は${top[2]}の${top[0]}（${top[1]} 件）である。` : '注文の記録は、まだ無い。';
+  $('#s_shop').innerHTML = `<h3>${ic2('yen')}店ごとの売上</h3>${bars(sh.map(([k, v]) => [esc(k), v.revenue || 0, sc(k), `${(v.revenue || 0).toLocaleString()} 円 <small>（${v.total} 件）</small>`]), 'nw')}<figcaption>図4　店ごとの売上と件数</figcaption>`;
+  const shopsIn = sh.map(s => s[0]).filter(s => Object.values(O.by_day).some(d => d[s]));
+  $('#s_day').innerHTML = `<h3>${ic2('cal')}日ごとの件数</h3>${Object.keys(O.by_day).length ? bars(Object.entries(O.by_day).sort().map(([d, s]) => [md(new Date(d + 'T12:00').getTime() / 1000), 0, shopsIn.map(k => [s[k] || 0, sc(k), `${k} ${s[k] || 0} 件`]), `${Object.values(s).reduce((a, b) => a + b, 0)} 件`]))
+    + `<p>${shopsIn.map(k => `<span class="lg"><i style="background:${sc(k)}"></i>${esc(k)}</span>`).join('')}</p>` : '<p class="muted">記録なし</p>'}<figcaption>図5　日ごとの件数（店の積み上げ）</figcaption>`;
+  const H = 110, mx = Math.max(1, ...O.by_hour);
+  $('#s_hour').innerHTML = `<h3>${ic2('clock')}時間帯ごとの件数</h3><svg viewBox="0 0 264 ${H + 22}" style="width:100%;height:auto" role="img" aria-label="時間帯ごとの注文の件数">${O.by_hour.map((n, h) => `<rect x="${12 + h * 10}" y="${H - n / mx * (H - 12)}" width="8" height="${n / mx * (H - 12)}" fill="#789CB7"><title>${h} 時台 ${n} 件</title></rect>${n ? `<text x="${16 + h * 10}" y="${H - n / mx * (H - 12) - 2}" font-size="8" text-anchor="middle">${n}</text>` : ''}${h % 6 === 0 ? `<text x="${16 + h * 10}" y="${H + 12}" font-size="9" text-anchor="middle">${h} 時</text>` : ''}`).join('')}<line x1="10" x2="254" y1="${H}" y2="${H}" stroke="#6B7682"/></svg><figcaption>図6　時間帯ごとの件数（全店）</figcaption>`;
+  $('#s_item').innerHTML = `<h3>${ic2('star')}売れ筋の品</h3>${items.length ? bars(items.slice(0, 8).map(i => [`${esc(i[0])}<span class="muted">（${esc(i[2])}）</span>`, i[1], sc(i[2]), `${i[1]} 件`])) : '<p class="muted">記録なし</p>'}<figcaption>図7　件数の多い品（上位 8 品）</figcaption>`;
+  const wx = Object.entries(O.weather).sort((a, b) => b[1].n - a[1].n);
+  $('#s_wx').innerHTML = `<h3>${ic2('cloud')}天候ごとの件数</h3>${wx.length ? bars(wx.map(([k, v]) => [`<span style="display:inline-flex;align-items:center;gap:4px">${ic2((WX[k] || [k, 'cloud'])[1])}${(WX[k] || [esc(k)])[0]}</span>`, v.n, '#789CB7', `${v.n} 件`])) : '<p class="muted">記録なし</p>'}
+    <div class="chips" style="margin-top:6px">${wx.map(([k, v]) => v.top[0] ? `<span title="${esc(v.top.map(t => `${t[0]} ${t[1]} 件`).join('、'))}">${(WX[k] || [esc(k)])[0]}の 1 位：${esc(v.top[0][0])}</span>` : '').join('')}</div><figcaption>図8　天候ごとの件数</figcaption>`;
+  const lift = Object.entries(O.wet_lift).filter(e => e[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $('#s_lift').innerHTML = `<h3>${ic2('rain')}雨・雪の日に増える品</h3>${lift.length ? bars(lift.map(([k, v]) => [esc(k), v, '#5B86A6', `×${v.toFixed(2)}`])) : '<p class="muted">件数が足りず判断できない</p>'}<figcaption>図9　雨・雪の日の件数の倍率（上位 6 品）</figcaption>`;
+  const M = O.proposals.menu_next_week;
+  $('#s_menu').innerHTML = `<h3>${ic2('bowl')}来週の献立の案</h3><div class="week">${M.days.map(d => `<div class="day${/雨|雪/.test(d.weather) ? ' wet' : ''}" title="${esc(d.weather)}：${esc(d.reason)}"><span class="muted">${d.date.slice(5).replace('-', '/')}</span><b>${esc(d.weekday)}</b><div class="wx">${wxIcon(d.weather)}</div>${esc(d.special)}</div>`).join('')}</div>
+    <div class="chips" style="margin-top:8px;align-items:center"><span style="background:none;padding:0">定番</span>${M.staple.map(s => `<span>${esc(s)}</span>`).join('') || '<span>—</span>'}</div><figcaption>図10　日替わりの品と予報（青い地は雨・雪の日）</figcaption>`;
+  const S = O.proposals.seasonal, As = Object.entries(O.proposals.assortment).filter(([, v]) => v.increase.length + v.remove.length), am = Math.max(1, ...As.flatMap(([, v]) => [v.increase.length, v.remove.length]));
+  $('#s_prop').innerHTML = `<h3>${ic2('box')}品揃えの見直し</h3><div class="dv"><span></span><span class="hd" style="text-align:right;padding-right:6px">外す候補 ←</span><span class="hd" style="padding-left:6px">→ 増やす</span>${As.map(([k, v]) => `<span>${esc(k)}</span><div class="l" style="padding-right:2px"><div class="bar" style="width:${100 * v.remove.length / am}%" title="${esc(v.remove.slice(0, 5).join('、'))}">${v.remove.length}</div></div><div class="r" style="padding-left:2px"><div class="bar" style="width:${100 * v.increase.length / am}%" title="${esc(v.increase.slice(0, 5).join('、'))}">${v.increase.length}</div></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;margin-top:10px">${As.map(([k, v]) => `<div><span class="muted">${esc(k)}で増やす上位</span><div class="chips">${v.increase.slice(0, 3).map(s => `<span>${ic2('up').replace('class="ic"', 'class="ic" style="width:11px;height:11px;color:#6E9A75"')}${esc(s)}</span>`).join('') || '<span>—</span>'}</div></div>`).join('')}</div>
+    ${S.map(s => `<div class="chips" style="margin-top:10px;align-items:center"><span style="background:none;padding:0">季節の商品（${esc(s.season)}）</span>${['食堂', '購買'].flatMap(k => (s[k] || []).map(x => `<span>${ic2(k === '食堂' ? 'bowl' : 'box').replace('class="ic"', 'class="ic" style="width:12px;height:12px"')}${esc(x)}</span>`)).join('')}</div>`).join('')}
+    <details class="how"><summary>全ての品を見る</summary><ul>${As.map(([k, v]) => `<li>${esc(k)}　増やす：${esc(v.increase.join('、') || '—')}　／　外す候補：${esc(v.remove.join('、') || '—')}</li>`).join('')}</ul></details>
+    <figcaption>図11　店ごとの増やす品と外す候補の品の数</figcaption>`;
+  $('#d3').innerHTML = how(['販売データは、新研究所専用の仮想販売ログ（log/newco-orders.jsonl）を集計している。旧研究所の log/orders.jsonl は混ぜていない。', '会計担当は dots である。来週の献立の案は、dots と社員食堂の店長が作る。',
+    `季節ごとの件数：${Object.entries(O.season).map(([k, n]) => `${{ spring: '春', summer: '夏', autumn: '秋', winter: '冬' }[k] || k} ${n} 件`).join('、') || '記録なし'}。気温は記録に無い。`,
+    '雨・雪の日の倍率は、雨・雪の日の注文に占めるその品の割合を、全ての注文に占める割合で割った値である。×1 より大きい品は、雨・雪の日に多く出る。',
+    `品揃えは、店の品の平均の件数の ${O.thresholds.increase} 倍以上を増やす品、${O.thresholds.remove} 倍以下を外す候補とする（置き値）。`, `記録が ${O.thresholds.min_n} 件未満の店は、品揃えを判断しない（置き値）。`]);
+}
+$('#d1').innerHTML = how(['人数は規則による推定である。会議室は予約の予約者と参加者の人数、食堂・購買・カフェ・ラウンジは時間帯ごとの利用率（置き値）× 定員（floors.json の席の数）で求める。', '3D の画面のキャラクターの位置を数えた値ではない。', '区分のしきい値 50 %・80 % は置き値である。', 'エレベーターホールは、floors.json に席（定員）が無いため対象に含めていない。']);
+$('#d2').innerHTML = how(['各時の 30 分の時点の人数である。会議室は予約の予約者と参加者の人数、ほかは時間帯の規則による推定である。']);
+async function load() {
+  A = await api('analytics'); if (!A.ok) return;
+  const P = A.places, busy = P.filter(p => p.level === '混雑'), mid = P.filter(p => p.level === 'やや混雑'), tot = P.reduce((s, p) => s + p.n, 0), top = [...P].sort((a, b) => b.ratio - a.ratio)[0];
+  $('#t1').innerHTML = kpi('crowd', `今いる人（${P.length} か所）`, tot, '人') + kpi('alert', '混雑 / やや混雑', `${busy.length}<small>か所</small> / ${mid.length}`, 'か所') + kpi('pin', '割合が最も高い場所', top.n ? esc(top.name) : '—', top.n ? `${Math.round(top.ratio * 100)} %` : '', true) + kpi('clock', '集計の時刻', hm(A.now), md(A.now));
+  $('#k1').textContent = busy.length ? `混雑の場所は ${busy.length} か所である。` : mid.length ? `混雑の場所は無く、やや混雑は ${mid.length} か所である。` : '全ての場所が空いている。';
+  plan(); rank(); line(); sales();
+  window.__analytics = { places: P.length, total: tot, orders: A.orders.n };
+}
+await load(); setInterval(load, 60000);
+</script></body></html>

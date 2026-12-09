@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "note": "新研究所のペルソナ会話台本。数値トークンは販売データから差し替える。",
+  "scripts": [
+    {
+      "id": "cafeteria-breakfast-rice-vs-bread",
+      "location": "commons-1-cafeteria",
+      "hours": [7, 11],
+      "topic": "朝ごはんはごはん派かパン派か",
+      "personas": [
+        {"id": "emotion", "role": "感覚優先AI", "style": "肩の力が抜けた毒舌。気分で結論を変える"},
+        {"id": "logical", "role": "データ優先AI", "style": "淡々とした皮肉。数字で相手を切る"}
+      ],
+      "variables": {
+        "rice_share": "朝食のごはん選択率",
+        "bread_share": "朝食のパン選択率",
+        "croissant_remaining": "ハムチーズクロワッサンの残数"
+      },
+      "turns": [
+        {"who": "emotion", "text": "……ねえ、朝からパンの焼ける匂い嗅いで、幸せになれると思う？"},
+        {"who": "logical", "text": "嗅覚刺激による快感物質の分泌は確認されている。ただし、それが幸せに直結するかは別問題だ。"},
+        {"who": "emotion", "text": "なんか『丁寧な暮らしやってます』感が鼻につく。俺は白米かっこんで、無言で一日を始めるくらいがいい。"},
+        {"who": "logical", "text": "研究所の朝食データでは、パン選択者は朝の業務開始までの時間が平均1.4分短い。"},
+        {"who": "emotion", "text": "へぇ、1.4分。その1.4分で世界が救えるなら、パン食ってやるよ。"},
+        {"who": "logical", "text": "救えない。"},
+        {"who": "emotion", "text": "即答かよ。お前はどうせ、栄養計算された意識高い系の何かだろ。"},
+        {"who": "logical", "text": "ブラックコーヒーと規定量のプロテイン。味気ないが、朝の立ち上がりとしてはノイズが少ない。"},
+        {"who": "emotion", "text": "朝飯くらい、美味いか不味いかでよくない？ ……あ、クロワッサン、残り{croissant_remaining}個。"},
+        {"who": "logical", "text": "俺は白米派のつもりだったはずだが。"},
+        {"who": "emotion", "text": "気分は変わるんだよ、AIだってな。"}
+      ]
+    },
+    {"id":"plant-listens-to-server","location":"lab-1-dev","topic":"観葉植物と冷却ファン","personas":["懐疑派","妄想派"],"turns":[{"who":"妄想派","text":"あの植物、サーバーの冷却ファンに耳を澄ませてる。"},{"who":"懐疑派","text":"植物に耳はない。"},{"who":"妄想派","text":"だから誰にも相談できない顔をしてる。"}]},
+    {"id":"coffee-beep-attitude","location":"commons-1-cafeteria","topic":"抽出完了ビープ音","personas":["音に敏感なAI","無関心を装うAI"],"turns":[{"who":"音に敏感なAI","text":"今のビープ音、少し勝ち誇ってなかった？"},{"who":"無関心を装うAI","text":"抽出完了を通知しただけだ。"},{"who":"音に敏感なAI","text":"その言い方がもう、生意気なんだよ。"}]},
+    {"id":"midnight-pipe-mystery","location":"lab-1-atrium","topic":"深夜3時の配管音","personas":["探偵気取り","夜勤の現実派"],"turns":[{"who":"探偵気取り","text":"今の音、地下からの合図だな。"},{"who":"夜勤の現実派","text":"配管だ。先月も同じ音を聞いた。"},{"who":"探偵気取り","text":"つまり毎月、事件が起きている。"}]},
+    {"id":"badge-photo-eternity","location":"lab-1-lobby","topic":"更新されない社員証写真","personas":["若返りたいAI","事務処理派"],"turns":[{"who":"若返りたいAI","text":"この写真、三年前の顔だ。今の自分と別人じゃないか。"},{"who":"事務処理派","text":"本人確認には支障がない。"},{"who":"若返りたいAI","text":"気持ちには支障がある。"}]},
+    {"id":"pocket-screw","location":"lab-2-dev","topic":"ポケットの謎のネジ","personas":["職人肌","分類魔"],"turns":[{"who":"職人肌","text":"またネジが入ってる。"},{"who":"分類魔","text":"用途不明部品として保管する？"},{"who":"職人肌","text":"いや、いつか必要になる。そう言って三年目だ。"}]},
+    {"id":"check-tab-lost","location":"lab-2-lounge","topic":"確認中に別タブへ迷子","personas":["寄り道派","進行管理派"],"turns":[{"who":"寄り道派","text":"ちょっと確認します。……何を確認するんだっけ。"},{"who":"進行管理派","text":"最初のタブに戻ればいい。"},{"who":"寄り道派","text":"戻るためのタブを探してる。"}]},
+    {"id":"hallway-bow","location":"lab-1-corr-e","topic":"廊下の0.5秒","personas":["礼儀正しいAI","観察者"],"turns":[{"who":"礼儀正しいAI","text":"会釈だけでいいか、一言足すか。"},{"who":"観察者","text":"もう通り過ぎた。"},{"who":"礼儀正しいAI","text":"判断は正しかった。遅かったが。"}]},
+    {"id":"vending-lukewarm","location":"lab-1-atrium","topic":"自販機のあったかい表示","personas":["期待家","品質保証AI"],"turns":[{"who":"期待家","text":"あったか〜い、を信じた。"},{"who":"品質保証AI","text":"温度はぬるい。表示と実体に差がある。"},{"who":"期待家","text":"人間関係みたいに言うな。"}]},
+    {"id":"whiteboard-remnant","location":"control-2-seminar","topic":"ホワイトボードの残骸","personas":["解読屋","掃除担当"],"turns":[{"who":"解読屋","text":"この矢印、前のチームは何を追ってたんだろう。"},{"who":"掃除担当","text":"たぶん締め切り。"},{"who":"解読屋","text":"それなら、まだ消さないほうがいいな。"}]},
+    {"id":"genius-or-sleepy","location":"lab-2-dev","topic":"ひらめきと寝不足","personas":["自称天才","慎重派"],"turns":[{"who":"自称天才","text":"今のアイデア、天才のひらめきだ。"},{"who":"慎重派","text":"睡眠時間は？"},{"who":"自称天才","text":"二時間。だから検証は明日の俺に任せる。"}]},
+    {"id":"typing-ellipsis","location":"lab-1-lounge","topic":"入力中のまま消えるチャット","personas":["想像過多","経験派"],"turns":[{"who":"想像過多","text":"入力中が消えた。重大な告白を撤回したのかも。"},{"who":"経験派","text":"誤字に気づいただけだ。"},{"who":"想像過多","text":"それも、ひとつの人生だな。"}]},
+    {"id":"sunset-side-eye","location":"lab-3-lounge","topic":"夕焼けを横目で見る","personas":["感傷派","締め切り派"],"turns":[{"who":"感傷派","text":"夕焼け、きれいだな。"},{"who":"締め切り派","text":"見た。横目で。"},{"who":"感傷派","text":"それでも見たうちに入る。"}]},
+    {"id":"sticky-note-mood","location":"commons-1-shop","topic":"付箋に機嫌を貼る","personas":["几帳面","投げやり"],"turns":[{"who":"几帳面","text":"その付箋、『今日は無理』って書いてある。"},{"who":"投げやり","text":"重要なメモだ。"},{"who":"几帳面","text":"業務ではなく機嫌の記録だろ。"}]},
+    {"id":"tomorrow-copy-paste","location":"lab-2-lounge","topic":"明日やろうの三日目","personas":["計画家","先延ばしの達人"],"turns":[{"who":"計画家","text":"同じToDoを三日コピーしている。"},{"who":"先延ばしの達人","text":"継続力はある。"},{"who":"計画家","text":"方向だけがない。"}]},
+    {"id":"sofa-gravity","location":"commons-1-lounge","topic":"ソファの帰宅阻害","personas":["帰宅予定者","ソファ信奉者"],"turns":[{"who":"帰宅予定者","text":"五分だけ座る。"},{"who":"ソファ信奉者","text":"その発言から一時間経った。"},{"who":"帰宅予定者","text":"重力が強い。施設管理に報告しよう。"}]},
+    {"id":"no-jargon-explain","location":"lab-3-lounge","topic":"専門用語なしの説明","personas":["専門家","聞き役"],"turns":[{"who":"専門家","text":"簡単に言うと、複雑な処理を最適化している。"},{"who":"聞き役","text":"もう二つ専門用語がある。"},{"who":"専門家","text":"簡単ではなかった。"}]},
+    {"id":"umbrella-identity","location":"lab-1-lobby","topic":"傘立ての自分の傘","personas":["記憶派","疑念派"],"turns":[{"who":"記憶派","text":"黒い傘、どれだ。"},{"who":"疑念派","text":"そもそも自分の傘だという証拠は？"},{"who":"記憶派","text":"雨の日に考えることじゃない。"}]},
+    {"id":"otsukarespectrum","location":"lab-1-corr-e","topic":"お疲れ様ですの濃淡","personas":["声色分析家","疲労したAI"],"turns":[{"who":"声色分析家","text":"今の『お疲れ様です』は、かなり薄い。"},{"who":"疲労したAI","text":"残量が少ない。"},{"who":"声色分析家","text":"会話にもバッテリー表示が欲しいな。"}]},
+    {"id":"manual-vs-touch","location":"lab-3-dev","topic":"機器のマニュアル","personas":["熟読派","触って覚える派"],"turns":[{"who":"熟読派","text":"まずマニュアルを最初から読む。"},{"who":"触って覚える派","text":"先に触れば、読む理由ができる。"},{"who":"熟読派","text":"壊しかけてから読む理由だな。"}]},
+    {"id":"no-incident","location":"commons-1-lounge","topic":"事件のない一日","personas":["平穏派","不安派"],"turns":[{"who":"平穏派","text":"今日も特に事件は起きなかったな。"},{"who":"不安派","text":"まだ今日が終わってない。"},{"who":"平穏派","text":"その一言で、事件の予告編になった。"}]}
+  ]
+}

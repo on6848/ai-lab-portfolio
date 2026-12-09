@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会議室の予約｜AI カンパニー（新）</title><link rel="stylesheet" href="./newco.css">
+<style>
+body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+#lbl { font-size: 17px; min-width: 9em; }
+#wrap { flex: 1; display: flex; min-height: 0; }
+#side { width: 250px; overflow-y: auto; padding: 8px 6px 20px 12px; flex: none; }
+#side h3 { font-size: 12px; color: var(--sub); margin: 12px 0 2px; font-weight: 600; }
+#side button { display: block; width: 100%; text-align: left; border: 0; border-radius: 8px; padding: 4px 8px; min-height: 0; line-height: 1.35; }
+#side button small { display: block; color: var(--sub); font-size: 11px; }
+#side button.on { background: var(--pale); }
+#cal { flex: 1; overflow: auto; position: relative; }
+#head { display: flex; position: sticky; top: 0; z-index: 3; background: var(--w); border-bottom: 1px solid var(--g3); min-width: max-content; }
+#head .gut, #body .gut { width: 46px; flex: none; position: sticky; left: 0; background: var(--w); z-index: 2; }
+#head .c { flex: 1 0 var(--cw); min-width: var(--cw); text-align: center; padding: 4px 2px; font-size: 12px; color: var(--sub); border-left: 1px solid var(--g3); line-height: 1.3; }
+#head .c b { display: block; font-size: 19px; font-weight: 500; color: var(--ink); width: 34px; height: 34px; line-height: 34px; border-radius: 50%; margin: 0 auto; }
+#head .c.today b { background: var(--blue); color: #fff; }
+#head .c.room b { all: unset; display: block; font-size: 12.5px; color: var(--ink); font-weight: 600; }
+#body { display: flex; min-width: max-content; position: relative; height: calc(24 * var(--hh)); }
+#body .gut span { position: absolute; right: 6px; font-size: 11px; color: var(--sub); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+#body .c { flex: 1 0 var(--cw); min-width: var(--cw); border-left: 1px solid var(--g3); position: relative; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hh) - 1px), var(--g3) calc(var(--hh) - 1px), var(--g3) var(--hh)); cursor: cell; }
+.ev { position: absolute; left: 2px; right: 6px; border-radius: 7px; padding: 2px 6px; font-size: 12px; line-height: 1.3; overflow: hidden; cursor: pointer; border: 1px solid transparent; }
+.ev.rule { border-style: dashed; }
+.ev b { font-weight: 600; display: block; }
+#now { position: absolute; left: 0; right: 0; height: 2px; background: var(--coral); z-index: 1; pointer-events: none; }
+.lg { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--sub); }
+.lg i { width: 22px; height: 12px; border-radius: 4px; display: inline-block; }
+#rsel { display: none; max-width: 100%; border: 1px solid var(--g3); border-radius: 18px; padding: 6px 10px; background: var(--w); min-height: 36px; }
+@media (max-width: 900px) { #side { display: none; } #rsel { display: block; } #lbl { min-width: 0; font-size: 15px; } header.bar { gap: 6px; padding: 6px 8px; } header.bar h1 { font-size: 16px; } }
+</style></head><body>
+<header class="bar"><h1 id="h"></h1>
+<button id="today" type="button">今日</button><button id="prev" type="button" aria-label="前へ"></button><button id="next" type="button" aria-label="次へ"></button><span id="lbl"></span>
+<span class="sp"></span>
+<span class="lg"><i style="background:var(--ink)"></i>代表の予約</span><span class="lg"><i style="background:#E9EEF2;border:1px dashed var(--blue)"></i>担当の予約</span>
+<button id="vw" type="button" class="on">週</button><button id="vd" type="button">日</button>
+<select id="rsel" aria-label="部屋"></select></header>
+<div id="wrap"><nav id="side" aria-label="部屋の一覧"></nav>
+<div id="cal"><div id="head"></div><div id="body"></div></div></div>
+<dialog id="dlg"></dialog>
+<script type="module">
+import { $, esc, api, meta, hm, md, inkOn, ic, nav } from './newco.js';
+const Q = new URLSearchParams(location.search); if (Q.has('embed')) document.body.classList.add('embed');
+$('#h').innerHTML = ic('cal') + '会議室の予約'; $('#prev').innerHTML = ic('prev'); $('#next').innerHTML = ic('next'); nav('rooms');
+const M = await meta(), phone = matchMedia('(max-width: 900px)').matches, HH = 48, DAY = 86400;
+document.documentElement.style.setProperty('--hh', HH + 'px');
+const S = { view: Q.get('view') || 'week', room: Q.get('room') || 'control-2-bigmeet', floor: 'all', day: new Date(), items: [], now: Date.now() / 1000 };
+const d0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }, addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monday = d => addD(d0(d), -((d.getDay() + 6) % 7));
+const mix = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * k).toString(16).padStart(2, '0')).join('');   // 白に k だけ色を混ぜる
+// 列：週表示は 1 部屋の 7 日、日表示は 1 日の部屋（階で絞る）
+function cols() {
+  if (S.view === 'week') { const m = monday(S.day); return [...Array(7)].map((_, i) => ({ day: addD(m, i), room: S.room })); }
+  return M.rooms.filter(r => S.floor === 'all' || r.floor === +S.floor).map(r => ({ day: d0(S.day), room: r.id }));
+}
+function side() {
+  const fl = [...new Set(M.rooms.map(r => r.floor))];
+  $('#side').innerHTML = (S.view === 'day' ? `<button data-f="all" class="${S.floor === 'all' ? 'on' : ''}">全ての階（${M.rooms.length} 室）</button>` : '') + fl.map(f => `<h3>${f} 階</h3>` + (S.view === 'day' ? `<button data-f="${f}" class="${S.floor == f ? 'on' : ''}">${f} 階の部屋だけを並べる</button>` : '') +
+    M.rooms.filter(r => r.floor === f).map(r => `<button data-r="${r.id}" class="${S.view === 'week' && r.id === S.room ? 'on' : ''}">${esc(r.name)}<small>${esc(r.use)}・${r.seats} 席</small></button>`).join('')).join('');
+  $('#rsel').innerHTML = S.view === 'week' ? M.rooms.map(r => `<option value="${r.id}" ${r.id === S.room ? 'selected' : ''}>${r.floor} 階　${esc(r.name)}（${esc(r.use)}・${r.seats} 席）</option>`).join('')
+    : `<option value="all">全ての階（${M.rooms.length} 室）</option>` + fl.map(f => `<option value="${f}" ${S.floor == f ? 'selected' : ''}>${f} 階の部屋</option>`).join('');
+}
+$('#side').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) S.floor = b.dataset.f; else { S.room = b.dataset.r; S.view = 'week'; } load(); };
+$('#rsel').onchange = e => { if (S.view === 'week') S.room = e.target.value; else S.floor = e.target.value; load(); };
+function draw() {
+  const C = cols(), today = +d0(new Date()), r = M.R[S.room];
+  document.documentElement.style.setProperty('--cw', S.view === 'week' ? (phone ? '46px' : '90px') : '128px');
+  $('#vw').classList.toggle('on', S.view === 'week'); $('#vd').classList.toggle('on', S.view === 'day');
+  $('#lbl').textContent = S.view === 'week' ? `${C[0].day.getFullYear()} 年 ${C[0].day.getMonth() + 1} 月　${r.name}` : `${S.day.getFullYear()} 年 ${md(S.day / 1000)}`;
+  $('#head').innerHTML = '<div class="gut"></div>' + C.map(c => S.view === 'week' ? `<div class="c ${+c.day === today ? 'today' : ''}">${'日月火水木金土'[c.day.getDay()]}<b>${c.day.getDate()}</b></div>` : `<div class="c room"><b>${esc(M.R[c.room].name)}</b>${M.R[c.room].floor} 階・${M.R[c.room].seats} 席</div>`).join('');
+  $('#body').innerHTML = '<div class="gut">' + [...Array(23)].map((_, i) => `<span style="top:${(i + 1) * HH}px">${i + 1}:00</span>`).join('') + '</div>' + C.map((c, i) => {
+    const a = c.day / 1000, evs = S.items.filter(x => x.room === c.room && x.start < a + DAY && x.end > a).map(x => {
+      const p = M.P[x.by] || { color: '#789CB7', name: x.by }, top = Math.max(0, (x.start - a) / 3600 * HH), h = Math.max(18, (Math.min(x.end, a + DAY) - Math.max(x.start, a)) / 3600 * HH - 2), rule = x.source === 'rule';
+      return `<div class="ev ${rule ? 'rule' : ''}" data-id="${x.id}" data-src="${x.source}" style="top:${top}px;height:${h}px;background:${rule ? mix(p.color, 0.2) : p.color};color:${rule ? '#2E3640' : inkOn(p.color)};border-color:${rule ? p.color : 'transparent'}"><b>${esc(x.title)}</b>${hm(x.start)}〜${hm(x.end)} ${esc(p.name)}</div>`; }).join('');
+    return `<div class="c" data-i="${i}">${evs}${+c.day === today ? `<div id="now" style="top:${(S.now - a) / 3600 * HH}px"></div>` : ''}</div>`; }).join('');
+}
+async function load(scroll) {
+  side(); const C = cols(), a = C[0].day / 1000, b = C.at(-1).day / 1000 + DAY - 1;
+  const r = await api(`reservations?from=${a}&to=${b}`); S.items = r.items || []; S.now = r.now || S.now; draw();
+  if (scroll) $('#cal').scrollTop = Math.max(0, (new Date().getHours() - 1) * HH);
+  window.__rooms = { view: S.view, room: S.room, n: S.items.length, rule: S.items.filter(x => x.source === 'rule').length };
+}
+$('#today').onclick = () => { S.day = new Date(); load(true); };
+$('#prev').onclick = () => { S.day = addD(S.day, S.view === 'week' ? -7 : -1); load(); };
+$('#next').onclick = () => { S.day = addD(S.day, S.view === 'week' ? 7 : 1); load(); };
+$('#vw').onclick = () => { S.view = 'week'; load(); }; $('#vd').onclick = () => { S.view = 'day'; load(); };
+// 予約を作る・見る・取り消す
+const dlg = $('#dlg'), pad = n => String(n).padStart(2, '0'), tstr = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`, dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+$('#body').onclick = e => {
+  const ev = e.target.closest('.ev'); if (ev) return detail(S.items.find(x => x.id === ev.dataset.id));
+  const c = e.target.closest('.c'); if (!c) return; const col = cols()[+c.dataset.i], min = Math.floor((e.clientY - c.getBoundingClientRect().top) / HH * 2) * 30;
+  const s = new Date(+col.day + min * 60000); /* 公開版は閲覧のみ：予約の作成の画面は開かない */
+};
+function form(room, s, e) {
+  dlg.innerHTML = `<form method="dialog" id="nf"><h2>予約を作る</h2>
+  <label>件名<input id="f_t" maxlength="40" placeholder="打ち合わせ"></label>
+  <label>部屋<select id="f_r">${M.rooms.map(r => `<option value="${r.id}" ${r.id === room ? 'selected' : ''}>${r.floor} 階　${esc(r.name)}（${esc(r.use)}・${r.seats} 席）</option>`).join('')}</select></label>
+  <div class="row"><label>日<input type="date" id="f_d" value="${dstr(s)}" required></label><label>開始<input type="time" id="f_s" step="900" value="${tstr(s)}" required></label><label>終了<input type="time" id="f_e" step="900" value="${tstr(e)}" required></label></div>
+  <label>予約者<select id="f_b">${M.people.map(p => `<option value="${p.id}">${esc(p.name)}（${esc(p.title)}）</option>`).join('')}</select></label>
+  <label>参加者</label><div class="mem">${M.people.filter(p => p.id !== 'dot').map(p => `<label><input type="checkbox" value="${p.id}"><span class="dotc" style="background:${p.color}"></span>${esc(p.name)}</label>`).join('')}</div>
+  <p class="muted" style="margin:8px 0 0">この画面で作る予約は「代表が作った予約」として保存する。予約の時間内は、予約者と参加者が 3D の部屋に移る。</p>
+  <div class="err" id="f_err"></div><div class="act"><button type="button" id="f_x">閉じる</button><button class="pri" id="f_ok" type="submit">予約する</button></div></form>`;
+  $('#f_x').onclick = () => dlg.close();
+  $('#nf').onsubmit = async ev => { ev.preventDefault();
+    const at = v => new Date(`${$('#f_d').value}T${v}:00`) / 1000, r = await api('reservations', { room: $('#f_r').value, start: at($('#f_s').value), end: at($('#f_e').value), by: $('#f_b').value, title: $('#f_t').value, members: [...dlg.querySelectorAll('.mem input:checked')].map(x => x.value) });
+    if (r.ok) { dlg.close(); return load(); }
+    $('#f_err').textContent = r.status === 409 ? `dots が断った：${r.error}。別の時刻か部屋を選ぶ。` : `受け付けられない：${r.error || r.status}`; };
+  dlg.showModal();
+}
+function detail(x) {
+  const r = M.R[x.room], nm = k => `<span class="dotc" style="background:${M.P[k]?.color}"></span> ${esc(M.P[k]?.name || k)}`;
+  dlg.innerHTML = `<h2>${esc(x.title)}</h2><div>${md(x.start)} ${hm(x.start)}〜${hm(x.end)}</div><div>${r.floor} 階　${esc(r.name)}（${esc(r.use)}・${r.seats} 席）</div>
+  <label>予約者</label><div>${nm(x.by)}</div><label>参加者</label><div>${x.members.map(nm).join('　') || 'なし'}</div>
+  <label>出所</label><div id="d_src">${x.source === 'rule' ? '担当の予約（規則で作った予約）' : '代表が作った予約（件名は非公開）'}</div>
+  ${x.reason ? `<label>理由</label><div id="d_why">${x.reason.agent ? esc(M.P[x.reason.agent]?.name || x.reason.agent) + ' の' : ''}${{ start: '作業の開始', end: '作業の終了', approval: '承認待ち（代表の判断待ち）', idle: '長い待機', standing: '定例' }[x.reason.kind] || ''}</div>` : ''}
+  <div class="err" id="d_err"></div><div class="act"><button type="button" id="d_c">この予約を取り消す</button><a class="btn" href="./3d/concepts.html?plan=di&live=1&at=${x.room}" target="_blank" rel="noopener">3D で部屋を見る</a><button class="pri" type="button" id="d_x">閉じる</button></div>`;
+  $('#d_x').onclick = () => dlg.close();
+  $('#d_c').onclick = async () => { const r = await api(`reservations/${x.id}/cancel`, {}); if (r.ok) { dlg.close(); load(); } else $('#d_err').textContent = r.error || '取り消せない'; };
+  dlg.showModal();
+}
+await load(true); setInterval(load, 30000);
+</script></body></html>
