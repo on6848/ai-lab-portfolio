@@ -6,8 +6,8 @@ import { DEMO, SHEET, AGS, NW, ROOMS, LAY } from './config.js';
 import { fyAt } from './building.js';
 import { DEFB, bodyOf, zoneOf, ENT, place, setWant, RQ, QMAX, entrySteps, visitFresh, startEntry, startExit, RESV, releaseRest, assignRest } from './movement.js';
 import { E, chars, team, SP } from './characters.js';
-import { state, idleWant } from './data.js';
-import { OUTSIDE } from './ui.js';
+import { state, idleWant } from './data.js?v=chatfix-1';
+import { OUTSIDE } from './ui.js?v=chatfix-1';
 import { lab } from './state.js';
 import { apiFetch } from './config.js';
 

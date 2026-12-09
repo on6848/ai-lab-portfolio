@@ -8,8 +8,8 @@ import { C, mats, M, S, HALF, goTo, simT, markers } from './scene.js';
 import { rbg, bxg, blob, box, grp, P, RB, codeBox, setScreen, cup, fyAt, checklist, sheet, SUB, RCP, worldKids } from './building.js';
 import { BODY, bodyOf, freeNear, route, freeSeat, claim, place, setWant, parentSpot, hand, RQ, XQ, RLOG, RC, QMAX, rcLog, abortVisit, entrySteps, exitSteps,
   startEntry } from './movement.js';
-import { state, refreshChip } from './data.js';
-import { sfx } from './ui.js';
+import { state, refreshChip } from './data.js?v=chatfix-1';
+import { sfx } from './ui.js?v=chatfix-1';
 
 // 置く（再読み込みの復元・入口・席）。座る席以外で通れない位置や他の担当と重なる位置なら、最も近い通れる空いた位置へ移す
 let AGN = 0;   // 回避の相手の通し番号（待ち時間が同じときの順番。同じ種類のサブエージェントどうしでも決まる）

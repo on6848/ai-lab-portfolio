@@ -10,8 +10,8 @@ import { ICON, setScreen, ZONES, FADE, setLeaves, fans, LEDM, wm, checklist, gra
 import { BODY, bodyOf, stats, navLog, exactBlocked, gateBlocked, crowd, tickDoors, plan, runSteps, tickGates, zoneOf } from './movement.js';
 import { chars, team, piles, goStage, tickDot, overflow, pose } from './characters.js';
 import { lifePose } from './life-client.js';
-import { actOf } from './data.js';
-import { drawMon, NAVDBG } from './ui.js';
+import { actOf } from './data.js?v=chatfix-1';
+import { drawMon, NAVDBG } from './ui.js?v=chatfix-1';
 
 // ---------- 配色：白基調＋アクセント。建物の外は 1 色の鮮やかな地面 ----------
 const C = { floor: 0xfdfdfc, slab: 0xe9eef4, wall: 0xe3e9f0, trim: 0xd5dde6, desk: 0xf6f6f4, side: 0xbfccda, leg: 0xb4bfcc, paper: 0xfffdf6,

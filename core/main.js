@@ -1,6 +1,6 @@
 // lab/core/main.js：起動：検証用の globalThis.__lab を作り、画面の大きさを合わせて描画を始める（index.html から読み込む唯一のモジュール）。
 // 担当と書き換えの規則は lab/core/OWNERS.md。元は lab/index.html の 1 つの <script type="module">（2026-12-07 に分けた）。
-import './ui.js';   // 評価の順番を元の 1 ファイルと同じにする（前のモジュールの評価が終わってから、このモジュールを評価する）
+import './ui.js?v=chatfix-1';   // 評価の順番を元の 1 ファイルと同じにする（前のモジュールの評価が終わってから、このモジュールを評価する）
 import * as NAV from '../nav.js';
 import { lab } from './state.js';
 import { EMBED, POOL, NW, ROOMS } from './config.js';
@@ -11,8 +11,8 @@ import { CS, NX, NZ, idx, bodyOf, rawAt, infAt, stats, NAVLOG, freeNear, route, 
   routeCheck, goTo2 } from './movement.js';
 import { chars, team, SP, piles, D, welcome, subs, reconcileSubs } from './characters.js';
 import { lifeTarget, applyLife, updateHuman } from './life-client.js';
-import { state, apply, handoff, demoPhase } from './data.js';
-import { SFX, sfx, OUTSIDE, recepInfo, EQ, shStage, setPT, backAll, showCard, showPlace, scr, pickAt, G, active, fsOn, placeBtns } from './ui.js';
+import { state, apply, handoff, demoPhase } from './data.js?v=chatfix-1';
+import { SFX, sfx, OUTSIDE, recepInfo, EQ, shStage, setPT, backAll, showCard, showPlace, scr, pickAt, G, active, fsOn, placeBtns } from './ui.js?v=chatfix-1';
 
 // ---------- 起動 ----------
 globalThis.__lab = { RQ, XQ, RC, RLOG, GATE, D, welcome, updateHuman, recepInfo, SFX, sfx, entrySteps, exitSteps, routeCheck, gateBlocked, goTo, focusView, setCam, zoomAt, panBy, POOL, SP, STAT, checklist, sheet, piles, R, demoPhase, handoff, team, chars, state, apply, deliver, ARC, cam, view, subs, reconcileSubs, SUB, stats, G, CAMDIR, CAMANGLE, route, freeNear, rawAt, infAt, ZONES, ROOMS, DOORS, EQ, FADE, doorLeaves, setPT, backAll, showCard, showPlace, pickAt, scr, get focus() { return lab.focus; }, get FIT() { return FIT; }, get paused() { return lab.paused; }, get shStage() { return shStage; }, get active() { return active; }, get fs() { return fsOn(); },

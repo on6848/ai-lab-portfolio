@@ -10,7 +10,7 @@ import { ZONES } from './building.js';
 import { bodyOf, ARC, setWant, deliver, RC, startEntry, releaseRest, updateRest } from './movement.js';
 import { team, SP, busyOf, idleSpot, goStage, welcomeCheck, subs, overflow, reconcileSubs } from './characters.js';
 import { pollLife, updateHuman } from './life-client.js';
-import { panel, cardFn, renderCard } from './ui.js';
+import { panel, cardFn, renderCard } from './ui.js?v=chatfix-1';
 
 const state = { act: {}, msgs: [], ev: [], agents: [], tasks: [] }, prevN = {};
 const actOf = id => { const k = [id, ...(AGB[id]?.legacy_ids || [])].find(k => state.act[k]); return k ? state.act[k] : null; };   // gemini は antigravity の旧 id

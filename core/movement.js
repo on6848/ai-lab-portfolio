@@ -7,7 +7,7 @@ import { DEMO, SHEET, LAY, OT, NW, ROOMS, roomAt } from './config.js';
 import { C, M, ease, simT, clock } from './scene.js';
 import { box, grp, RB, DOORS, fyAt, pile, GATE } from './building.js';
 import { chars, team, SP, idleSpot, leaveSub, D, dotCue, subs } from './characters.js';
-import { sfx, OUTSIDE } from './ui.js';
+import { sfx, OUTSIDE } from './ui.js?v=chatfix-1';
 
 // ---------- 経路探索・衝突・回避：lab/nav.js（共通の部品）に任せる。格子は読み込みのときに 1 回だけ作る（毎フレームは作らない）----------
 // 体格（objtypes.json の bodies）ごとに半径と通れる格子を分け、斜めは角を切らず、間引いた経路も体の半径で確かめる。経路が無いときは直線やテレポートで代わりにせず、待つか別の目的地にする

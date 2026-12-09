@@ -1,6 +1,6 @@
 // lab/core/ui.js：画面の操作：詳細カード・ボトムシート、プロフィール（profile.js）、受付の案内、効果音、経路の確認表示（?debug=nav）、選択と入力、ボタンとメニュー。
 // 担当と書き換えの規則は lab/core/OWNERS.md。元は lab/index.html の 1 つの <script type="module">（2026-12-07 に分けた）。
-import './data.js';   // 評価の順番を元の 1 ファイルと同じにする（前のモジュールの評価が終わってから、このモジュールを評価する）
+import './data.js?v=chatfix-1';   // 評価の順番を元の 1 ファイルと同じにする（前のモジュールの評価が終わってから、このモジュールを評価する）
 import * as THREE from 'three';
 import { lab } from './state.js';
 import { Q, PUB, DEMO, EMBED, $, esc, REG, AGS, AGB, SUBREG, READY, POOL, NW, ROOMS } from './config.js';
@@ -9,7 +9,7 @@ import { FAC, BOARDS, TRAYS, openLink, showBacklog } from './roundb.js';
 import { rbGeo, bxGeo, blobMat, blobGeo, ZONES, DOORS, EQP, checklist, sheet, SUB, RCP, STAT } from './building.js';
 import { CS, NX, NZ, idx, bodyOf, stats, NAVLOG, NAVWHY, zoneOf, RQ, XQ, RLOG, RC, RESV } from './movement.js';
 import { ROLES, DOTREG, FAM, buildFam, buildHuman, addProps, STY, chars, team, D, dotCue, buildDot, updDot, subs, overflow, MODEL, TYPELBL } from './characters.js';
-import { state, actOf, WHO, apply, LASTSB, renderSB, PSTAT } from './data.js';
+import { state, actOf, WHO, apply, LASTSB, renderSB, PSTAT } from './data.js?v=chatfix-1';
 
 // ---- 効果音（WebAudio の合成。音のファイルは使わない）。初期は OFF。ON のときは、最初の操作で AudioContext を起こす ----
 const SFX = { on: localStorage['lab.sfx'] === '1', vol: Math.max(0, Math.min(1, +(localStorage['lab.sfxVol'] ?? 0.5))), ctx: null, last: {}, noise: null };

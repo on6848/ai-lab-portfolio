@@ -9,8 +9,8 @@ import { makeChess, makeBoardGame, makeDarts, makeReadingSofa, makeNapBed, makeW
 import { PUB, EMBED, esc, LAY, NW, RM, apiFetch } from './config.js';
 import { FR, gF } from './building.js';
 import { chars } from './characters.js';
-import { state } from './data.js';
-import { cardFn, renderCard, setCard, focusOn } from './ui.js';
+import { state } from './data.js?v=chatfix-1';
+import { cardFn, renderCard, setCard, focusOn } from './ui.js?v=chatfix-1';
 
 // ---------- 回 B の設備：家具の記録の種類から部品を作り、記録の位置・回転のグループに置く（LAB-SPEC-roundb.md 5 節）----------
 const MAKE = { tree_bench: makeTreeBench, coffee_stand: makeCoffeeStand, chess: makeChess, board_game: makeBoardGame, darts: makeDarts, reading_sofa: makeReadingSofa, nap_bed: makeNapBed, workbench: makeWorkbench,

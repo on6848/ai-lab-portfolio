@@ -9,7 +9,7 @@ import { PUB, NW, ROOMS, RM, esc, hex, BW, BD } from './config.js';
 import { DOORS, fyAt } from './building.js';
 import { bodyOf, setWant, zoneOf } from './movement.js';
 import { chars, team } from './characters.js';
-import { state } from './data.js';
+import { state } from './data.js?v=chatfix-1';
 
 const SOC = { active: [], recent: [], hello: {}, off: 0, ok: false, gather: new Map(), greeted: new Map(), invSeen: new Set(), t0: null, acts: {}, who: {}, hinv: null, hlast: null, stats: { gathered: 0, near: 0, door: 0, nospot: 0, noroute: 0, seated: 0 } };
 const now = () => Date.now() / 1000 + SOC.off;   // サーバーの時刻（/api/social の now との差で合わせる）
