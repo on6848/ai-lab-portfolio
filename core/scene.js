@@ -53,8 +53,8 @@ function lightsTick(t) {
       const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 0.004, 20), new THREE.MeshBasicMaterial({ color: '#ffffff' }), P.length), c = new THREE.Color();
       P.forEach((e, i) => im.setColorAt(i, c.set(e.id == null ? '#f7f8fa' : LWARM.has(e.id) ? '#fdf0df' : LCOOL.has(e.id) ? '#eef3fc' : '#f7f4ee'))); im.frustumCulled = false; S.add(im); LT.pools = { im, P }; }   // 光だまり（夜だけ。昼に開いて夜になったときもここで作る）
   const n = {}, at = {};
-  for (const c of chars) { if (c.dying || c.hidden || c.role?.decor) continue; const id = zoneOf(c.root.position.x, c.root.position.z); if (!id) continue; n[id] = (n[id] || 0) + 1; at[id] = [c.root.position.x, c.root.position.z]; }
-  const any = Object.keys(n).length > 0, st = Object.fromEntries(ROOMS.filter(r => !r.outdoor).map(r => [r.id, LCOMMON.has(r.id) ? (any ? 'on' : 'off') : !n[r.id] ? 'off' : n[r.id] === 1 && night ? 'desk' : 'on']));
+  for (const c of chars) { if (c.dying || c.hidden || c.role?.decor) continue; const id = zoneOf(c.root.position.x, c.root.position.z); if (!id) continue; n[id] = (n[id] || 0) + 1; if (c.mode === 'sit' && !c.walking) at[id] = [c.root.position.x, c.root.position.z]; }   // デスクライトは座っている人の席だけ。歩く人に付けると白い円がついて回る（2026-12-09）
+  const any = Object.keys(n).length > 0, st = Object.fromEntries(ROOMS.filter(r => !r.outdoor).map(r => [r.id, LCOMMON.has(r.id) ? (any ? 'on' : 'off') : !n[r.id] ? 'off' : n[r.id] === 1 && night && at[r.id] ? 'desk' : 'on']));
   const key = JSON.stringify(st) + (night ? JSON.stringify(at) : ''); if (key === LT.key) return; LT.key = key; window.__lights = st;
   for (const [id, s2] of Object.entries(st)) LT.floors[id]?.color.set(s2 === 'on' ? '#ffffff' : night ? '#c6c7ca' : '#e1e1e1');   // 消灯の床：夜は無彩色の約 0.56（線形。置き値）、昼は 9 割
   if (LT.pools) { const { im, P } = LT.pools, desks = Object.entries(st).filter(([, v]) => v === 'desk').map(([id]) => [at[id], RM[id].floor_h || 0]);
