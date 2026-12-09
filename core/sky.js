@@ -40,7 +40,7 @@ export function attachSky(THREE, o) {
   const rain = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#8fb4d8', transparent: true, opacity: 0.55 }));
   const snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#ffffff', size: o.flake ?? 3, sizeAttenuation: false, transparent: true, opacity: 0.9 }));
   rain.frustumCulled = snow.frustumCulled = false; rain.visible = snow.visible = false; rain.name = 'sky-rain'; snow.name = 'sky-snow'; o.scene.add(rain, snow);
-  const pull = async () => { if (q.get('wx') || window.LAB_STATIC) return; try { const r = await fetch('/api/city', { cache: 'no-store' }); if (!r.ok) return; const w = (await r.json()).weather; wx = (nowMin() < 720 ? w.am : w.pm) || 'clear'; } catch (_) { } };
+  const pull = async () => { if (q.get('wx')) return; try { const r = await fetch((window.LAB_API_BASE || '') + '/api/city', { cache: 'no-store' }); if (!r.ok) return; const w = (await r.json()).weather; wx = (nowMin() < 720 ? w.am : w.pm) || 'clear'; } catch (_) { } };
   pull(); setInterval(pull, 600e3);
   function tick(dt = 0.016) {
     const min = nowMin();
