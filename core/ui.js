@@ -199,7 +199,7 @@ function pickAt(cx, cy, touch) {
   else { const eh = ray.intersectObjects(proxies, false)[0]; if (eh) return { eq: eh.object.userData.eq }; }
   const p = new THREE.Vector3(); for (const rm of ROOMS_BY_H) { PLN.constant = -rm.floor_h; if (ray.ray.intersectPlane(PLN, p) && p.x >= rm.x && p.x < rm.x + rm.w && p.z >= rm.z && p.z < rm.z + rm.d) return { zone: rm.id }; }
   return {}; }
-function act(h) { if (h.link) return openLink(h.link); if (h.tray) return showBacklog(h.tray); if (h.eq?.id === 'bell') ringBell(); if (h.eq?.id === 'infomon') return showRecep(h.eq.box); if (h.ch) showCard(h.ch); else if (h.eq) showPlace(h.eq.zone, h.eq); else if (h.zone) showPlace(h.zone); else if (MOB() && card.classList.contains('on')) setSheet(0); else if (lab.focus) backAll(); }
+function act(h) { if (h.link) return openLink(h.link); if (h.tray) return showBacklog(h.tray); if (h.eq?.id === 'bell') ringBell(); if (h.eq?.id === 'infomon') return showRecep(h.eq.box); if (h.ch) { if (!h.ch.sub && PF?.has(h.ch.key)) pfOpen(h.ch.key); else showCard(h.ch); } else if (h.eq) showPlace(h.eq.zone, h.eq); else if (h.zone) showPlace(h.zone); else if (MOB() && card.classList.contains('on')) setSheet(0); else if (lab.focus) backAll(); }
 // ---------- 入力。PC（マウス）とスマホ（タッチ）は pointerType で分け、共通のカメラ操作（panBy・zoomAt・goTo・focusOn）を呼ぶ ----------
 const G = { s: 'idle', pend: 0, long: 0, last: null, noTap: false, pinch: null, log: [] }, TP = new Map(), tip = $('tip');
 let mdown = null, mdrag = false, mpend = 0, active = false;

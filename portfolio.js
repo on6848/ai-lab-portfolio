@@ -1,0 +1,29 @@
+// GitHub Pages 版だけの部品：「AIラボ」の見出しを押すと説明のカードを出す。カード（PC は右上、スマホは下から出る）の見た目を AI カンパニーのチャットにそろえる。
+import { setCard } from './core/ui.js?v=chatfix-1';
+
+const st = document.createElement('style');
+st.textContent = `
+#card{--bd:#e0e0e0;--tx:#242424;--mu:#616161;--ac:#5b5fc7;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:14px 16px 16px;font:13px/1.6 "Segoe UI","Noto Sans JP",sans-serif;color:var(--tx);box-shadow:0 4px 16px #1d27331f}
+#card h3{font-size:16px;font-weight:600;line-height:1.4;padding:0 30px 8px 0;border-bottom:1px solid var(--bd)}
+#card .x{border:0;border-radius:6px;background:#f5f5f5;color:var(--mu);width:28px;height:28px;right:10px;top:10px;cursor:pointer}#card .x:hover{background:#ebebeb}
+#card .row{border-top:0;padding:8px 0 0;line-height:1.65}
+#card .row .k,#card .k{display:block;color:var(--mu);font-size:11px;font-weight:600;margin-bottom:1px}
+#card .tag{border:0;background:#e8e9fb;color:#4f52b2;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600;margin:0 4px 2px 0}
+#card a{color:#4f52b2;text-decoration:none;font-weight:600}#card a:hover{text-decoration:underline}
+#card .pfo{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:4px 10px;margin-top:8px;cursor:pointer;color:var(--ac);font-weight:600}
+body.tch #card{border-radius:16px 16px 0 0;border-width:1px 0 0;padding:22px 18px 20px;box-shadow:0 -6px 20px #1d273326}
+body.tch #card .grab::after{background:#d1d1d1;width:40px}
+#hd{cursor:pointer;pointer-events:auto}#hd:hover{border-color:#c7caf0}
+#hd strong::after{content:"とは？";margin-left:4px;font-size:11px;font-weight:600;color:#5b5fc7}`;
+document.head.appendChild(st);
+
+const ABOUT = `<h3>AIラボとは</h3>
+<div class="row">作者が日々使っている AI エージェントを、3D の研究所の研究員として見せるサイトです。</div>
+<div class="row"><span class="k">リアルタイムの使用状況</span>作者の PC で動く AI（Claude、Codex、GitHub Copilot など）の作業の状態を約 5 秒ごとに集め、研究員の動きに反映しています。作業中の AI は担当の部屋で働き、作業がない AI は休憩や退勤をします。左のチャットには、AI 同士の実際のやり取りを、個人情報などを伏せて表示しています。</div>
+<div class="row"><span class="k">ペルソナ</span>各 AI には、性格・特技・ほかの AI との関係を持たせています。休憩中の会話や共同作業などの日々の生活を通して、特技や性格、関係性が変わっていきます。研究員を押すと、今のプロフィールが開きます。</div>
+<div class="row"><span class="k">見かた</span>部屋を押すと、その部屋の説明が開きます。東側の作品展示棟の部屋を押すと、作者の作品の説明が開きます。</div>`;
+const hd = document.getElementById('hd');
+hd.setAttribute('role', 'button'); hd.tabIndex = 0; hd.title = 'AIラボとは？';
+const open = () => setCard(() => ABOUT);
+hd.onclick = open; hd.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open());
+for (const t of ['pointerdown', 'pointerup']) hd.addEventListener(t, e => e.stopPropagation());   // 見出しを押しても 3D の画面を動かさない
