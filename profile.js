@@ -102,6 +102,7 @@ const CSS = `
 .pf-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:4px 0 0}.pf-leg span{color:var(--sc)}
 .pf-adm{margin-top:10px;padding-top:8px;border-top:1px dashed #d6dbe1}.pf-adm .pf-btn{margin:4px 4px 0 0}
 @media (pointer:coarse){.pf-btn{min-height:44px}}
+.pf-top h2:has(.pf-face){display:flex;align-items:center;gap:10px}.pf-top h2 .pf-face{width:36px;height:36px;font-size:16px}.pf-nd{cursor:pointer}.pf-nd:hover circle,.pf-nd:focus circle{stroke-width:4}
 `;
 
 export async function initProfiles(ctx) {
@@ -158,7 +159,55 @@ export async function initProfiles(ctx) {
       <p class="pf-note">登録表（agents.json）とサーバーの記録から表示する。取得できない値は「未取得」と表示し、推測では埋めない。${pub ? '公開の画面では、状態・居場所・在籍日数のみを表示する。' : ''}</p></section>`;
   }
 
+  // ---- 公開版：名前・相関図・性格の 5 角形だけを出す（2026-12-09、自己紹介の文章は出さない） ----
+  const TR = [['curiosity', '好奇心'], ['activity', '行動力'], ['caution', '慎重さ'], ['sociability', '社交性'], ['mypace', 'マイペース度']];
+  let PUBD = null;
+  const pubData = () => PUBD ||= fetch((window.LAB_API_BASE || '') + '/api/persona-public').then(r => r.ok ? r.json() : null).catch(() => null);
+  function pubHtml(id) {
+    const p = P()[id] || {};
+    return `<div class="pf-top"><h2 id="pf-h">${faceHTML(id, p)}${esc(p.name || id)}</h2><button type="button" class="pf-x" data-a="close" aria-label="閉じる">✕</button></div>
+    <div class="pf-body"><section class="pf-sec"><h3>🤝 現在の相関図</h3><div id="pf-net"><p class="pf-note">読み込んでいます…</p></div></section>
+      <section class="pf-sec"><h3>📊 ステータス</h3><div id="pf-radar"><p class="pf-note">読み込んでいます…</p></div></section></div>`;
+  }
+  function netSvg(id, d) {
+    const ac = P()[id]?.accent || '#5b5fc7', m = {};
+    for (const [k, v] of Object.entries(d.rel || {})) { const [a, b] = k.split('>'), o = a === id ? b : b === id ? a : null;
+      if (o && P()[o]) (m[o] ||= []).push(v.fam); }
+    const os = Object.entries(m).map(([o, f]) => [o, f.reduce((a, b) => a + b, 0) / f.length]).sort((a, b) => b[1] - a[1]);
+    if (!os.length) return '<p class="pf-note">まだ誰とも話していない</p>';
+    const W = 320, H = 280, cx = W / 2, cy = H / 2 - 4, R = 100, node = (k, x, y, r) => { const u = ctx.face?.(k), n = P()[k]?.name || k;
+      return `<g${k === id ? '' : ` class="pf-nd" data-go="${esc(k)}" role="button" tabindex="0" aria-label="${esc(n)}のプロフィールを開く"`}><clipPath id="c-${esc(k)}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>
+        <circle cx="${x}" cy="${y}" r="${r + 2}" fill="#fff" stroke="${esc(P()[k]?.accent || '#999')}" stroke-width="2"/>
+        ${u ? `<image href="${esc(u)}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" clip-path="url(#c-${esc(k)})" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14">${esc(n[0])}</text>`}
+        <text x="${x}" y="${y + r + 14}" text-anchor="middle" font-size="11" fill="#333">${esc(n)}</text></g>`; };
+    const pts = os.map(([o, f], i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / os.length; return [o, f, cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:360px;display:block;margin:auto" role="img" aria-label="${esc(P()[id]?.name || id)}と研究員の親しさ。線が太いほど親しい">
+      ${pts.map(([o, f, x, y]) => `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${esc(ac)}" stroke-linecap="round" stroke-width="${(1 + 7 * f).toFixed(1)}" stroke-opacity="${(0.35 + 0.6 * f).toFixed(2)}"><title>親しさ ${Math.round(f * 100)}</title></line>`).join('')}
+      ${pts.map(([o, , x, y]) => node(o, x, y, 18)).join('')}${node(id, cx, cy, 24)}</svg>
+      <p class="pf-leg" style="justify-content:center"><span style="color:#555"><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="${esc(ac)}" stroke-width="1.5" stroke-opacity=".4"/></svg> 浅い</span>
+        <span style="color:#555"><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="${esc(ac)}" stroke-width="7" stroke-opacity=".95"/></svg> 親しい</span></p>`;
+  }
+  function radarSvg(id, d) {
+    const v = d.chars?.[id]; if (!v) return '<p class="pf-note">値がまだない</p>';
+    const ac = P()[id]?.accent || '#5b5fc7', W = 300, H = 250, cx = W / 2, cy = 128, R = 84, n = TR.length;
+    const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const poly = r => TR.map((_, i) => pt(i, typeof r === 'function' ? r(i) : r).map(x => x.toFixed(1)).join(',')).join(' ');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:340px;display:block;margin:auto" role="img" aria-label="${TR.map(([k, l]) => `${l} ${Math.round((v[k] || 0) * 100)}`).join('、')}">
+      ${[0.25, 0.5, 0.75, 1].map(r => `<polygon points="${poly(R * r)}" fill="none" stroke="#dde1e6"/>`).join('')}
+      ${TR.map((_, i) => { const [x, y] = pt(i, R); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#dde1e6"/>`; }).join('')}
+      <polygon points="${poly(i => R * Math.max(0.02, v[TR[i][0]] || 0))}" fill="${esc(ac)}" fill-opacity=".28" stroke="${esc(ac)}" stroke-width="2"/>
+      ${TR.map(([k, l], i) => { const [x, y] = pt(i, R + 22); return `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" fill="#333">${l}<tspan x="${x}" dy="14" font-size="11" fill="#666">${Math.round((v[k] || 0) * 100)}</tspan></text>`; }).join('')}</svg>`;
+  }
+  async function loadPub(id) {
+    const d = await pubData(); if (cur !== id) return;
+    const net = sheet.querySelector('#pf-net'), rad = sheet.querySelector('#pf-radar');
+    if (!d) { net.innerHTML = rad.innerHTML = '<p class="pf-note">いまは取得できない</p>'; PUBD = null; return; }
+    net.innerHTML = netSvg(id, d); rad.innerHTML = radarSvg(id, d);
+    net.querySelectorAll('[data-go]').forEach(g => { g.onclick = () => openProfile(g.dataset.go, opener); g.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), g.onclick()); });
+  }
+
   function html(id) {
+    if (ctx.pub) return pubHtml(id);
     const p = P()[id] || {}, r = real(id), st = p.stats || {}, line = pickLine(id, p, r), L = r.look || {};
     const d = r.registered_on ? days(r.registered_on) : null, chat = r.chat || {};
     const talk = ctx.pub || !ctx.openChat || id === 'human' ? null
@@ -216,7 +265,8 @@ export async function initProfiles(ctx) {
       else if (a === 'act') { if (ctx.showActivity) { ctx.showActivity(id); if (mob()) closeProfile(); } else sheet.querySelector('#pf-real')?.scrollIntoView({ behavior: 'smooth' }); }
       else if (a === 'rep') ctx.openReport?.(id);
       else if (a === 'edit') editForm(); };
-    startView(id); if (!ctx.pub) { loadPersona(id); loadSocial(id); if (id === 'human') loadReq(); }
+    if (ctx.pub) return loadPub(id);
+    startView(id); { loadPersona(id); loadSocial(id); if (id === 'human') loadReq(); }
   }
 
   function closeProfile() {
