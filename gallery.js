@@ -5,6 +5,7 @@ import { S, cam, cv, LAB_BOX, resize } from './core/scene.js';
 import { box, grp, blob } from './core/building.js';
 import { esc } from './core/config.js';
 import { setCard, focusOn } from './core/ui.js?v=chatfix-1';
+import { icon, section } from './icons.js';
 
 const W = 0xffffff, LG = 0xf2f3f4, SV = 0xe2e6e8, WOOD = 0xd9c5a7, BLUE = 0xbbcfd9, INK = 0x2e3640;   // design/ART-DIRECTION.md の AD パレット
 const AC = { g_research: 0x789cb7, g_taguri: 0xcf9c86, g_viz: 0x86a88b, g_lab: 0x789cb7, g_dev: 0xd9bc79, g_about: 0x86a88b };
@@ -113,11 +114,10 @@ function roomAt(cx, cy) {
   const b = cv.getBoundingClientRect(); ray.setFromCamera({ x: (cx - b.left) / b.width * 2 - 1, y: -(cy - b.top) / b.height * 2 + 1 }, cam);
   if (!ray.ray.intersectPlane(PL, hp)) return null; return ROOMS.find(r => hp.x >= r.x && hp.x < r.x + r.w && hp.z >= r.z && hp.z < r.z + r.d) || null;
 }
-function cardHtml(w) {
-  const rows = w.rows.map(([k, v]) => `<div class="row"><div class="k">${esc(k)}</div>${esc(v)}</div>`).join('');
-  const tags = w.tags.length ? `<div class="row">${w.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : '';
-  const links = w.links.length ? `<div class="row"><div class="k">リンク</div>${w.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}</div>` : '';
-  return `<h3>${esc(w.title)}</h3><div class="row"><span class="tag">${esc(w.room)}</span>${esc(w.lead)}</div>${rows}${tags}${links}`;
+function cardHtml(w) {   // アイコン付きの見出しと箇条書き（works.json の sections）
+  const tags = w.tags.length ? `<div class="row"><span class="tag">${esc(w.room)}</span>${w.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : `<div class="row"><span class="tag">${esc(w.room)}</span></div>`;
+  const links = w.links.length ? section('link', 'リンク', w.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`), true) : '';
+  return `<h3>${esc(w.title)}</h3>${tags}<div class="lead">${esc(w.lead)}</div>${w.sections.map(([k, h, items]) => section(k, h, items)).join('')}${links}`;
 }
 function openRoom(r) { const w = GALLERY.works?.[r.id]; if (!w) return;
   setCard(() => cardHtml(w)); focusOn(new THREE.Box3(new THREE.Vector3(r.x, 0, r.z), new THREE.Vector3(r.x + r.w, 2.2, r.z + r.d)), undefined, matchMedia('(pointer:coarse)').matches ? 'room' : undefined); }

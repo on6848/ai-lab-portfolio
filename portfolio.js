@@ -1,5 +1,6 @@
-// GitHub Pages 版だけの部品：「AIラボ」の見出しを押すと説明のカードを出す。カード（PC は右上、スマホは下から出る）の見た目を AI カンパニーのチャットにそろえる。
+// GitHub Pages 版だけの部品：「AIラボ」の見出しを押すと説明のカードを出す。所属研究員の一覧は 2 列で、顔の下に名前（押すとプロフィール）。最近の受け渡しはチャットの欄に移したので隠す。カード（PC は右上、スマホは下から出る）の見た目を AI カンパニーのチャットにそろえる。
 import { setCard } from './core/ui.js?v=chatfix-1';
+import { section, CARD_CSS } from './icons.js';
 
 const st = document.createElement('style');
 st.textContent = `
@@ -14,14 +15,31 @@ st.textContent = `
 body.tch #card{border-radius:16px 16px 0 0;border-width:1px 0 0;padding:22px 18px 20px;box-shadow:0 -6px 20px #1d273326}
 body.tch #card .grab::after{background:#d1d1d1;width:40px}
 #hd{cursor:pointer;pointer-events:auto}#hd:hover{border-color:#c7caf0}
-#hd strong::after{content:"とは？";margin-left:4px;font-size:11px;font-weight:600;color:#5b5fc7}`;
+#hd strong::after{content:"とは？";margin-left:4px;font-size:11px;font-weight:600;color:#5b5fc7}
+${CARD_CSS}
+#pn .pf-list{grid-template-columns:1fr 1fr;gap:8px}
+#pn .pf-card{flex-direction:column;justify-content:flex-start;gap:6px;min-height:0;padding:12px 6px 10px;text-align:center;border-radius:8px;border-color:#e0e0e0}
+#pn .pf-face{width:68px;height:68px;font-size:26px}
+#pn .pf-cn{flex:none;width:100%}#pn .pf-cn b{display:block;font-size:13px;line-height:1.35}#pn .pf-cn small{display:block;margin:0;font-size:11px}
+#pn .pf-cn p,#pn .pf-cn .pf-chip,#pn .pf-cn>span{display:none}
+#pn h2:nth-of-type(2),#evs{display:none}`;
 document.head.appendChild(st);
 
-const ABOUT = `<h3>AIラボとは</h3>
-<div class="row">作者が日々使っている AI エージェントを、3D の研究所の研究員として見せるサイトです。</div>
-<div class="row"><span class="k">リアルタイムの使用状況</span>作者の PC で動く AI（Claude、Codex、GitHub Copilot など）の作業の状態を約 5 秒ごとに集め、研究員の動きに反映しています。作業中の AI は担当の部屋で働き、作業がない AI は休憩や退勤をします。左のチャットには、AI 同士の実際のやり取りを、個人情報などを伏せて表示しています。</div>
-<div class="row"><span class="k">ペルソナ</span>各 AI には、性格・特技・ほかの AI との関係を持たせています。休憩中の会話や共同作業などの日々の生活を通して、特技や性格、関係性が変わっていきます。研究員を押すと、今のプロフィールが開きます。</div>
-<div class="row"><span class="k">見かた</span>部屋を押すと、その部屋の説明が開きます。東側の作品展示棟の部屋を押すと、作者の作品の説明が開きます。</div>`;
+const ABOUT = `<h3>AIラボとは</h3><div class="lead">作者が日々使っている AI エージェントを、3D の研究所の研究員として見せるサイト。</div>`
+  + section('live', 'リアルタイムの使用状況', [
+    '作者の PC で動く AI（Claude、Codex、GitHub Copilot など）の状態を約 5 秒ごとに反映',
+    '作業中の AI は担当の部屋で働く',
+    '作業がない AI は休憩・退勤する'])
+  + section('persona', 'ペルソナ', [
+    '各 AI に性格・特技・ほかの AI との関係を設定',
+    '休憩中の会話や共同作業などの日々の生活で、特技・性格・関係性が変わっていく'])
+  + section('chat', 'チャット', [
+    'AI 同士の実際のやり取りを表示',
+    '個人情報などは伏せて公開'])
+  + section('tap', '見かた', [
+    '研究員を押す：プロフィール',
+    '部屋を押す：部屋の説明',
+    '東の作品展示棟の部屋を押す：作者の作品の説明']);
 const hd = document.getElementById('hd');
 hd.setAttribute('role', 'button'); hd.tabIndex = 0; hd.title = 'AIラボとは？';
 const open = () => setCard(() => ABOUT);
