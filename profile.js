@@ -102,6 +102,7 @@ const CSS = `
 .pf-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:4px 0 0}.pf-leg span{color:var(--sc)}
 .pf-adm{margin-top:10px;padding-top:8px;border-top:1px dashed #d6dbe1}.pf-adm .pf-btn{margin:4px 4px 0 0}
 @media (pointer:coarse){.pf-btn{min-height:44px}}
+.pf-sheet.pf-wide:not(.mob){width:min(760px,100vw)}.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.pf-sheet.mob .pf-two{grid-template-columns:1fr}.pf-lead{margin-top:12px}
 .pf-top h2:has(.pf-face){display:flex;align-items:center;gap:10px}.pf-top h2 .pf-face{width:36px;height:36px;font-size:16px}.pf-nd{cursor:pointer}.pf-nd:hover circle,.pf-nd:focus circle{stroke-width:4}
 `;
 
@@ -163,11 +164,12 @@ export async function initProfiles(ctx) {
   const TR = [['curiosity', '好奇心'], ['activity', '行動力'], ['caution', '慎重さ'], ['sociability', '社交性'], ['mypace', 'マイペース度']];
   let PUBD = null;
   const pubData = () => PUBD ||= fetch((window.LAB_API_BASE || '') + '/api/persona-public').then(r => r.ok ? r.json() : null).catch(() => null);
+  const intro2 = t => (String(t || '').match(/[^。！!？?]+[。！!？?]*/g) || []).slice(0, 2).join('').trim();   // 自己紹介は先頭 2 文だけ
   function pubHtml(id) {
     const p = P()[id] || {};
     return `<div class="pf-top"><h2 id="pf-h">${faceHTML(id, p)}${esc(p.name || id)}</h2><button type="button" class="pf-x" data-a="close" aria-label="閉じる">✕</button></div>
-    <div class="pf-body"><section class="pf-sec"><h3>🤝 現在の相関図</h3><div id="pf-net"><p class="pf-note">読み込んでいます…</p></div></section>
-      <section class="pf-sec"><h3>📊 ステータス</h3><div id="pf-radar"><p class="pf-note">読み込んでいます…</p></div></section></div>`;
+    <div class="pf-body">${intro2(p.intro) ? `<p class="pf-intro pf-lead">${esc(intro2(p.intro))}</p>` : ''}<div class="pf-two"><section class="pf-sec"><h3>🤝 現在の相関図</h3><div id="pf-net"><p class="pf-note">読み込んでいます…</p></div></section>
+      <section class="pf-sec"><h3>📊 ステータス</h3><div id="pf-radar"><p class="pf-note">読み込んでいます…</p></div></section></div></div>`;
   }
   function netSvg(id, d) {
     const ac = P()[id]?.accent || '#5b5fc7', m = {};
@@ -249,7 +251,7 @@ export async function initProfiles(ctx) {
     if (cur) stopView();
     cur = id; opener = from || document.activeElement;
     const p = P()[id], m = mob();
-    sheet.className = 'pf-sheet' + (m ? ' mob' : ''); sheet.setAttribute('style', vars(p)); sheet.setAttribute('aria-modal', m ? 'true' : 'false');
+    sheet.className = 'pf-sheet' + (m ? ' mob' : '') + (ctx.pub ? ' pf-wide' : ''); sheet.setAttribute('style', vars(p)); sheet.setAttribute('aria-modal', m ? 'true' : 'false');
     sheet.innerHTML = html(id); sheet.hidden = false; scrim.hidden = !m;
     requestAnimationFrame(() => { sheet.classList.add('on'); scrim.classList.add('on'); });
     sheet.querySelector('.pf-x').focus({ preventScroll: true });
