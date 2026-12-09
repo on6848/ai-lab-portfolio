@@ -94,9 +94,12 @@ fetch('works.json', { cache: 'no-store' }).then(r => r.json()).then(({ rooms: WK
   for (const r of ROOMS) { const w = WK[r.id]; if (!w) continue; const b = document.createElement('button'); b.type = 'button';
     b.innerHTML = `${esc(w.room)}<small>${esc(w.title)}</small>`; b.onclick = () => openRoom(r); tagBox.appendChild(b); TAGS.push([b, r]); }
 }).catch(() => { });
-(function placeTags() {
-  for (const [b, r] of TAGS) { tv.set(r.x + r.w / 2, 2.6, r.z + r.d / 2).project(cam); const on = Math.abs(tv.x) < 1 && Math.abs(tv.y) < 1;
-    b.style.display = on ? '' : 'none'; if (on) { b.style.left = (tv.x + 1) / 2 * innerWidth + 'px'; b.style.top = (1 - tv.y) / 2 * innerHeight + 'px'; } }
+(function placeTags() {   // 画面の外の札と、先に置いた札に重なる札は隠す（縮小した全体表示で札が重ならないように）
+  const put = [];
+  for (const [b, r] of TAGS) { tv.set(r.x + r.w / 2, 2.6, r.z + r.d / 2).project(cam); let on = Math.abs(tv.x) < 1 && Math.abs(tv.y) < 1;
+    const x = (tv.x + 1) / 2 * innerWidth, y = (1 - tv.y) / 2 * innerHeight, w = b.offsetWidth || 90, h = b.offsetHeight || 32, R = [x - w / 2, y - h, x + w / 2, y];
+    if (on && put.some(q => R[0] < q[2] && q[0] < R[2] && R[1] < q[3] && q[1] < R[3])) on = false;
+    b.style.visibility = on ? '' : 'hidden'; if (on) { b.style.left = x + 'px'; b.style.top = y + 'px'; put.push(R); } }
   requestAnimationFrame(placeTags); })();
 
 // ---------- 全体表示の範囲に展示棟を入れる ----------
