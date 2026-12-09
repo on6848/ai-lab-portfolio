@@ -1,6 +1,7 @@
 // GitHub Pages 版だけの部品：「AIラボ」の見出しを押すと説明のカードを出す。所属研究員の一覧は 2 列で、顔の下に名前（押すとプロフィール）。最近の受け渡しはチャットの欄に移したので隠す。カード（PC は右上、スマホは下から出る）の見た目を AI カンパニーのチャットにそろえる。
 import { setCard } from './core/ui.js?v=chatfix-1';
 import { section, CARD_CSS } from './icons.js';
+import './labdata.js';   // 「研究所のデータ」のボタンと画面（売上と研究員の稼働）
 
 const st = document.createElement('style');
 st.textContent = `
