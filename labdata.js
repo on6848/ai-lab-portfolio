@@ -23,6 +23,7 @@ st.textContent = `
 #ldm .hb span:first-child,#ldm .hb span:nth-child(3n+1){white-space:nowrap}#ldm .hb{display:grid;grid-template-columns:minmax(7.5em,max-content) 1fr auto;align-items:center;gap:4px 8px;font-size:12px}#ldm .hb i{display:block;height:12px;border-radius:2px;background:#5b5fc7}#ldm .hb span:nth-child(3n){color:#616161;text-align:right;white-space:nowrap}
 #ldm .note{color:#616161;font-size:12px;margin:4px 0 0}#ldm .lead{background:#f3f3fd;border-radius:8px;padding:8px 12px;margin-top:12px}
 #ldm svg text{font:10px "Segoe UI","Noto Sans JP",sans-serif;fill:#616161}
+@media (min-width:761px) and (pointer:fine){#hd{max-width:calc(100vw - 24px)}#hd>span{white-space:nowrap}body:not(.tch) #card{width:400px}#sb{top:auto;bottom:14px}}   /* PC：見出しの説明を 1 行に、ポップアップを広く（2026-12-09 の指示） */
 @media (max-width:700px){#ldm .kpi{grid-template-columns:1fr 1fr}#ldm .g2{grid-template-columns:1fr}#ldm .w{width:100vw;max-height:100vh;height:100vh;border-radius:0}}`;
 document.head.appendChild(st);
 
