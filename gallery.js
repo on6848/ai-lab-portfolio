@@ -39,8 +39,11 @@ const glassMat = new THREE.MeshLambertMaterial({ color: 0xe9f5fa, transparent: t
 const B = grp(0, 0, 0);
 box(X1 - X0, 0.1, SZ1 - NZ0, LG, (X0 + X1) / 2, -0.1, (NZ0 + SZ1) / 2, B);   // 床
 box(X1 - X0, 0.012, CZ1 - CZ0, W, (X0 + X1) / 2, 0, (CZ0 + CZ1) / 2, B);      // 通路の床
-box(26.2 - X0 + 2, 0.1, 1.6, SV, 27, -0.12, 29, B);                            // 渡り廊下（テラスの東の端から）
-for (const z of [28.2, 29.8]) box(2, 0.9, 0.05, 0xffffff, 27, 0, z, B, { mat: glassMat });   // 渡り廊下のガラスの手すり
+// 渡り廊下：本館のテラスの東の端（x 26）から展示棟の通路（z 27〜30）まで。床・腰壁・ガラス・屋根の梁を付け、2 つの棟がつながって見えるようにする
+{ const bx0 = 25.9, bx1 = X0 + 0.15, bl = bx1 - bx0, bc = (bx0 + bx1) / 2, z0 = 27.9, z1 = 30.1;
+  box(bl, 0.12, z1 - z0, W, bc, -0.1, (z0 + z1) / 2, B);
+  for (const z of [z0, z1]) { box(bl, 0.9, 0.12, W, bc, 0, z, B); box(bl, 1.5, 0.05, W, bc, 0.9, z, B, { mat: glassMat }); box(bl, 0.12, 0.2, W, bc, 2.4, z, B); }
+  for (const x of [bx0 + 0.1, bc, bx1 - 0.1]) box(0.1, 0.08, z1 - z0, W, x, 2.44, (z0 + z1) / 2, B); }
 // 奥の 2 面（北・西）は高い壁、手前の 2 面（南・東）は低い壁（本館と同じカットアウェイ）。西の壁は通路の幅だけ開ける
 box(X1 - X0, 3.4, 0.25, W, (X0 + X1) / 2, 0, NZ0, B);
 box(0.25, 3.4, CZ0 - NZ0, W, X0, 0, (NZ0 + CZ0) / 2, B); box(0.25, 3.4, SZ1 - CZ1, W, X0, 0, (CZ1 + SZ1) / 2, B);
@@ -80,13 +83,21 @@ const at = id => { const r = ROOMS.find(q => q.id === id); return grp(r.x + r.w 
   box(2.0, 1.0, 0.6, W, 0, 0, 0.2, g); box(2.1, 0.05, 0.7, WOOD, 0, 1.0, 0.2, g);
   box(1.6, 2.0, 0.08, W, 0, 0.3, 2.2, g); plate(textTex(['on6848', '作品と研究の紹介'], 512, 256), 1.4, 0.7, 0, 1.6, 2.15, Math.PI, g); blob(0, 0, 0.2, 2.4, 1.1, g); }
 
-// ---------- 部屋の札（カメラの方を向く文字の板）----------
+// ---------- 部屋の札：HTML の文字を部屋の上に置く（3D の板の文字は縮小するとぼやけるため）。押すとその部屋のカードを開く ----------
+const tagBox = document.createElement('div'); tagBox.id = 'gtags'; document.body.appendChild(tagBox);
+const tst = document.createElement('style'); tst.textContent = `#gtags{position:fixed;inset:0;pointer-events:none;z-index:2}
+#gtags button{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;background:#ffffffee;border:1px solid #dde3ea;border-radius:8px;padding:2px 8px;font:700 12px/1.35 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;color:#1d2733;white-space:nowrap;box-shadow:0 1px 3px #1d273314}
+#gtags button small{display:block;font-weight:500;font-size:10px;color:#5b6878}`; document.head.appendChild(tst);
+const TAGS = [], tv = new THREE.Vector3();
 fetch('works.json', { cache: 'no-store' }).then(r => r.json()).then(({ rooms: WK }) => {
-  for (const r of ROOMS) { const w = WK[r.id]; if (!w) continue;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex([w.room, w.title]), depthTest: false, toneMapped: false })); sp.renderOrder = 5;
-    sp.scale.set(2.6, 0.65, 1); sp.position.set(r.x + r.w / 2, 3.3, r.z + r.d / 2); B.add(sp); }
   GALLERY.works = WK;
+  for (const r of ROOMS) { const w = WK[r.id]; if (!w) continue; const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `${esc(w.room)}<small>${esc(w.title)}</small>`; b.onclick = () => openRoom(r); tagBox.appendChild(b); TAGS.push([b, r]); }
 }).catch(() => { });
+(function placeTags() {
+  for (const [b, r] of TAGS) { tv.set(r.x + r.w / 2, 2.6, r.z + r.d / 2).project(cam); const on = Math.abs(tv.x) < 1 && Math.abs(tv.y) < 1;
+    b.style.display = on ? '' : 'none'; if (on) { b.style.left = (tv.x + 1) / 2 * innerWidth + 'px'; b.style.top = (1 - tv.y) / 2 * innerHeight + 'px'; } }
+  requestAnimationFrame(placeTags); })();
 
 // ---------- 全体表示の範囲に展示棟を入れる ----------
 LAB_BOX.max.x = X1 + 0.5; resize();
