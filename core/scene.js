@@ -38,28 +38,20 @@ Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, n
 // 日の出・日の入りと天気（sky.js）。自動の試験（webdriver）は ?time= か ?wx= を付けたときだけ動かし、画像の比較を昼の表示に固定する
 const sky = !navigator.webdriver || Q.get('time') || Q.get('wx') ? attachSky(THREE, { scene: S, hemi, sun, center: [CX, 0, CZ], dist: 36, area: [-6, -6, BW + 6, BD + 12], top: 14, skip: [0, 0, BW, BD], bgMats: () => S.children.filter(m => m.geometry?.parameters?.width === 400).map(m => m.material), nightBg: '#2a3852', nightK: 0.65, indoorK: 1 }) : null; window.__sky = sky;   // indoorK：夜も屋内は昼と同じ明るさ。暗くなるのは背景と地面（屋外）だけ（代表の方針 2026-12-08「中は明るい外は暗い」）
 // 在室の照明（代表の指示 2026-12-07「使ってる部屋の電気はつける！そうじゃないなら消す！」）。空の表示が動くときだけ（自動の試験の昼の画像は変えない）
-//   光の色は白に近い色（彩度 15 % 以下、design/ART-DIRECTION.md）。人がいる部屋は on、0 人は off（床の色を落とす。家具が読める暗さ）、夜に 1 人だけなら desk（その人の足元のデスクライトの光だまりだけ）。廊下・ホール・ロビーは常に on。屋外（テラス・前庭）は対象外
+//   光の色は白に近い色（彩度 15 % 以下、design/ART-DIRECTION.md）。人がいる部屋は on、0 人は off（床の色を落とす。家具が読める暗さ）。廊下・ホール・ロビーは常に on。屋外（テラス・前庭）は対象外
 //   ponytail: 消灯で暗くするのは床の板だけ。家具の材質は色ごとに全部屋で共有しているため部屋ごとに落とせない。部屋ごとに暗くするなら building.js で部屋ごとの材質か頂点色にする
-const LCOMMON = new Set(['atr', 'hall', 'lob', 'cpass', 'wel']), LWARM = new Set(['cafe', 'kit', 'nap', 'rest', 'relax', 'board', 'game', 'play']), LCOOL = new Set(['srv']);
-const LT = sky && Q.get('occ') !== '0' ? {   /* 在室の点け消し（代表の決定 2026-12-08「在室による点け消しは採用」）。?occ=0 で止める */ t: -9, key: '', floors: null, pools: null, Z0: new THREE.Matrix4().makeScale(0, 0, 0) } : null;
+const LCOMMON = new Set(['atr', 'hall', 'lob', 'cpass', 'wel']);
+const LT = sky && Q.get('occ') !== '0' ? {   /* 在室の点け消し（代表の決定 2026-12-08「在室による点け消しは採用」）。?occ=0 で止める */ t: -9, key: '', floors: null } : null;
 function lightsTick(t) {
   if (!LT || t - LT.t < 1) return; LT.t = t; const night = !!sky.state.night;
   if (!LT.floors) {   // 部屋の床の板（building.js の BoxGeometry(r.w, …, r.d)、上面の材質に模様の map）を位置で探す
     LT.floors = Object.fromEntries(ROOMS.map(r => [r.id, S.children.find(m => Array.isArray(m.material) && m.material[2]?.map && m.geometry?.parameters?.width === r.w && m.geometry.parameters.depth === r.d && Math.abs(m.position.x - r.x - r.w / 2) < 0.01 && Math.abs(m.position.z - r.z - r.d / 2) < 0.01)?.material[2]]));
   }
-  if (night && !LT.pools) { const P = []; for (const r of ROOMS) { if (r.outdoor) continue; const n = Math.max(1, Math.round(r.w * r.d / 20)), sp = Math.sqrt(r.w * r.d / n);
-        for (let x = r.x + sp / 2; x < r.x + r.w; x += sp) for (let z = r.z + sp / 2; z < r.z + r.d; z += sp) P.push({ id: r.id, m: new THREE.Matrix4().compose(new THREE.Vector3(x, (r.floor_h || 0) + 0.05, z), new THREE.Quaternion(), new THREE.Vector3(Math.min(1.1, sp * 0.3), 1, Math.min(1.1, sp * 0.3))) }); }
-      for (let i = 0; i < 12; i++) P.push({ id: null, desk: i, m: new THREE.Matrix4().makeScale(0.9, 1, 0.9) });   // デスクライトの予備
-      const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 0.004, 20), new THREE.MeshBasicMaterial({ color: '#ffffff' }), P.length), c = new THREE.Color();
-      P.forEach((e, i) => im.setColorAt(i, c.set(e.id == null ? '#f7f8fa' : LWARM.has(e.id) ? '#fdf0df' : LCOOL.has(e.id) ? '#eef3fc' : '#f7f4ee'))); im.frustumCulled = false; S.add(im); LT.pools = { im, P }; }   // 光だまり（夜だけ。昼に開いて夜になったときもここで作る）
-  const n = {}, at = {};
-  for (const c of chars) { if (c.dying || c.hidden || c.role?.decor) continue; const id = zoneOf(c.root.position.x, c.root.position.z); if (!id) continue; n[id] = (n[id] || 0) + 1; if (c.mode === 'sit' && !c.walking) at[id] = [c.root.position.x, c.root.position.z]; }   // デスクライトは座っている人の席だけ。歩く人に付けると白い円がついて回る（2026-12-09）
-  const any = Object.keys(n).length > 0, st = Object.fromEntries(ROOMS.filter(r => !r.outdoor).map(r => [r.id, LCOMMON.has(r.id) ? (any ? 'on' : 'off') : !n[r.id] ? 'off' : n[r.id] === 1 && night && at[r.id] ? 'desk' : 'on']));
-  const key = JSON.stringify(st) + (night ? JSON.stringify(at) : ''); if (key === LT.key) return; LT.key = key; window.__lights = st;
+  const n = {};
+  for (const c of chars) { if (c.dying || c.hidden || c.role?.decor) continue; const id = zoneOf(c.root.position.x, c.root.position.z); if (!id) continue; n[id] = (n[id] || 0) + 1; }
+  const any = Object.keys(n).length > 0, st = Object.fromEntries(ROOMS.filter(r => !r.outdoor).map(r => [r.id, LCOMMON.has(r.id) ? (any ? 'on' : 'off') : n[r.id] ? 'on' : 'off']));   // 人がいる部屋は点灯。デスクライトだけの状態と床の光だまりは廃止（代表の指示 2026-12-09「作業を始めると電気が消えて円が出る。やめて」）
+  const key = JSON.stringify(st) + night; if (key === LT.key) return; LT.key = key; window.__lights = st;
   for (const [id, s2] of Object.entries(st)) LT.floors[id]?.color.set(s2 === 'on' ? '#ffffff' : night ? '#c6c7ca' : '#e1e1e1');   // 消灯の床：夜は無彩色の約 0.56（線形。置き値）、昼は 9 割
-  if (LT.pools) { const { im, P } = LT.pools, desks = Object.entries(st).filter(([, v]) => v === 'desk').map(([id]) => [at[id], RM[id].floor_h || 0]);
-    P.forEach((e, i) => { if (e.desk != null) { const d = desks[e.desk]; if (d) e.m.setPosition(d[0][0], d[1] + 0.06, d[0][1]); im.setMatrixAt(i, d ? e.m : LT.Z0); } else im.setMatrixAt(i, LT.Z0);   /* 部屋の光だまりは出さない（2026-12-08）。点灯の部屋は床を昼と同じ白にするだけ */ });
-    im.instanceMatrix.needsUpdate = true; }
 }
 const HALF = 10, Y0 = 1.0;
 const view = { t: new THREE.Vector3(CX, Y0, CZ), zoom: 1 }, ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;

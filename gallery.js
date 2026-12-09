@@ -49,7 +49,7 @@ box(0.25, 0.6, CZ1 - CZ0, W, X1, 0, (CZ0 + CZ1) / 2, B);
 // 部屋と通路の間の壁：腰の高さまで白、その上はガラス。入口（幅 1.4 m）を部屋の中央に開ける
 for (const r of ROOMS) { const zl = r.side === 'n' ? CZ0 : CZ1, cx = r.x + r.w / 2, seg = (r.w - 1.4) / 2;
   for (const sx of [r.x + seg / 2, r.x + r.w - seg / 2]) { box(seg, 1.0, 0.12, W, sx, 0, zl, B); box(seg, 1.6, 0.05, W, sx, 1.0, zl, B, { mat: glassMat }); }
-  box(r.w - 0.2, 0.012, r.d - 0.2, mix(AC[r.id]), cx, 0.001, r.z + r.d / 2, B);   // 部屋の床：部屋の色を白に 85 % 混ぜた淡い色 }
+  box(r.w - 0.2, 0.012, r.d - 0.2, mix(AC[r.id]), cx, 0.001, r.z + r.d / 2, B);   }   // 部屋の床：部屋の色を白に 85 % 混ぜた淡い色
 for (const i of [1, 2]) for (const [z0, z1] of [[NZ0, CZ0], [CZ1, SZ1]]) { box(0.12, 1.0, z1 - z0, W, X0 + i * RW, 0, (z0 + z1) / 2, B); box(0.05, 1.6, z1 - z0, W, X0 + i * RW, 1.0, (z0 + z1) / 2, B, { mat: glassMat }); }
 function mix(c) { return new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.85).getHex(); }
 
