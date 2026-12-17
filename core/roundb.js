@@ -15,8 +15,9 @@ import { cardFn, renderCard, setCard, focusOn } from './ui.js?v=chatfix-1';
 // ---------- 回 B の設備：家具の記録の種類から部品を作り、記録の位置・回転のグループに置く（LAB-SPEC-roundb.md 5 節）----------
 const MAKE = { tree_bench: makeTreeBench, coffee_stand: makeCoffeeStand, chess: makeChess, board_game: makeBoardGame, darts: makeDarts, reading_sofa: makeReadingSofa, nap_bed: makeNapBed, workbench: makeWorkbench,
   signage_pylon: T => makeBoard(T, { kind: 'pylon' }), signage_wall: T => makeBoard(T, { kind: 'wall' }), backlog_tray: makeBacklogTray };
+const FULLY_DYNAMIC = new Set(['signage_pylon', 'signage_wall', 'backlog_tray']);
 const FAC = {}, BOARDS = [], TRAYS = [];   // 家具の記録から作った設備。building.js が mountFacilities() で置く（元の 1 ファイルと同じ順番で、静的な部品をまとめる前に置く）
-function mountFacilities() { for (const R of LAY.furniture) if (MAKE[R.type]) { const f = MAKE[R.type](THREE); gF(R.id).add(f.group); FAC[R.id] = f; f.group.traverse(m => { m.userData.dyn = true; m.userData.fac = R.id; }); }
+function mountFacilities() { for (const R of LAY.furniture) if (MAKE[R.type]) { const f = MAKE[R.type](THREE); gF(R.id).add(f.group); FAC[R.id] = f; f.group.traverse(m => { if (FULLY_DYNAMIC.has(R.type)) m.userData.dyn = true; m.userData.fac = R.id; }); }
   BOARDS.push(...Object.keys(FAC).filter(id => FR[id].type.startsWith('signage_'))); TRAYS.push(...Object.keys(FAC).filter(id => FR[id].type === 'backlog_tray')); }
 // 利用位置に着いた研究員に use、離れたら release を呼ぶ（席の予約は RESV と nav.js の側。ここは演出だけ）
 function facTick(t, dt) { const on = {};

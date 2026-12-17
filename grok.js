@@ -9,6 +9,8 @@
 //       研究所の既存の呼び名も受け付ける：idle→stand、type・work→phone、happy→joy
 // update(dt, speed)：speed は移動の速さ（m/s、研究所の実寸）。walk の足の周期は 歩幅 ÷ 速さ で決め、速さ 0 なら足を止める（LAB-SPEC-gait.md）。
 // 持ち物の取り付け位置（LAB-SPEC-gait.md「書類・荷物の持ち方」）：parts.handR（スマートフォン、常に持つ）、parts.holdL（書類を持たせる左手の位置。研究所の書類はここへ add する）。
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
 export function makeGrok(THREE, opts = {}) {
   const COL = { body: 0x1a1a1a, dark: 0x2a2a2a, white: 0xf4f4f2, screen: 0x0b0b0c, face: 0xffffff, phone: 0xf4f4f2, pscr: 0x9fb4c8, paper: 0xfffdf6, ...opts.colors };
   const STRIDE = opts.stride ?? 0.5;   // 1 歩の長さ（m、研究所の実寸）。足が床で滑って見えたらここを調整する
@@ -18,6 +20,22 @@ export function makeGrok(THREE, opts = {}) {
   const box = (par, k, w, h, d, x = 0, y = 0, z = 0, r = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(k)); m.position.set(x, y, z); m.rotation.set(...r); m.castShadow = true; par.add(m); return m; };
   // 角を落とした箱（3 方向に重ねた箱）。ローポリの丸み
   const cbox = (par, k, w, h, d, x, y, z, c) => { box(par, k, w, h - 2 * c, d - 2 * c, x, y, z); box(par, k, w - 2 * c, h, d - 2 * c, x, y, z); box(par, k, w - 2 * c, h - 2 * c, d, x, y, z); };
+  const bake = g => {
+    const bag = new Map();
+    for (const m of [...g.children]) {
+      if (!m.isMesh || m.userData.dyn) continue;
+      m.updateMatrix();
+      const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      q.deleteAttribute('uv'); q.applyMatrix4(m.matrix);
+      let e = bag.get(m.material);
+      if (!e) bag.set(m.material, e = []);
+      e.push(q); g.remove(m);
+    }
+    for (const [material, geometries] of bag) {
+      const mesh = new THREE.Mesh(mergeGeometries(geometries), material);
+      mesh.castShadow = true; g.add(mesh);
+    }
+  };
 
   const group = new THREE.Group(); group.name = 'grok';
   const inner = grp(group);
@@ -61,7 +79,7 @@ export function makeGrok(THREE, opts = {}) {
     talk: F(g => box(g, 'face', 0.045, 0.03, 0.006, 0, -0.045, 0)),
   };
   // 見つけた印：頭の上に出る白い星（joy のときだけ）
-  const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), mat('face')); spark.position.set(-0.12, 0.33, 0.02); spark.visible = false; head.add(spark);
+  const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), mat('face')); spark.position.set(-0.12, 0.33, 0.02); spark.visible = false; spark.userData.dyn = true; head.add(spark);
   // ---- 腕：上腕・肘・前腕・手。右手にスマートフォン、左手に掲示の紙 ----
   const UA = 0.16, FA = 0.15;
   const arms = [-1, 1].map(s => {
@@ -74,6 +92,8 @@ export function makeGrok(THREE, opts = {}) {
   box(phone, 'phone', 0.07, 0.13, 0.016); box(phone, 'pscr', 0.056, 0.105, 0.004, 0, 0, 0.009);   // 白い本体と光る画面（黒い体の前で見えるようにする）
   const holdL = grp(armL.hand, 0, -0.06, 0.03);   // 研究所の書類の取り付け位置
   const paper = box(holdL, 'paper', 0.13, 0.17, 0.006, 0, -0.02, 0.01); paper.visible = false;
+
+  for (const g of [torso, tail, head, tuft, ...legs.flatMap(l => [l.hip, l.knee, l.foot]), ...arms.flatMap(a => [a.sh, a.el, a.hand]), phone, ...Object.values(EYES), ...Object.values(MOUTH)]) bake(g);
 
   // 高さを 1 に正規化（髪束の先まで）
   inner.updateMatrixWorld(true);
