@@ -31,6 +31,7 @@ export function makeChess(THREE, opts = {}) {
   stool(K, group, -0.62); stool(K, group, 0.62);
   const board = K.grp(group, 0, 0.5, 0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) K.box(board, (i + j) % 2 ? 'dark' : 'off', 0.1, 0.012, 0.1, (i - 1.5) * 0.1, 0, (j - 1.5) * 0.1);
   const pieces = [...Array(6)].map((_, i) => { const k = i < 3 ? 'white' : 'dark', z = i < 3 ? -0.15 : 0.15; return K.cyl(board, k, 0.02, 0.03, 0.07, (i % 3 - 1) * 0.1, 0.012, z, 6); });
+  pieces.forEach(p => { p.userData.dyn = true; });
   let t = 0, turn = 0;
   const fac = facility(group, 'chess', REST_TYPES.chess, {
     release() { pieces.forEach((p, i) => p.position.set((i % 3 - 1) * 0.1, 0.012 + 0.035, i < 3 ? -0.15 : 0.15)); },   // 駒を戻す
@@ -44,6 +45,7 @@ export function makeBoardGame(THREE, opts = {}) {
   stool(K, group, -0.68); stool(K, group, 0.68);
   K.box(group, 'off', 0.5, 0.01, 0.4, 0, 0.5, 0); const tokens = ['red', 'yellow', 'green'].map((k, i) => K.cyl(group, k, 0.025, 0.025, 0.05, -0.15 + i * 0.15, 0.51, 0, 6));
   const die = K.box(group, 'white', 0.04, 0.04, 0.04, 0.3, 0.5, 0.2);
+  [...tokens, die].forEach(m => { m.userData.dyn = true; });
   let t = 0;
   const fac = facility(group, 'board_game', REST_TYPES.board_game, {
     update(dt) { t += dt; const both = fac.occupied.filter(Boolean).length === 2; die.rotation.set(both ? t * 6 : 0, both ? t * 4 : 0, 0); if (both && Math.floor(t) % 5 === 0) tokens[Math.floor(t / 5) % 3].position.x = -0.2 + ((t * 0.07) % 0.4); },
@@ -64,7 +66,7 @@ export function makeDarts(THREE, opts = {}) {
     release() { darts.splice(0).forEach(d => group.remove(d.m)); } });
   // 投げる：use の後に index.html が腕の振りに合わせて呼ぶ。3 本までで、4 本目で的から抜く
   fac.throwDart = () => { if (darts.length >= 3) darts.splice(0).forEach(d => group.remove(d.m));
-    const m = K.box(group, 'red', 0.015, 0.015, 0.12, 0, 0, 0); darts.push({ m, k: 0, tx: (Math.random() - 0.5) * 0.25, ty: 1.3 + (Math.random() - 0.5) * 0.25 }); };
+    const m = K.box(group, 'red', 0.015, 0.015, 0.12, 0, 0, 0); m.userData.dyn = true; darts.push({ m, k: 0, tx: (Math.random() - 0.5) * 0.25, ty: 1.3 + (Math.random() - 0.5) * 0.25 }); };
   return fac;
 }
 
@@ -77,7 +79,7 @@ export function makeReadingSofa(THREE, opts = {}) {
   // 本棚（低い 2 段）を右に、読書灯を左に
   const shelf = K.grp(group, 0, 0, -0.32); K.box(shelf, 'white', 1.9, 0.02, 0.18, 0, 0.62, 0); // 背もたれの上の細い棚
   [...Array(9)].forEach((_, i) => K.box(shelf, ['red', 'navy', 'yellow', 'green', 'grey'][i % 5], 0.05, 0.14 + (i % 3) * 0.02, 0.13, -0.85 + i * 0.07, 0.64, 0));
-  const lamp = K.grp(group, -0.88, 0, 0.28); K.cyl(lamp, 'grey', 0.012, 0.012, 1.1, 0, 0, 0, 6); const shade = K.cyl(lamp, 'off', 0.08, 0.13, 0.14, 0, 1.08, 0, 8);
+  const lamp = K.grp(group, -0.88, 0, 0.28); K.cyl(lamp, 'grey', 0.012, 0.012, 1.1, 0, 0, 0, 6); const shade = K.cyl(lamp, 'off', 0.08, 0.13, 0.14, 0, 1.08, 0, 8); shade.userData.dyn = true;
   const light = new THREE.PointLight(0xfff2d0, 0, 2.2); light.position.set(0, 1.0, 0); lamp.add(light);
   const fac = facility(group, 'reading_sofa', REST_TYPES.reading_sofa, {
     use() { light.intensity = 1.2; shade.material = K.mat('paper', { e: 0.6 }); },   // 座ったら読書灯をつける
@@ -90,7 +92,7 @@ export function makeNapBed(THREE, opts = {}) {
   const K = kit(THREE, opts.colors), group = new THREE.Group(); group.name = 'nap_bed';
   K.blob(group, 2.2, 2.2, 0.1);
   const hoods = [-0.5, 0.5].map(x => { const g = K.grp(group, x, 0, 0); K.cbox(g, 'white', 0.8, 0.3, 1.9, 0, 0, 0, 0.05); K.cbox(g, 'off', 0.72, 0.08, 1.8, 0, 0.3, 0, 0.03); K.cbox(g, 'paper', 0.5, 0.08, 0.3, 0, 0.36, -0.7, 0.03);
-    const hood = K.grp(g, 0, 0.3, -0.95); K.box(hood, 'glass', 0.8, 0.02, 0.6, 0, 0.45, 0.3); K.box(hood, 'white', 0.8, 0.47, 0.04, 0, 0, 0); hood.userData.k = 0; return hood; });
+    const hood = K.grp(g, 0, 0.3, -0.95); K.box(hood, 'glass', 0.8, 0.02, 0.6, 0, 0.45, 0.3); K.box(hood, 'white', 0.8, 0.47, 0.04, 0, 0, 0); hood.userData.k = 0; hood.traverse(o => { if (o.isMesh) o.userData.dyn = true; }); return hood; });
   let target = [0, 0];
   const fac = facility(group, 'nap_bed', REST_TYPES.nap_bed, {
     use(slot) { target[slot] = 1; }, release(slot) { target[slot] = 0; },   // 寝ている間だけ、頭側の覆いを前へ下ろす
@@ -102,7 +104,7 @@ export function makeWorkbench(THREE, opts = {}) {
   const K = kit(THREE, opts.colors), group = new THREE.Group(); group.name = 'workbench';
   K.blob(group, 1.6, 0.9); K.cbox(group, 'wood', 1.3, 0.07, 0.6, 0, 0.5, 0, 0.02); for (const x of [-0.58, 0.58]) K.cbox(group, 'grey', 0.1, 0.5, 0.55, x, 0, 0, 0.02);
   K.box(group, 'white', 1.3, 0.6, 0.04, 0, 0.57, -0.28); [...Array(4)].forEach((_, i) => K.box(group, ['red', 'yellow', 'dark', 'green'][i], 0.04, 0.2, 0.02, -0.45 + i * 0.3, 0.8, -0.25));   // 工具の壁
-  const gizmo = K.grp(group, 0, 0.57, 0.05); K.cbox(gizmo, 'dark', 0.22, 0.12, 0.16, 0, 0, 0, 0.02); const led = K.box(gizmo, 'green', 0.03, 0.03, 0.01, 0.06, 0.07, 0.085);
+  const gizmo = K.grp(group, 0, 0.57, 0.05); K.cbox(gizmo, 'dark', 0.22, 0.12, 0.16, 0, 0, 0, 0.02); const led = K.box(gizmo, 'green', 0.03, 0.03, 0.01, 0.06, 0.07, 0.085); gizmo.traverse(o => { if (o.isMesh) o.userData.dyn = true; });
   let t = 0;
   return facility(group, 'workbench', REST_TYPES.workbench, { update(dt) { t += dt; led.visible = Math.floor(t * 2) % 2 === 0; }, use() { gizmo.rotation.y = 0.4; }, release() { gizmo.rotation.y = 0; } });
 }

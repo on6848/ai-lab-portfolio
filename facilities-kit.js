@@ -4,10 +4,15 @@
 export const PAL = { white: 0xffffff, off: 0xf3f4f6, grey: 0xcfd6de, dark: 0x3a4350, navy: 0x1f4e79, wood: 0xd8b48a, woodD: 0xa77b4f,
   red: 0xd1495b, yellow: 0xe9b44c, green: 0x6aa36f, leaf: 0x7fb069, leafD: 0x5b8c51, teal: 0x2a9d8f, paper: 0xfffdf6, kraft: 0xd9b382, glass: 0xbfe0f0 };
 
+const sharedMaterials = new Map();
+
 export function kit(THREE, colors = {}) {
-  const COL = { ...PAL, ...colors }, mats = {};
+  const COL = { ...PAL, ...colors };
   const mat = (k, o = {}) => { const c = typeof k === 'number' ? k : COL[k]; const key = `${c}|${o.e || 0}|${o.op ?? 1}`;
-    return mats[key] ??= new THREE.MeshLambertMaterial({ color: c, flatShading: true, emissive: o.e ? c : 0, emissiveIntensity: o.e || 0, transparent: (o.op ?? 1) < 1, opacity: o.op ?? 1 }); };
+    if (sharedMaterials.has(key)) return sharedMaterials.get(key);
+    const m = new THREE.MeshLambertMaterial({ color: c, flatShading: true, emissive: o.e ? c : 0, emissiveIntensity: o.e || 0, transparent: (o.op ?? 1) < 1, opacity: o.op ?? 1 });
+    if ((o.op ?? 1) >= 1) m.userData.sh = 1;
+    sharedMaterials.set(key, m); return m; };
   const grp = (par, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); par?.add(g); return g; };
   const put = (par, m, x, y, z, r) => { m.position.set(x, y, z); if (r) m.rotation.set(...r); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
   // 箱：y は底面の高さ（床に置く計算を簡単にする）

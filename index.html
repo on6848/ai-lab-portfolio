@@ -34,9 +34,11 @@ body.act #cv{outline:3px solid #2f7de1;outline-offset:-3px}
 body.embed #hd{display:none}
 #chips{position:fixed;left:12px;top:54px;display:flex;gap:6px;align-items:center}
 .chip{font-size:11px;font-weight:600;border-radius:12px;padding:3px 10px;background:#fff;border:1px solid var(--line);color:var(--sub)}
-.chip.loading{position:relative;display:inline-flex;align-items:center;gap:6px;overflow:hidden}
-.chip.loading::before{content:"";width:9px;height:9px;flex:0 0 9px;border:2px solid #d5dde5;border-top-color:var(--blue);border-radius:50%;animation:sp .85s linear infinite}
-.chip.loading::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent 0 30%,var(--cyan) 45% 65%,transparent 80%);background-size:200% 100%;animation:loadline 1.2s ease-in-out infinite}
+.chip.loading{position:relative;display:inline-flex;align-items:center;gap:6px;overflow:hidden;background:#fffdf8;border-color:#eadfca;color:#6c6a5e}
+.chip.loading::before{content:"🌱";width:15px;height:15px;flex:0 0 15px;display:grid;place-items:center;font-size:13px;line-height:15px;transform-origin:bottom center;animation:sprout 1.15s ease-in-out infinite}
+.chip.loading::after{content:"";position:absolute;left:9px;right:9px;bottom:1px;height:2px;border-radius:2px;background:radial-gradient(circle,var(--yel) 0 1.5px,transparent 1.8px) 0 0/8px 2px;animation:fireflies 1.4s ease-in-out infinite}
+@keyframes sprout{0%,100%{transform:rotate(-7deg) translateY(1px)}50%{transform:rotate(8deg) translateY(-1px)}}
+@keyframes fireflies{0%,100%{opacity:.35;transform:translateX(-2px)}50%{opacity:1;transform:translateX(2px)}}
 @keyframes loadline{from{background-position:100% 0}to{background-position:-100% 0}}
 .chip.live{color:#1b7f6b;border-color:#bfe3d8}.chip.demo{background:var(--org);border-color:var(--org);color:#fff;font-size:13px;padding:4px 14px}.chip.err{background:#d64545;border-color:#d64545;color:#fff;font-size:12px}
 #btns{position:fixed;right:6px;bottom:calc(6px + var(--sh,0px));z-index:5;flex-direction:column}#btns.row{flex-direction:row}#btns.grid{display:grid!important;grid-template-columns:44px 44px}

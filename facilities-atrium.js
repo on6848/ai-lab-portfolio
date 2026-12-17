@@ -32,6 +32,7 @@ export function makeTreeBench(THREE, opts = {}) {
   const crown = K.grp(group, 0, 0, 0);
   [[0, 2.35, 0, 0.8, 'leaf'], [0.45, 2.0, 0.2, 0.55, 'leafD'], [-0.4, 2.1, -0.25, 0.6, 'leafD'], [0.1, 2.85, -0.1, 0.55, 'leaf'], [-0.2, 2.6, 0.4, 0.45, 'leaf']]
     .forEach(([x, y, z, r, k]) => K.ico(crown, k, r, x, y, z));
+  crown.traverse(o => { if (o.isMesh) o.userData.dyn = true; });
   let t = Math.random() * 10;
   return { ...facility(group, 'tree_bench', ATRIUM_TYPES.tree_bench, { update(dt) { t += dt; crown.rotation.z = Math.sin(t * 0.7) * 0.012; crown.rotation.x = Math.cos(t * 0.55) * 0.01; } }) };
 }
@@ -44,7 +45,7 @@ export function makeCoffeeStand(THREE, opts = {}) {
   for (let i = 0; i < 3; i++) K.cyl(group, 'white', 0.035, 0.03, 0.08, -0.45 + i * 0.09, 0.55, 0.12, 8);   // カップ
   K.cyl(group, 'yellow', 0.1, 0.12, 0.08, -0.15, 0.55, -0.1, 8);   // お菓子の器
   // 湯気：use のときだけ 3 秒出す
-  const steam = [...Array(3)].map((_, i) => { const m = K.ico(group, 'white', 0.035, 0.36, 0.95, 0.05); m.material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }); m.userData.p = i / 3; return m; });
+  const steam = [...Array(3)].map((_, i) => { const m = K.ico(group, 'white', 0.035, 0.36, 0.95, 0.05); m.material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }); m.userData.p = i / 3; m.userData.dyn = true; return m; });
   let left = 0;
   const fac = facility(group, 'coffee_stand', ATRIUM_TYPES.coffee_stand, {
     use() { left = 3; },

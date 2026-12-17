@@ -8,6 +8,8 @@
 // 姿勢：idle・walk（浮いて滑る）・type（PC の操作）・bow（お辞儀）・wave（手振りの代わりに左右に揺れる）・give（入館証を前へ浮かべて渡す）
 //       tidy（書類をそろえる）・phone（受話器を横に浮かべる）・doze（居眠り）・surprise（呼び鈴に驚く）・happy（歓迎）
 // update(dt, speed)：speed は移動の速さ（m/s）。walk のときは速さに合わせて前に傾き、上下の揺れを速める。足は無いので滑らない。
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
 export function makeDot(THREE, opts = {}) {
   const COL = { cloud: 0x5ea8ef, cloudL: 0x8cc4f7, screen: 0x172033, eye: 0xbff4ff, card: 0xffffff, cardB: 0x2f7de1, paper: 0xfffdf6, phone: 0x2a3441, key: 0xe9eef4, ...opts.colors };
   const mats = {}, GLOW = { eye: 0.9 }, SOFT = { cloud: 1, cloudL: 1 };
@@ -15,6 +17,22 @@ export function makeDot(THREE, opts = {}) {
   const mesh = (par, geo, k, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) => { const m = new THREE.Mesh(geo, mat(k)); m.position.set(...p); m.rotation.set(...r); m.scale.set(...s); m.castShadow = true; par.add(m); return m; };
   const grp = (par, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; };
   const ico = (r, d = 2) => new THREE.IcosahedronGeometry(r, d), bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const bake = g => {
+    const bag = new Map();
+    for (const m of [...g.children]) {
+      if (!m.isMesh || m.userData.dyn) continue;
+      m.updateMatrix();
+      const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      q.deleteAttribute('uv'); q.applyMatrix4(m.matrix);
+      let e = bag.get(m.material);
+      if (!e) bag.set(m.material, e = []);
+      e.push(q); g.remove(m);
+    }
+    for (const [material, geometries] of bag) {
+      const merged = new THREE.Mesh(mergeGeometries(geometries), material);
+      merged.castShadow = true; g.add(merged);
+    }
+  };
 
   const group = new THREE.Group(); group.name = 'dot';
   const inner = grp(group);
@@ -23,7 +41,7 @@ export function makeDot(THREE, opts = {}) {
   // ---- 雲：中心のふくらみと、花びら状に並ぶ 7 つのふくらみ（前後は少し薄い）----
   mesh(cloud, ico(0.27), 'cloud', [0, 0, 0], [0, 0, 0], [1, 0.95, 0.74]);
   const lobes = [];
-  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + 0.22, rr = 0.225; lobes.push({ m: mesh(cloud, ico(0.13 + (i % 2) * 0.012), i % 3 ? 'cloud' : 'cloudL', [Math.cos(a) * rr, Math.sin(a) * rr * 0.92, -0.01], [0, 0, a], [1, 1, 0.76]), ph: i * 0.9 }); }
+  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + 0.22, rr = 0.225, m = mesh(cloud, ico(0.13 + (i % 2) * 0.012), i % 3 ? 'cloud' : 'cloudL', [Math.cos(a) * rr, Math.sin(a) * rr * 0.92, -0.01], [0, 0, a], [1, 1, 0.76]); m.userData.dyn = true; lobes.push({ m, ph: i * 0.9 }); }
   mesh(cloud, ico(0.1), 'cloudL', [-0.08, 0.13, 0.06], [0, 0, 0], [1, 0.8, 0.7]);   // 上の明るいふくらみ
   // 表示面（暗い角丸の板）と目
   const scr = grp(cloud, 0, 0, 0.18);
@@ -46,6 +64,7 @@ export function makeDot(THREE, opts = {}) {
   const keys = grp(items, 0, -0.33, 0.3); mesh(keys, bx(0.24, 0.015, 0.09), 'key', [0, 0, 0], [0.35, 0, 0]);
   const zz = grp(items, 0.28, 0.32, 0); for (let i = 0; i < 2; i++) mesh(zz, bx(0.05 - i * 0.012, 0.01, 0.01), 'eye', [i * 0.05, i * 0.06, 0]);   // 居眠りの印（小さな横線 2 本）
   for (const g of [card, docs, phone, keys, zz]) g.visible = false;
+  for (const g of [cloud, scr, ...Object.values(FACES), card, docs, phone, keys, zz]) bake(g);
 
   // ---- 姿勢 ----
   let pose = opts.pose || 'idle', time = 0, since = 1e9, blend = 0.25, first = true, spd = 0, wob = 0;
