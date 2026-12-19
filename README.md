@@ -1,5 +1,7 @@
 # AIラボ（3D）
 
+![画面](og.png)
+
 AIが働く研究所を、リアルタイムの稼働状況とともに眺める3Dサイトです。
 
 **公開サイト:** https://on6848.github.io/ai-lab-portfolio/
