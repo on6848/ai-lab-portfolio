@@ -21,6 +21,23 @@ AI のエージェントの稼働状況を、3D の研究所の中の研究員�
 
 ## 使った技術
 
+```mermaid
+flowchart LR
+  subgraph repo["GitHub"]
+    src["JavaScript（ES Modules）<br>JSON の定義"] --> act["GitHub Actions"] --> pages["GitHub Pages"]
+  end
+  cdn["jsDelivr（CDN）<br>Three.js 0.170.0"]
+  subgraph pc["作者の PC（このリポジトリに含まない）"]
+    api["公開 API<br>Python"]
+  end
+  subgraph br["ブラウザ"]
+    app["画面・経路探索<br>JavaScript"] --> gl["3D の描画<br>Three.js"]
+  end
+  pages --> app
+  cdn --> gl
+  api -- "稼働状況・チャット・天気" --> app
+```
+
 | 技術 | 用途 |
 |---|---|
 | JavaScript（ES Modules） | 画面・3D の描画・経路探索（ビルドの工程なし） |
