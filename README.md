@@ -5,7 +5,7 @@ AI のエージェントの稼働状況を、3D の研究所の中の研究員�
 **公開ページとリンク**
 
 <!-- readme-links:start -->
-- サイト：[https://on6848.github.io/ai-lab-portfolio/](https://on6848.github.io/ai-lab-portfolio/)
+- サイト：[AI ラボ（3D）](https://on6848.github.io/ai-lab-portfolio/)
 <!-- readme-links:end -->
 
 **公開サイト：** https://on6848.github.io/ai-lab-portfolio/
