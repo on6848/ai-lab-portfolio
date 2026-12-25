@@ -28,7 +28,7 @@ const isPend = x => x.type === 'decision' && x.status !== 'done' && !(x.decided 
 const OUTSIDE = new Set(['lob', 'plaza']), hhmm = d => d.toTimeString().slice(0, 5);
 function recepInfo() { const inside = chars.filter(c => !c.dying && !c.hidden && !c.role.decor && !c.role.recep && !OUTSIDE.has(zoneOf(c.root.position.x, c.root.position.z))).length;
   let w = 0; if (LASTSB) { for (const a of AGS) if ((LASTSB.permanent?.[a.id] ?? LASTSB.permanent?.[(a.legacy_ids || [])[0]])?.state === 'working') w++; } else for (const a of AGS) if (team[a.id]?.real) w++;
-  const run = LASTSB ? (LASTSB.agents || []).filter(a => a.state === 'starting' || a.state === 'running').length : [...subs.values()].filter(c => c.stage !== 'leaving').length;
+  const run = LASTSB ? (LASTSB.agents || []).filter(a => a.state === 'starting' || a.state === 'running').length : [...subs.values()].filter(c => c.real).length;
   return { inside, w, run, pend: PUB ? null : state.tasks.filter(isPend).length, queue: RQ.length, direct: RC.direct, skip: RC.skipOut, log: RLOG.slice(0, 5),
     depts: ROOMS.filter(r => !r.outdoor && !OUTSIDE.has(r.id) && r.id !== 'hall').map(r => ZONES[r.id].name), now: hhmm(new Date()) }; }
 function drawMon() { const g = RCP.mctx; if (!g) return; const I = recepInfo(), F = s => `${s}px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif`;
