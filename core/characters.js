@@ -310,7 +310,7 @@ function spawnSub(sv, seated) {
   else { RC.direct++; place(ch, seat.x, seat.z, seat.y, seat.rot, true); ch.mode = 'sit'; ch.act = sv.state === 'unknown' ? 'idle' : workAct(sv); ch.steps = []; }   // 受付の列がいっぱい・古い開始：演出を省いて席から始める（数だけ案内に出す）
   return ch; }
 function leaveSub(ch, how) {   // done：書類を親に届けて退館。fail：赤い印を出して退館。quiet：席を譲る。入館の途中なら、席に着いてから退館する
-  if (ch.stage === 'enter') { ch.pendingLeave = how; return; }
+  if (ch.stage === 'enter') { ch.pendingLeave = how; ch.real = false; return; }
   let sp; const gone = { fn: c => { abortVisit(c); c.dying = true; S.remove(c.root); chars.splice(chars.indexOf(c), 1); subs.delete(c.sv.id); markers.get(c)?.remove(); markers.delete(c); } };
   const out = XQ.length >= QMAX ? [{ fn: () => RC.skipOut++ }] : exitSteps();   // 退館の待ちがいっぱい：演出を省いて消す（startExit と同じ上限）   // 退館の待ちがいっぱい：演出を省いて消す
   ch.stage = 'leaving'; ch.real = false; ch.mark = how === 'fail' ? 'fail' : null; ch.cur = null; ch.kind = 'job'; ch.departingSeat = ch.seat;
@@ -364,7 +364,7 @@ function reconcileSubs(list) {   // 実際の状態から、表示を計算し�
   for (const [id, ch] of subs) { if (ch.stage === 'leaving') continue; const sv = byId.get(id) || { ...ch.sv, state: 'done' }; ch.sv = sv;
     if (sv.state === 'done') leaveSub(ch, 'done'); else if (sv.state === 'failed') leaveSub(ch, 'fail');
     else if (sv.state === 'unknown') { ch.real = false; ch.mark = 'unk'; if (ch.stage === 'work') ch.act = 'idle'; }
-    else { if (ch.mark === 'unk') { ch.mark = null; if (ch.stage === 'work') ch.act = workAct(sv); } ch.real = true; } }
+    else { if (ch.mark === 'unk') { ch.mark = null; if (ch.stage === 'work') ch.act = workAct(sv); } ch.real = true; ch.pendingLeave = null; } }
   const live = list.filter(a => a.state === 'starting' || a.state === 'running'), unk = list.filter(a => a.state === 'unknown' && now - a.updated < 3600);
   for (const a of [...live, ...unk]) { if (subs.has(a.id)) continue;
     if (!SUB.seats.some(s => !s.used) && a.state !== 'unknown') { const ev = [...subs.values()].find(c => c.sv.state === 'unknown' && c.stage === 'work'); if (ev) leaveSub(ev, 'quiet'); }
