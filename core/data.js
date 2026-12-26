@@ -73,12 +73,14 @@ function markSleeping() {
   agentsAvailable = false; CHIP.run = 0; CHIP.unk = 0;
   if (wasAvailable) {
     state.act = {};
+    if (LASTSB) { LASTSB = null; reconcileSubs([]); }   // 最後の応答を破棄し、サブエージェントを退館させる。一度も応答を受けていないときは、再読み込みの直後の扱いを保つため呼ばない
     for (const a of AGS) {
       const ch = team[a.id];
       if (ch?.lifeManaged) { releaseRest(ch); ch.lifeManaged = false; ch.lifeKey = null; ch.lifeNote = null; }
       prevN[a.id] = 0;
     }
     apply();
+    if (cardFn) renderCard();
   }
   const e = $('sb'); e.textContent = 'AIの稼働はおやすみ中（PCに接続できません）'; e.classList.remove('old');
   refreshChip();
