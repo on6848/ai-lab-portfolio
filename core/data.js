@@ -10,6 +10,8 @@ import { ZONES, EAST } from './building.js';
 import { report } from './incident.js';   // 通信できない間の、3D の中の出来事
 import { applyTopics } from './aides.js';   // 秘書（Duet・Muse）と dots の、作業の区分ごとの動き
 import { applyBg } from './machines.js';   // バックグラウンドのタスクの機械と、使用中のツールの札
+import './courier.js';                      // 道具を届けるドローン
+import { applyClones } from './clones.js';   // 同時に進めている会話ごとの、所長の分身（bg.sessions が無い間は出ない）
 import { applySteps } from './steps.js';   // いまの作業の手順（概要）の欄
 import { linksAgents } from './links.js';   // 部屋どうしをつなぐ仕掛け（気送管・光の導管）
 import './visits.js';                       // 道具カウンターへの来訪
@@ -117,12 +119,12 @@ async function pollAgents() {
     if (STATIC && d.stale) { markSleeping(true); return; }
     if (STATIC) { agentsAvailable = true; refreshChip(); report(true); }
     renderSB(d);
-    applyBg(d.bg, team.claude); applySteps(d.stale ? null : d.bg, d.now); linksAgents(d);
+    applyBg(d.bg, team.claude); applySteps(d.stale ? null : d.bg, d.now); applyClones(d.stale ? null : d.bg?.sessions); linksAgents(d);
     applyTopics(d.stale ? null : d.permanent, d.now);   // 秘書と dots：作業の区分ごとの動き
     if (D.sec) D.sec.real = d.permanent?.dot?.state === 'working';   // 受付の秘書（dots）の作業中の印
     for (const k of ['duet', 'muse', 'dot']) EAST.plan(k, d.permanent?.[k]?.plan, d.permanent?.[k]?.plan_total);   // 定期タスクの板（秘書室）
-    { const da = d.permanent?.muse?.done_at, ch = team.muse; if (ch && typeof da === 'number' && da !== ch.doneSeen) { ch.doneSeen = da; if ((d.now ?? Date.now() / 1000) - da < 60) ch.cheerUntil = Date.now() + 5000; } }   // 達成（状態「終了」）：60 秒以内のものを 1 回だけ演出する
-    { const L = d.permanent?.night?.shift?.last, ch = team.night; if (ch && typeof L?.at === 'number' && L.at !== ch.doneSeen) { ch.doneSeen = L.at; if ((d.now ?? Date.now() / 1000) - L.at < 120) { ch.sayText = `${L.n} 件、終えました`; ch.sayUntil = Date.now() + 20000; } } }   // 夜勤さん：勤務を終えた直後（120 秒以内）に、終えた件数（実測）を 1 回だけ話す
+    { const da = d.permanent?.muse?.done_at, ch = team.muse; if (ch && da !== ch.doneSeen) { const was = ch.doneSeen; ch.doneSeen = da ?? null; if (was !== undefined && typeof da === 'number' && (d.now ?? Date.now() / 1000) - da < 60) ch.cheerUntil = Date.now() + 5000; } }   // 達成（状態「終了」）：60 秒以内のものを 1 回だけ演出する
+    { const L = d.permanent?.night?.shift?.last, ch = team.night; if (ch && (L?.at ?? null) !== ch.doneSeen) { const was = ch.doneSeen; ch.doneSeen = L?.at ?? null; if (was !== undefined && typeof L?.at === 'number' && (d.now ?? Date.now() / 1000) - L.at < 120) { ch.sayText = `${L.n} 件、終えました`; ch.sayUntil = Date.now() + 20000; } } }   // 夜勤さん：勤務を終えた直後（120 秒以内）に、終えた件数（実測）を 1 回だけ話す
     if (d.stale) return;   // 古い値のときは、新しい作業や待機への切り替えを始めない。次の新しい応答で通常に戻る
     if (PUB) { state.act = Object.fromEntries(AGS.filter(a => (d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]])?.state === 'working').map(a => [a.id, { working: true, items: [{ kind: '作業中', work_room: d.permanent?.[a.id]?.work_room, topic: d.permanent?.[a.id]?.topic }] }])); apply(); }   // 公開版は、/api/agents の状態だけで作業中を決める
     for (const a of AGS) updateRest(team[a.id], a, d);

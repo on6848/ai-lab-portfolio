@@ -2,7 +2,7 @@
 //   演技：手順の種類ごとに違う道具を目の前に出し、カメラのほうを向いて使う。次の手順を考えている間は、頭の上で 3 つの玉が回る。
 //   棚：終わった手順は、その道具の小さな模型になって後ろの棚（building.js の lead.plan）へ飛び、新しい順に左上から並ぶ。8 個を超えた古い物は消える。
 // 値は /api/agents の bg.steps（bg_tasks.py が会話の記録から作る）。使うのは種類と時刻だけなので、公開版も同じ動きになる。文字の説明は、棚を押したときのカードだけに出す。
-// 演技は、所長が持ち場（棚の横）で作業中の間だけ。会議室では演じない。「動きを減らす」設定では、姿勢と道具だけを示し、動かさない。
+// 演技は、所長が持ち場（棚の横）か会議室で作業中の間だけ。「動きを減らす」設定では、姿勢と道具だけを示し、動かさない。
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PUB } from './config.js';
@@ -86,14 +86,21 @@ if (shelf) (function loop() { const t = performance.now();
   requestAnimationFrame(loop); })();
 { const q = EQP.find(e => e.id === 'plan'); if (q) { q.name = '作業の手順の棚'; q.note = () => list.length ? 'Opus が終えた手順の道具が、新しい順に左上から並ぶ。いまの手順（新しい順）：' + [...list].reverse().map((s, i) => `${i + 1}. ${(!PUB && s.desc) || LABEL[s.kind] || LABEL.other}${s.on ? '（実行中）' : ''}`).join('　') : 'Opus が終えた手順の道具が、新しい順に並ぶ。いまは作業をしていない。'; } }
 // ---- 毎コマ（scene.js が、所長の姿勢を決めた後に呼ぶ）----
+// 道具（MCP）：手元に無ければ、モノレールで届くのを待ってから使う（courier.js）。最後に使ってから 45 秒は手元にある
+const KEEP = 45000, tool = { until: 0, asked: 0 };
+function toolReady(ch) { const n = performance.now(); if (n < tool.until) return true; if (tool.asked && n - tool.asked < 90000) return false; tool.asked = n;
+  const got = () => { tool.until = performance.now() + KEEP; tool.asked = 0; }, p = ch.root.position; if (lab.deliverTool) lab.deliverTool(p.x, p.y, p.z, got); else got(); return n < tool.until; }
+const SHOW = 6;   // 会議中は、手順を 1 つ演じるのは 6 秒まで。あとは相談の身振りに戻る
 lab.stepPose = (ch, t, dt) => {
-  const on = ch.act === 'point' && ch.real && !ch.walking && !ch.hidden && list.length > 0 && !!shelf && Math.hypot(ch.root.position.x - shelf.position.x, ch.root.position.z - shelf.position.z) < 2.3, tt = CALM ? 1.1 : t; holder ??= sub(ch.root); holder.visible = on; if (!on) { J = null; return; }
-  if (queue.length && (!cur || t - clock > HOLD)) { cur = queue.shift(); clock = t; } else if (!queue.length && cur !== 'think' && !onNow && t - clock > HOLD) { cur = 'think'; clock = t; } cur ??= 'think';   // 結果を受け取った後、次の手順までは考えている
+  const p0 = ch.root.position, meet = ch.workRoom === 'meet' && (ch.act === 'point' || ch.act === 'meet'); let on = !lab.split && ch.real && !ch.walking && !ch.hidden && list.length > 0 && !!shelf && (meet || ch.act === 'point' && Math.hypot(p0.x - shelf.position.x, p0.z - shelf.position.z) < 2.3); const tt = CALM ? 1.1 : t; holder ??= sub(ch.root);
+  if (on) { if (queue.length && (!cur || t - clock > HOLD)) { if (queue[0] !== 'mcp' || toolReady(ch)) { cur = queue.shift(); clock = t; if (cur === 'mcp') tool.until = performance.now() + KEEP; } else if (cur !== 'wait') { cur = 'wait'; clock = t; } }   // 道具が届くまでは、砂時計を見て待つ
+    else if (!queue.length && cur !== 'think' && !onNow && t - clock > HOLD) { cur = 'think'; clock = t; } cur ??= 'think'; }   // 結果を受け取った後、次の手順までは考えている
+  if (meet && (cur === 'think' || t - clock > SHOW && !queue.length)) on = false; holder.visible = on; if (!on) { J = null; return; }
   const A = ACT[cur], pr = props[cur] ??= (() => { const g = sub(holder); return { g, upd: TOOL[cur](g) }; })(); for (const k in props) props[k].g.visible = k === cur;
   holder.position.set(...A.at); const pop = CALM ? 1 : min(1, (t - clock) / 0.35); pr.g.scale.setScalar(max(0.01, pop * (1 + 0.25 * sin(pop * PI)))); pr.upd(tt);
   const r = ch.r, w = A.p(tt), T = [w.L[0], w.L[1], w.R[0], w.R[1], w.hx ?? 0, w.hy ?? 0, w.by ?? 0, w.bz ?? 0], k = min(1, dt * 14);
   J ??= [r.armL.rotation.x, r.armL.rotation.z, r.armR.rotation.x, r.armR.rotation.z, r.head.rotation.x, r.head.rotation.y, r.body.position.y, r.body.rotation.z]; T.forEach((v, i) => J[i] += (v - J[i]) * k);
   [r.armL.rotation.x, r.armL.rotation.z, r.armR.rotation.x, r.armR.rotation.z, r.head.rotation.x, r.head.rotation.y, r.body.position.y, r.body.rotation.z] = J; if (r.ptr) r.ptr.visible = false;
   const p = ch.root.position; ch.faceTo = { x: p.x + 1, z: p.z + 1 }; ch.faceUntil = t + 0.5; };   // カメラのほうを向く
-export const stepState = () => ({ cur, queue: [...queue], shelf: minis.map(m => [m.id, m.i, !!m.from]), n: list.length });
-export { TOOL, fuse, sub, bx, cy, sp };   // aides.js も同じ部品で道具を作る
+export const stepState = () => ({ cur, shown: !!holder?.visible, tool: performance.now() < tool.until, asked: !!tool.asked, queue: [...queue], shelf: minis.map(m => [m.id, m.i, !!m.from]), n: list.length });
+export { TOOL, ACT, LABEL, fuse, sub, bx, cy, sp };   // aides.js も同じ部品で道具を作る

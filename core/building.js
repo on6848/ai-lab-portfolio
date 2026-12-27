@@ -767,7 +767,7 @@ const monoStops = (L, doors, reach = 1.6) => { const out = []; for (const [x, z]
 const monoSpeed = (L, stops, s, v, slow = 0.4, win = 1.6) => { let d = 1e9; for (const q of stops) { const e = Math.abs(((s - q) % L.len + L.len * 1.5) % L.len - L.len / 2); if (e < d) d = e; }   // 最も近い戸口までの距離
   const k = Math.min(1, d / win); return v * (slow + (1 - slow) * k * k * (3 - 2 * k)); };   // 戸口の前で slow 倍まで落とし、win m 離れると元の速さ
 // mono-calc:end
-const MONO = { s: 0, t: null, tick() { } };
+const MONO = { s: 0, t: null, v: 0, goal: null, tick() { } };   // goal：道具の配達（courier.js）で止まる位置。null なら、いつもの周回
 if (LAY.monorail?.loop?.length > 2) { const CF = LAY.monorail, Lp = monoLoop(CF.loop), h = CF.h ?? 3.05, V = CF.speed ?? 2.4, onLoop = new Set(Lp.P.map(p => roomAt(p[0], p[1])?.id));
   const stops = monoStops(Lp, DOORS.filter(d => onLoop.has(d.a) !== onLoop.has(d.b) && !RM[onLoop.has(d.a) ? d.b : d.a].circulation).map(d => [d.x, d.z]));   // 通路に面した部屋の戸口
   const RC = 0x8fa0b3, segs = [];   // レール：0.5 m ごとの短い箱を 1 つの形にまとめる
@@ -785,8 +785,10 @@ if (LAY.monorail?.loop?.length > 2) { const CF = LAY.monorail, Lp = monoLoop(CF.
   const cars = Array.from({ length: Math.max(1, Math.min(3, CF.cars ?? 3)) }, (_, i) => { const m = new THREE.Mesh(mergeGeometries([cb(0.18, 0.1, 0.5, 0, 0.05, 0, 0x2e3640), cb(0.04, 0.3, 0.04, 0, -0.15, 0.24, 0x2e3640), cb(0.04, 0.3, 0.04, 0, -0.15, -0.24, 0x2e3640),
       cb(0.5, 0.06, 0.8, 0, -0.33, 0, 0xffffff), cb(0.04, 0.12, 0.8, 0.25, -0.26, 0, RIM[i % 3]), cb(0.04, 0.12, 0.8, -0.25, -0.26, 0, RIM[i % 3]), cb(0.28, 0.22, 0.28, 0, -0.19, 0.19, CARGO[i % 3][0]), cb(0.24, 0.16, 0.26, 0.02, -0.22, -0.2, CARGO[i % 3][1]),
       ...(i ? [] : [cb(0.12, 0.06, 0.04, 0, -0.3, 0.42, 0xffd866)])]), cmat); m.userData.dyn = 1; m.castShadow = true; S.add(m); return m; });
-  MONO.tick = t => { const dt = MONO.t === null ? 0 : Math.max(0, Math.min(0.1, t - MONO.t)); MONO.t = t; MONO.s = (MONO.s + monoSpeed(Lp, stops, MONO.s, V) * dt) % Lp.len;
+  MONO.tick = t => { const dt = MONO.t === null ? 0 : Math.max(0, Math.min(0.1, t - MONO.t)); MONO.t = t; const left = MONO.goal === null ? 0 : ((MONO.goal - MONO.s) % Lp.len + Lp.len) % Lp.len, max = MONO.goal === null ? monoSpeed(Lp, stops, MONO.s, V) : left < 0.03 || left > Lp.len - 0.3 ? 0 : Math.min(8, Math.sqrt(12 * left) + 0.15);   // 配達中は最高 8 m/s。止まる位置の手前で減速する
+    MONO.v = Math.min(max, MONO.v + 8 * dt); MONO.s = (MONO.s + (MONO.goal === null ? MONO.v * dt : Math.min(left, MONO.v * dt))) % Lp.len; MONO.there = MONO.goal !== null && max === 0; MONO.job?.(dt);
     cars.forEach((m, i) => { const [x, z, hd] = monoAt(Lp, MONO.s - i * 1.0); m.position.set(x, h, z); m.rotation.y = hd; }); };
+  MONO.cars = cars; MONO.near = (x, z) => { let bi = 0, bd = 1e9; Lp.P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; bi = i; } }); return bi * Lp.step; };
   MONO.tick(0); MONO.loop = Lp; MONO.stops = stops; }
 
 // 担当ごとの書類の山（忙しさ）を置く小さな台。位置は SP.pile と同じ

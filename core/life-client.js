@@ -4,7 +4,7 @@ import './characters.js';   // 評価の順番を元の 1 ファイルと同じ�
 import * as NAV from '../nav.js';
 import { DEMO, SHEET, AGS, NW, ROOMS, LAY } from './config.js';
 import { fyAt } from './building.js';
-import { DEFB, bodyOf, zoneOf, ENT, place, setWant, RQ, QMAX, entrySteps, visitFresh, startEntry, startExit, RESV, releaseRest, assignRest } from './movement.js';
+import { DEFB, bodyOf, zoneOf, route, ENT, place, setWant, RQ, QMAX, entrySteps, visitFresh, startEntry, startExit, RESV, releaseRest, assignRest } from './movement.js';
 import { E, chars, team, SP } from './characters.js';
 import { state, idleWant } from './data.js?v=chatfix-1';
 import { OUTSIDE } from './ui.js?v=chatfix-1';
@@ -71,20 +71,20 @@ function roomSpot(place, slot, room, body = DEFB) { const r = ROOMS.find(q => q.
   const a = (h % 360) * Math.PI / 180, rad = Math.min(r.w, r.d) * 0.25, x = r.x + r.w / 2 + Math.sin(a) * rad + ((slot % 3) - 1) * 0.8, z = r.z + r.d / 2 + Math.cos(a) * rad + Math.floor(slot / 3) * 0.8;
   const q = NAV.nearestFree(NW, x, z, body, { room }, 3); return q && { x: q[0], z: q[1], rot: Math.atan2(r.x + r.w / 2 - q[0], r.z + r.d / 2 - q[1]), mode: 'stand', place, slot, room }; }
 function applyLife(snapshot) { linksLife(snapshot);
-  if (!snapshot?.characters || snapshot.snapshot_age > 30) return;
+  if (!snapshot?.characters || snapshot.snapshot_age > 30) return; const busy = AGS.map(a => team[a.id]).filter(ch => ch && !ch.lifeSeen && (ch.working || ch.real));   // 作業中に読み込んだ人：作業の後は、持ち場から歩いて移る
   state.life = snapshot;
   for (const a of AGS) {
     const ch = team[a.id], c = snapshot.characters[a.id]; if (!ch || !c || ch.working || ch.real || ch.errand || c.real_state === 'working') continue;   // errand：道具カウンターへの来訪の途中（visits.js）
     ch.life = c;
     // コーヒーカップは、マシンの前に着いてから出す。画面の歩きがサーバーの見積もりより遅いとき、歩いている途中にカップが現れない
     if (c.activity === 'coffee' && (ch.walking || !ch.rest || Math.hypot(ch.root.position.x - ch.rest.x, ch.root.position.z - ch.rest.z) > 0.6)) ch.life = { ...c, props: (c.props || []).filter(p => p.id !== 'coffee_cup') };
-    const outside = c.activity === 'off_site' || c.to === 'street' && snapshot.now >= c.arrive_at;
+    const outside = c.activity === 'off_site' || c.to === 'street' && (!ch.lifeSeen || ch.hidden || snapshot.now >= c.arrive_at);   // 読み込んだときに帰る途中だった人は、もう帰った扱いにする（同じ退館を繰り返さない）
     if (outside) {
       if (ch.lifeKey === c.event_id && (ch.hidden || ch.visit)) continue;
       const first = !ch.lifeSeen; ch.lifeSeen = true; ch.lifeManaged = true; ch.lifeKey = c.event_id;
       releaseRest(ch); ch.want = null;
       const hide = k => { k.hidden = true; k.root.visible = false; k.steps = []; k.cur = null; k.visit = null; };
-      if (first) hide(ch); else if (!ch.visit) startExit(ch, { then: [{ fn: hide }] });
+      if (first || ch.hidden) hide(ch); else if (!ch.visit) startExit(ch, { then: [{ fn: hide }] });
       continue;
     }
     let target = lifeTarget(c, snapshot.now);
@@ -128,16 +128,18 @@ function applyLife(snapshot) { linksLife(snapshot);
     const safe = target.use ? NAV.contactSegOk(NW, target.x, target.z, target.x, target.z, b, target.use.furn) : NAV.pointOk(NW, target.x, target.z, b);
     // 再読み込み時に移動中なら、出発点から歩き直さない。保存された
     // from/to と時刻から現在の途中位置を復元し、残りだけを歩かせる。
-    const moving = first && c.arrive_at > c.started_at && snapshot.now < c.arrive_at;
+    let resumed = false; const moving = first && c.arrive_at > c.started_at && snapshot.now < c.arrive_at;
     if (moving) {
       const origin = lifePlacePoint(c, c.from, 0);
       const u = origin && Math.max(0, Math.min(1, (snapshot.now - c.started_at) / (c.arrive_at - c.started_at)));
-      if (origin && Number.isFinite(u)) {
-        const x = origin.x + (target.x - origin.x) * u, z = origin.z + (target.z - origin.z) * u;
-        if (NAV.pointOk(NW, x, z, b)) place(ch, x, z, fyAt(x, z), origin.rot, false);
+      if (origin && Number.isFinite(u) && OUTSIDE.has(zoneOf(origin.x, origin.z)) === OUTSIDE.has(target.room || zoneOf(target.x, target.z))) {   // ゲートをまたぐ移動は、着いた扱いにする。同じ側なら、経路に沿った途中の位置から残りだけを歩く
+        const pts = [[origin.x, origin.z], ...route(origin.x, origin.z, target.x, target.z, ch)], len = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])); let left = u * len.reduce((a, l) => a + l, 0), i = 0; while (i < len.length - 1 && left > len[i]) left -= len[i++];
+        const f = len[i] ? Math.min(1, left / len[i]) : 0, x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, z = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+        if (NAV.pointOk(NW, x, z, b)) { place(ch, x, z, fyAt(x, z), origin.rot, false); resumed = true; }
       }
     }
-    const restored = first && !moving && snapshot.now >= c.arrive_at && !occupied && safe;
+    const restored = first && !resumed && !occupied && safe;
+    if (first && !resumed && !restored) { const q = NAV.nearestFree(NW, target.x, target.z, b, { room: target.room || zoneOf(target.x, target.z) }, 3); if (q) place(ch, q[0], q[1], fyAt(q[0], q[1]), target.rot, false); }   // 席がふさがっている：同じ部屋の空いた所に置く（持ち場から歩き直さない）
     if (restored) {
       place(ch, target.x, target.z, fyAt(target.x, target.z), target.rot, target.mode === 'sit');
       ch.mode = target.mode; ch.act = act; ch.cur = null; ch.steps = []; ch.kind = 'plan';
@@ -145,6 +147,7 @@ function applyLife(snapshot) { linksLife(snapshot);
     setWant(ch, target.x, target.z, fyAt(target.x, target.z), target.rot, target.mode, act, target.use);
     if (restored) ch.applied = ch.want;
   }
+  for (const ch of busy) ch.lifeSeen = true;
 }
 async function pollLife() {
   try { const r = await apiFetch('/api/life', { cache: 'no-store' }); if (r.ok) { const d = await r.json(); d._recv = Date.now() / 1000; applyLife(d); } } catch (_) { }

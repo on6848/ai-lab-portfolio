@@ -371,7 +371,8 @@ function busyOf(id) { const doing = state.tasks.filter(t => t.status === 'doing'
 const idleSpot = ch => { if (ch.rest) { const r = ch.rest; setWant(ch, r.x, r.z, 0, r.rot, r.mode, 'idle', r.use); return; } const u = SP[ch.key].use; if (u) return setWant(ch, u.x, u.z, 0, u.rot, 'sit', 'idle', u); const s = SP[ch.key].idle; setWant(ch, s[0], s[1], 0, s[2], 'stand', 'idle'); };
 function goStage(ch, i) { const g = ch.stages[i]; ch.stg = g; ch.si = i; ch.stT = null; if (g.use) return setWant(ch, g.use.x, g.use.z, 0, g.use.rot, 'sit', g.act, g.use);   // use：椅子に座って行う作業（夜勤さんの机）
   setWant(ch, g.at[0], g.at[1], 0, g.at[2], 'stand', g.act); }
-function spawnSub(sv, seated) {
+function spawnSub(sv, seated) {   // seated：再読み込みの直後の復元。ほかは必ず前庭から受付・ゲートを通る。列が満員なら null を返し、次の応答で入り直す（席に突然現れない）
+  if (!seated && RQ.length >= QMAX) return null;
   const seat = SUB.seats.find(s => !s.used && !chars.some(c => !c.dying && !c.hidden && Math.hypot(c.root.position.x - s.x, c.root.position.z - s.z) < bodyOf(c).r + BODY.sub.r + 0.05)); if (!seat) return null;
   const ch = subChar(sv);
   Object.assign(ch, { seat, kind: 'job', stage: 'work', real: sv.state !== 'unknown', mark: sv.state === 'unknown' ? 'unk' : null }); seat.used = ch; subs.set(sv.id, ch);
@@ -380,13 +381,13 @@ function spawnSub(sv, seated) {
     { fn: c => { c.act = 'carry'; c.r.doc.visible = true; c.handAt = null; if (!sp.away) hand(sp.ch, c); }, wait: 0.9 },
     { fn: c => { c.steps.unshift({ path: [[seat.x, seat.z]], use: seat.use, face: seat.rot }); } },
     { fn: c => { c.mode = 'sit'; c.act = c.sv.state === 'unknown' ? 'idle' : workAct(c.sv); c.r.doc.visible = false; c.stage = 'work'; if (c.pendingLeave) leaveSub(c, c.pendingLeave); }, wait: 0.2 }];   // 前庭 → 受付 → ゲート → 親の席 → 書類を受け取る → 作業台
-  if (startEntry(ch, { startedAt: sv.t0, eventId: sv.id, then })) ch.stage = 'enter';
-  else { RC.direct++; place(ch, seat.x, seat.z, seat.y, seat.rot, true); ch.mode = 'sit'; ch.act = sv.state === 'unknown' ? 'idle' : workAct(sv); ch.steps = []; }   // 受付の列がいっぱい・古い開始：演出を省いて席から始める（数だけ案内に出す）
+  if (startEntry(ch, { eventId: sv.id, then })) ch.stage = 'enter';
+  else { RC.direct++; place(ch, seat.x, seat.z, seat.y, seat.rot, true); ch.mode = 'sit'; ch.act = sv.state === 'unknown' ? 'idle' : workAct(sv); ch.steps = []; }
   return ch; }
 function leaveSub(ch, how) {   // done：書類を親に届けて退館。fail：赤い印を出して退館。quiet：席を譲る。入館の途中なら、席に着いてから退館する
   if (ch.stage === 'enter') { ch.pendingLeave = how; ch.real = false; return; }
   let sp; const gone = { fn: c => { abortVisit(c); c.dying = true; S.remove(c.root); chars.splice(chars.indexOf(c), 1); subs.delete(c.sv.id); markers.get(c)?.remove(); markers.delete(c); } };
-  const out = XQ.length >= QMAX ? [{ fn: () => RC.skipOut++ }] : exitSteps();   // 退館の待ちがいっぱい：演出を省いて消す（startExit と同じ上限）   // 退館の待ちがいっぱい：演出を省いて消す
+  const out = [{ until: () => XQ.length < QMAX }, ...exitSteps()];   // 退館の列がいっぱいなら、空くまで待ってからゲートへ向かう（突然消えない）
   ch.stage = 'leaving'; ch.real = false; ch.mark = how === 'fail' ? 'fail' : null; ch.cur = null; ch.kind = 'job'; ch.departingSeat = ch.seat;
   ch.steps = how === 'done' ? [{ fn: c => { c.mode = 'stand'; c.act = 'carry'; c.r.doc.visible = true; sp = parentSpot(c.sv, c); c.steps.unshift({ path: route(c.root.position.x, c.root.position.z, sp.x, sp.z), face: sp.face, near: 1.3 }); } }, { fn: c => { c.act = 'give'; c.handAt = null; if (!sp.away) hand(sp.ch, c); }, wait: 0.7 },
       { fn: c => { c.r.doc.visible = false; c.act = 'idle'; } }, ...out, gone]
@@ -413,7 +414,7 @@ if (ROLES.dotsec) { const c = makeChar('dotsec', { role: ROLES.dotsec, build: ()
 const WKEY = 'lab.welcomed', today = () => new Date().toLocaleDateString('sv-SE');
 function welcome(id) { const c = team[id], a = AGB[id]; if (!a) return false; let seen = []; try { seen = JSON.parse(localStorage[WKEY] || '[]'); } catch (e) { } if (!seen.includes(id)) { seen.push(id); try { localStorage[WKEY] = JSON.stringify(seen); } catch (e) { } }
   RLOG.unshift({ t: Date.now(), kind: '歓迎', label: a.name }); sfx('chime'); dotCue([['happy', 2.4], ['wave', 1.4]]);
-  if (!c || c.working || c.rest || c.visit || c.kind === 'job' || RQ.length >= QMAX - 1) return false;   // 作業中・休憩中・移動中の担当は動かさない（dot だけが歓迎する）
+  if (!c || c.hidden || c.working || c.rest || c.visit || c.kind === 'job' || RQ.length >= QMAX - 1) return false;   // 作業中・休憩中・移動中の担当は動かさない（dot だけが歓迎する）
   c.kind = 'job'; c.cur = null; c.applied = null; c.badge = true; c.restPlaced = true; c.steps = [...exitSteps(false), ...entrySteps(c, false)]; rcLog(c, 'welcome'); return true; }
 function welcomeCheck() { if (SHEET || DEMO) return; let seen = []; try { seen = JSON.parse(localStorage[WKEY] || '[]'); } catch (e) { }
   AGS.filter(a => a.registered_on === today() && !seen.includes(a.id)).forEach((a, i) => setTimeout(() => welcome(a.id), 4000 + i * 30000)); }

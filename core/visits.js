@@ -3,6 +3,7 @@
 // 立ち位置は layout.json の mcp_visit.spots（3 か所。同じ位置に 2 体は立たない）。作業中・打合せ中の研究員は、実際の呼び出しの本人を除いて動かさない。公開版も同じ動き（使う値は道具の種類と時刻のみ）。
 import { LAY, AGS } from './config.js';
 import { EAST } from './building.js';
+import { lab } from './state.js';
 import { setWant } from './movement.js';
 import { team, idleSpot, goStage } from './characters.js';
 
@@ -16,9 +17,9 @@ function start(ch, clerk, kind, ret) {   // kind：take（受け取る）・put�
 function finish(ch) { const e = ch.errand; if (!e) return; e.s.by = null; ch.errand = null; if (ch.bubbleText === '？') ch.bubbleText = ''; if (ch.r.doc && e.kind !== 'take') ch.r.doc.visible = false;
   ch.applied = null; ch.lifeKey = null; if (ch.working && ch.stages.length) goStage(ch, ch.si || 0); else if (ch.rest || LAY.stations?.[ch.key]) idleSpot(ch); }
 function tick() { const now = Date.now(), clerks = (EAST.clerks || []).filter(c => c.row);
-  // 実際の呼び出し：前に見た時刻より新しく、直近 5 分以内のもの。読み込みの直後は 2 分以内のもののみ
+  // 実際の呼び出し：前に見た時刻より新しく、直近 5 分以内のもの。読み込む前の呼び出しは再生しない。手順の欄から先に届けた分（lab.toolAt）は重ねない
   for (const c of clerks) { const k = c.row.name, last = c.row.last; if (!last || seen[k] === last) continue; const age = now - Date.parse(last), isNew = seen[k] !== undefined || !first; seen[k] = last;
-    if (age < (isNew ? 300000 : 120000) && queue.length < 3) queue.push(c); }
+    if (isNew && age < 300000 && now - (lab.toolAt || 0) > 90000 && queue.length < 3) queue.push(c); }
   if (EAST.mcp) first = false;
   if (queue.length && free(team.claude) && start(team.claude, queue[0], queue[0].kind === 'lens' ? 'ask' : 'take', true)) queue.shift();
   // 呼び出しが無い時間：手の空いた研究員が 1 人、返却か質問に来る
