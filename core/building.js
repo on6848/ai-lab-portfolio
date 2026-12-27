@@ -389,12 +389,12 @@ const gateGlass = new THREE.MeshLambertMaterial({ color: 0xcfeefb, transparent: 
   box(2.6, 0.66, 0.36, mix(ac, 0xffffff, 0.55), 0, 0, -0.25, cg, { r: 0.03 }); box(2.6, 0.04, 0.38, C.desk, 0, 0.66, -0.25, cg, { cast: false }); blob(0, 0, 0, 3.2, 1.4, cg, 0.8);
   const pc = grp(-0.8, 0.7, -0.27, cg); pc.rotation.y = 2.0; box(0.06, 0.1, 0.05, C.leg, 0, 0, 0, pc); box(0.46, 0.3, 0.035, C.ink, 0, 0.08, 0, pc, { r: 0.015 }); RCP.scr = screen(0.4, 0.24, pc, 0, 0.23, 0.02);   // dot 専用の PC
   box(0.3, 0.015, 0.1, 0xffffff, -0.5, 0.7, -0.15, cg, { cast: false });
-  for (let i = 0; i < 3; i++) box(0.3, 0.02, 0.22, i % 2 ? 0xeaf3fb : C.paper, 0.2, 0.7 + i * 0.022, -0.25, cg, { cast: false });   // 書類
-  box(0.16, 0.06, 0.1, C.blue, -0.15, 0.7, -0.32, cg, { cast: false });   // 入館証の箱
+  for (let i = 0; i < 3; i++) box(0.3, 0.02, 0.22, i % 2 ? 0xeaf3fb : C.paper, 0.25, 0.7 + i * 0.022, -0.25, cg, { cast: false });   // 書類
+  box(0.16, 0.06, 0.1, C.blue, 0.0, 0.7, -0.32, cg, { cast: false });   // 入館証の箱
   box(0.2, 0.05, 0.16, 0x39435a, 0.8, 0.7, -0.25, cg); box(0.2, 0.05, 0.06, 0x2a3441, 0.8, 0.75, -0.3, cg, { cast: false });   // 受付の電話
   cyl(0.07, 0.08, 0.025, 10, 0x8a6f3c, 0.95, 0.95, 0.25, cg); { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), M(0xd8b24a)); bl.position.set(0.95, 0.975, 0.25); bl.castShadow = true; cg.add(bl); }   // 呼び鈴
-  { const g = gF('lob.dotchair'); cyl(0.05, 0.08, 0.14, 8, C.leg, 0, 0, 0, g); cyl(0.26, 0.26, 0.08, 14, mix(ac, 0xffffff, 0.4), 0, 0.14, 0, g); }   // dot 専用の椅子（浮いた雲が上にとどまるクッション）
-  const CT = FR['lob.counter']; eq('rcpt', '受付のカウンター', 'lob', CT.x - 1.3, CT.x + 1.3, 0, 1.0, CT.z - 0.43, CT.z + 0.42, '受付担当 dot（演出専用）の PC・椅子・電話。入館する研究員は、ここで挨拶してから入館ゲートへ進む。');
+  for (const R of FT('lob.dotchair')) { const g = gF(R.id); cyl(0.05, 0.08, 0.14, 8, C.leg, 0, 0, 0, g); cyl(0.26, 0.26, 0.08, 14, mix(ac, 0xffffff, 0.4), 0, 0.14, 0, g); }   // dot 専用の椅子（浮いた雲が上にとどまるクッション）
+  const CT = FR['lob.counter']; eq('rcpt', '受付のカウンター', 'lob', CT.x - 1.3, CT.x + 1.3, 0, 1.0, CT.z - 0.43, CT.z + 0.42, '受付（dots・青）の PC・椅子・電話。入館する研究員は、ここで挨拶してから入館ゲートへ進む。');
   eq('bell', '受付の呼び鈴', 'lob', CT.x + 0.75, CT.x + 1.15, 0.9, 1.15, CT.z + 0.05, CT.z + 0.45, 'タップすると鳴る（効果音が ON のとき）。dot が気づいて手を振る。演出だけで、記録はしない。');
   // 館内の案内モニター（canvas に描いた文字。1 秒ごとに描き直す）
   const mg = gF('lob.mon'); box(0.08, 1.05, 0.08, C.leg, 0, 0, 0, mg); box(0.5, 0.05, 0.3, C.leg, 0, 0, 0, mg); box(1.12, 0.72, 0.06, C.ink, 0, 1.05, 0, mg, { r: 0.02 });
@@ -711,6 +711,7 @@ const PLANB = {}; EAST.plan = (who, p, total) => PLANB[who]?.(p, total);
   sofaR('muse.sofa', ac); plantR('muse.plant'); rug(r.x + r.w / 2, r.z + r.d / 2 - 0.6, r.w - 2.2, r.d - 4.6, ac);
   const R = FX('muse.table'), g = gF('muse.table'); cyl(R.r, R.r, 0.06, 16, 0xffffff, 0, 0.36, 0, g); cyl(0.05, 0.16, 0.36, 8, ac, 0, 0, 0, g); blob(0, 0, 0, R.r * 2.6, R.r * 2.6, g, 0.8); cup(g, 0.12, 0.42, 0.08, C.yel);
   // 家具（2026-12-27）：机、書類のキャビネット（上に星の置物）、クッションの丸椅子 2 つ、ソファのクッション、フロアランプ
+  desk('emuse', 'sec.desk'); eqF('sec.desk', '秘書（dots・白）の机', 'emuse', '白い dots が、メール・予定・就活などの秘書の仕事をする机。');
   desk('emuse', 'muse.desk'); lampR('muse.lamp');
   { const g = gF('muse.cabinet'); box(0.5, 1.0, 0.9, 0xf6f6f4, 0, 0, 0, g, { r: 0.04 }); for (let q = 0; q < 3; q++) box(0.02, 0.26, 0.8, mix(ac, 0xffffff, 0.55), -0.25, 0.08 + q * 0.31, 0, g, { cast: false });
     const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? 0.07 : 0.16; st[i ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); }

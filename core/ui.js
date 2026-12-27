@@ -42,8 +42,7 @@ function drawMon() { const g = RCP.mctx; if (!g) return; const I = recepInfo(), 
   if (!I.log.length) { g.fillStyle = '#9fb3c8'; g.fillText('まだない', 16, 184); }
   g.fillStyle = '#9fb3c8'; g.font = F('15'); g.fillText(('部門：' + I.depts.join('・')).slice(0, 36), 16, 302); RCP.mtex.needsUpdate = true; }
 function recepCard() { const I = recepInfo(), pf = PROF?.dot || {}, o = DOTREG?.look?.origin;
-  const pd = LASTSB?.permanent?.dot, tp = pd?.topic, st = pd?.state === 'working' ? '作業中' + (tp ? `（${esc(tp)}）` : '') : '待機';   // 稼働状況は dots の自己申告（スプレッドシート）
-  return `<h3>秘書（dots）</h3><div class="row"><span class="tag">${st}</span><span class="k">受付の秘書。来訪の案内は自動の演出</span></div>` + planRow('dot')
+  return `<h3>受付（dots・青）</h3><div class="row"><span class="tag">自動の演出</span><span class="k">来訪の案内・各部署への電話・予定の確認</span></div>`
     + (pf.catch ? `<div class="row">${esc(pf.catch)}</div>` : '') + (pf.say ? `<div class="row"><span class="k">口ぐせ</span> ${esc(pf.say)}</div>` : '')
     + `<div class="row"><span class="k">在館人数</span> ${I.inside} 人（入館ゲートの内側にいるキャラクター）</div><div class="row"><span class="k">稼働中の研究員</span> ${I.w} 人<span class="k">　サブエージェント実行中</span> ${I.run} 件</div>`
     + (I.pend != null ? `<div class="row"><span class="k">判断待ち</span> ${I.pend} 件</div>` : '')
@@ -51,6 +50,8 @@ function recepCard() { const I = recepInfo(), pf = PROF?.dot || {}, o = DOTREG?.
     + `<div class="row"><span class="k">最近の入退館</span><br>${I.log.length ? I.log.map(e => `${hhmm(new Date(e.t))} ${esc(e.kind)}　${esc(e.label)}`).join('<br>') : 'まだない'}</div>`
     + `<div class="row"><span class="k">部門案内</span> ${esc(I.depts.join('・'))}</div><div class="row"><span class="k">現在の時刻</span> ${I.now}</div>`
     + (o ? `<div class="row"><span class="k">由来</span> ${esc(o)}</div>` : ''); }
+function secCard() { const pd = LASTSB?.permanent?.dot, tp = pd?.topic, st = pd?.state === 'working' ? '作業中' + (tp ? `（${esc(tp)}）` : '') : '待機';   // 稼働状況は dots の自己申告（スプレッドシート）
+  return `<h3>秘書（dots・白）</h3><div class="row"><span class="tag">${st}</span><span class="k">メール・予定・就活などの秘書の仕事</span></div>` + planRow('dot'); }
 function showRecep(box) { setCard(recepCard, 'dot'); focusOn(box || new THREE.Box3().setFromObject(D.ch.root), box ? undefined : D.ch, MOB() && box ? 2.4 : undefined); }
 function ringBell() { sfx('bell'); dotCue([['surprise', 0.8], ['wave', 1.6]], null); }
 // 所属研究員の顔写真：3D の模型を正面から 1 回だけ描いて画像にする（模型を直せば写真も変わる。画像のファイルは持たない）
@@ -178,7 +179,7 @@ const bgRow = k => { if (k !== 'claude') return ''; const b = LASTSB?.bg, ts = b
   return (b?.tool ? `<div class="row"><span class="k">使用中のツール</span> ${esc(TLK[b.tool.kind] || TLK.other)}${!PUB && b.tool.name ? `（${esc(b.tool.name)}）` : ''}</div>` : '')
     + (ts.length ? `<div class="row"><span class="k">バックグラウンド</span> ${ts.length} 件<br>${ts.slice(0, 8).map(t => `${BGK[t.kind] || ''} ${el(t)}${!PUB && t.desc ? '：' + esc(t.desc) : ''}`).join('<br>')}</div>` : ''); };
 function showCard(c) {
-  const k = c.key; if (c.role.recep) return showRecep();
+  const k = c.key; if (k === 'dotsec') { setCard(secCard, k); return focusOn(new THREE.Box3().setFromObject(c.root), c); } if (c.role.recep) return showRecep();
   if (PUB) { const a = c.sub ? SUBREG : c.role.a, tp = c.sub ? null : actOf(k)?.items?.[0]?.topic, st = LASTSB?.permanent?.[k]?.state === 'unknown' && k === 'night' ? '不明' : c.real ? '作業中' + (tp ? `（${tp}）` : '') : a?.readiness === 'not_configured' && a?.life?.while_offline ? '未接続（演出として生活中）' : c.rest ? '休憩' : '待機', o = a?.look?.origin;   // 公開版：名前・部署・状態・由来だけ
     setCard(() => `<h3>${esc(c.role.label)}</h3><div class="row"><span class="tag">${st}</span></div>` + (a?.dept ? `<div class="row"><span class="k">部署</span> ${esc(a.dept)}</div>` : '') + (c.sub ? '' : shiftRow(k) + planRow(k) + bgRow(k)) + (o ? `<div class="row"><span class="k">由来</span> ${esc(o)}</div>` : ''), c.key); return focusOn(new THREE.Box3().setFromObject(c.root), c); }
   if (c.sub) { setCard(() => { const sv = c.sv, par = sv.depth > 1 && subs.get(sv.parent) ? `サブエージェント「${subs.get(sv.parent).sv.description}」` : sv.owner === 'codex' ? 'Codex' : 'Claude（所長）', now = Date.now() / 1000;

@@ -7,6 +7,7 @@ import { Q, PUB, STATIC, DEMO, SHEET, $, REG, AGS, AGID, AGB, PLACE, fatigueOf, 
 import { simT, printerKick } from './scene.js';
 import { pollBoard } from './roundb.js';
 import { ZONES, EAST } from './building.js';
+import { report } from './incident.js';   // 通信できない間の、3D の中の出来事
 import { applyTopics } from './aides.js';   // 秘書（Duet・Muse）と dots の、作業の区分ごとの動き
 import { applyBg } from './machines.js';   // バックグラウンドのタスクの機械と、使用中のツールの札
 import { applySteps } from './steps.js';   // いまの作業の手順（概要）の欄
@@ -83,7 +84,8 @@ function refreshChip() {
   }
   if (!REG && !DEMO && !SHEET) return setMode('err', '担当の登録表を取得できない（担当は描かない）'); if (msgOk == null || DEMO || SHEET) return; if (!msgOk) return setMode('err', '接続できない（実データを取得できていない）');
   const sh = [...subs.values()].filter(c => c.stage !== 'leaving' && c.sv.state !== 'unknown').length; setMode('live', `実データ（サブエージェント実行中 ${CHIP.run}${overflow ? `、うち表示 ${sh}` : ''}${CHIP.unk ? `、不明 ${CHIP.unk}` : ''}）`); }
-function markSleeping() {
+function markSleeping(old) {
+  report(false, old);
   const wasAvailable = agentsAvailable !== false; applySteps(null); applyTopics(null);
   agentsAvailable = false; CHIP.run = 0; CHIP.unk = 0;
   if (wasAvailable) {
@@ -112,12 +114,12 @@ async function poll() {
 }
 async function pollAgents() {
   try { const r = await apiFetch('/api/agents', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json();
-    if (STATIC && d.stale) { markSleeping(); return; }
-    if (STATIC) { agentsAvailable = true; refreshChip(); }
+    if (STATIC && d.stale) { markSleeping(true); return; }
+    if (STATIC) { agentsAvailable = true; refreshChip(); report(true); }
     renderSB(d);
     applyBg(d.bg, team.claude); applySteps(d.stale ? null : d.bg, d.now); linksAgents(d);
     applyTopics(d.stale ? null : d.permanent, d.now);   // 秘書と dots：作業の区分ごとの動き
-    if (D.ch) D.ch.real = d.permanent?.dot?.state === 'working';   // 受付の秘書（dots）の作業中の印
+    if (D.sec) D.sec.real = d.permanent?.dot?.state === 'working';   // 受付の秘書（dots）の作業中の印
     for (const k of ['duet', 'muse', 'dot']) EAST.plan(k, d.permanent?.[k]?.plan, d.permanent?.[k]?.plan_total);   // 定期タスクの板（秘書室）
     { const da = d.permanent?.muse?.done_at, ch = team.muse; if (ch && typeof da === 'number' && da !== ch.doneSeen) { ch.doneSeen = da; if ((d.now ?? Date.now() / 1000) - da < 60) ch.cheerUntil = Date.now() + 5000; } }   // 達成（状態「終了」）：60 秒以内のものを 1 回だけ演出する
     { const L = d.permanent?.night?.shift?.last, ch = team.night; if (ch && typeof L?.at === 'number' && L.at !== ch.doneSeen) { ch.doneSeen = L.at; if ((d.now ?? Date.now() / 1000) - L.at < 120) { ch.sayText = `${L.n} 件、終えました`; ch.sayUntil = Date.now() + 20000; } } }   // 夜勤さん：勤務を終えた直後（120 秒以内）に、終えた件数（実測）を 1 回だけ話す

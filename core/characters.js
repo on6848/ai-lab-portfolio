@@ -28,7 +28,7 @@ const E = (o, k, v, kk) => { o[k] += (v - o[k]) * kk; };
 const ROLES = {};
 for (const a of AGS) ROLES[a.id] = { label: `${a.name}${a.service ? '（' + a.service.split('（')[0] + '）' : ''}`, job: a.role, home: PLACE_ROOM[a.place] ?? a.place, acc: hexOf(a.color), sc: a.look?.size ?? 1, a };
 ROLES.human = { label: PUB ? '研究者' : '研究者（人）', job: '判断・方針', home: 'lead', sc: 0.98 };
-const DOTREG = DECOR.find(d => d.id === 'dot'); if (DOTREG) ROLES.dot = { label: '秘書（dots）', job: '受付の秘書', sc: 1, acc: 0x5ea8ef, recep: true };   // 受付の秘書。来訪の案内は自動の演出。稼働状況は data.js が /api/agents の permanent.dot から入れる
+const DOTREG = DECOR.find(d => d.id === 'dot'); if (DOTREG) { ROLES.dot = { label: '受付（dots・青）', job: '来訪の案内', sc: 1, acc: 0x5ea8ef, recep: true }; ROLES.dotsec = { label: '秘書（dots・白）', job: 'メール・予定・就活の秘書', sc: 1, acc: 0xc3ccd8, recep: true }; }   // 青：受付（自動の演出）。白：秘書。白の稼働状況は data.js が /api/agents の permanent.dot（dots の自己申告）から入れる
 
 function rig() { const root = new THREE.Group(), body = grp(0, 0, 0, root), head = grp(0, 0.5, 0, body), armL = grp(-0.3, 0.6, 0, body), armR = grp(0.3, 0.6, 0, body), hold = grp(0, 0.5, 0.42, body);
   const sh = blob(0, 0, 0, 0.9, 0.9, root); return { root, body, head, armL, armR, legs: [], hold, sh, sig: grp(0, 0, 0, body) }; }
@@ -394,20 +394,21 @@ function leaveSub(ch, how) {   // done：書類を親に届けて退館。fail�
 // ---- dot（受付・演出専用）：来館者への挨拶・見送り・呼び鈴への反応を優先し、それ以外は PC・書類・電話・居眠りを繰り返す ----
 const D = { ch: null, cues: [], cur: null, idle: null, last: 0 };
 function dotCue(list, tgt) { if (!D.ch) return; D.cues = list.map(([p, d]) => ({ p, d, tgt })); D.cur = null; D.last = simT; }
-const DOT_PC = -1.13;   // dot から PC を向く角度
+const DOT_PC = -1.13;   // 受付の席から PC を向く角度
 function tickDot(t) { const c = D.ch; if (!c) return;
   if (!D.cur || t > D.cur.until) { D.cur = null; const n = D.cues.shift(); if (n) D.cur = { ...n, until: t + n.d }; }
   let p, face = 0;
   if (D.cur) { p = D.cur.p; const q = D.cur.tgt?.root?.position; if (q) face = Math.atan2(q.x - c.root.position.x, q.z - c.root.position.z); D.last = t; }
-  else if (lab.dotTopic?.()) { p = lab.dotTopic(); D.last = t; }   // 作業の区分ごとの動き（aides.js）
-  else if (t - D.last > 90) p = 'doze';   // 来館者が 90 秒いないと居眠りする
-  else { if (!D.idle || t > D.idle.until) D.idle = { p: ['type', 'type', 'tidy', 'phone', 'idle'][Math.floor(Math.random() * 5)], until: t + 6 + Math.random() * 8 }; p = D.idle.p; if (p === 'type') face = DOT_PC; }
-  c.dpose = p; c.ry = face; setScreen(RCP.scr, p === 'type', 0x5ea8ef, t); }
-function buildDot() { const r = rig();
-  if (DM?.makeDot) { const h = DM.makeDot(THREE); r.root.add(h.group); r.dot = h; } else { P(r.head, new THREE.IcosahedronGeometry(0.3, 1), 0x5ea8ef, 0, 0.35, 0); RB(0.3, 0.3, 0.25, 0xeef5fc, 0, 0.15, 0, r.body); }
+  else if (t - D.last > 90 && (h => h >= 23 || h < 7)(new Date().getHours())) p = 'doze';   // 夜に、来館者が 90 秒いないと居眠りする
+  else { if (!D.idle || t > D.idle.until) D.idle = { p: ['type', 'phone', 'plan', 'type', 'phone', 'tidy'][Math.floor(Math.random() * 6)], until: t + 8 + Math.random() * 8 }; p = D.idle.p; if (p === 'type') face = DOT_PC; }   // 受付の仕事：PC・各部署への電話・予定の確認・書類（演出）
+  lab.deskAct = p === 'phone' ? '電話' : p === 'plan' ? '予定確認' : null; c.dpose = p === 'plan' ? 'idle' : p; c.ry = face; setScreen(RCP.scr, p === 'type', 0x5ea8ef, t);
+  const s = D.sec; if (s) { const q = lab.dotTopic?.(); if (!q && (!D.sidle || t > D.sidle.until)) D.sidle = { p: ['type', 'tidy', 'idle'][Math.floor(Math.random() * 3)], until: t + 8 + Math.random() * 10 }; s.dpose = q || D.sidle.p; s.ry = 0; } }   // 秘書（白）：作業の区分ごとの動き（aides.js）。待機中は PC と書類
+function buildDot(colors) { const r = rig();
+  if (DM?.makeDot) { const h = DM.makeDot(THREE, colors ? { colors } : undefined); r.root.add(h.group); r.dot = h; } else { P(r.head, new THREE.IcosahedronGeometry(0.3, 1), 0x5ea8ef, 0, 0.35, 0); RB(0.3, 0.3, 0.25, 0xeef5fc, 0, 0.15, 0, r.body); }
   r.top = 1; r.fw = 0.62; return r; }
 function updDot(ch, t, dt) { const d = ch.r.dot; if (d) { d.setPose(ch.walking ? 'walk' : ch.dpose || 'idle', 0.2); d.update(dt, ch.v || 0); } }
 if (ROLES.dot) { const c = makeChar('dot', { role: ROLES.dot, build: buildDot, scale: 1.15, sty: { upd: updDot } }); { const u = NW.uses['reception#0']; place(c, u.x, u.z, 0, u.rot, true); c.mode = 'sit'; c.seat = { use: u }; } c.task = '受付'; D.ch = c; if (SHEET) c.root.visible = false; }
+if (ROLES.dotsec) { const c = makeChar('dotsec', { role: ROLES.dotsec, build: () => buildDot({ cloud: 0xeef1f6, cloudL: 0xffffff }), scale: 1.15, sty: { upd: updDot } }), u = NW.uses['secretary_desk#0']; if (u) { place(c, u.x, u.z, 0, u.rot, true); c.mode = 'sit'; c.seat = { use: u }; } else c.root.visible = false; c.task = '秘書'; D.sec = c; if (SHEET) c.root.visible = false; }   // 秘書（白）
 // ---- 新しい研究員の歓迎：agents.json の registered_on が今日で、この端末でまだ見ていない担当。入館証を受け取って入り直す ----
 const WKEY = 'lab.welcomed', today = () => new Date().toLocaleDateString('sv-SE');
 function welcome(id) { const c = team[id], a = AGB[id]; if (!a) return false; let seen = []; try { seen = JSON.parse(localStorage[WKEY] || '[]'); } catch (e) { } if (!seen.includes(id)) { seen.push(id); try { localStorage[WKEY] = JSON.stringify(seen); } catch (e) { } }

@@ -1,7 +1,9 @@
-// lab/core/aides.js：秘書（Duet・Muse）と受付の dots が、作業の区分（duet_activity.py の TOPICS）ごとに違う道具と動きで演じる（2026-12-27）。
+// lab/core/aides.js：秘書（Duet・Muse・白い dots）が、作業の区分（duet_activity.py の TOPICS）ごとに違う道具と動きで演じる（2026-12-27）。
 // 値は /api/agents の permanent[id]。作業中は topic、作業を終えた直後は did（区分と、終えたのを見つけた時刻）を使う。1 件の作業は 1 分前後で終わるため、終えた後も SHOW 秒は演じる。
 import * as THREE from 'three';
 import { lab } from './state.js';
+import { S } from './scene.js';
+import { RM } from './config.js';
 import { TOOL, fuse, sub, bx, cy, sp } from './steps.js';
 const { sin, cos, abs, min, max, PI, floor } = Math, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, SHOW = 45, IDS = ['duet', 'muse', 'dot'];
 const WH = 0xfbfaf5, INK = 0x2a3340, GOLD = 0xe3b23c, RED = 0xe5484d, BLUE = 0x5b8def;
@@ -21,6 +23,10 @@ const PROP = {
     return t => { const u = (t * 0.2) % 1, i = min(14, floor(u * 18)); M.position.set(-0.24 + (i % 5) * 0.12, 0.7 - floor(i / 5) * 0.105, 0.04); D.forEach((d, k) => d.scale.setScalar(i === [2, 6, 13][k] ? 1.7 + 0.4 * sin(t * 12) : 1)); pg.visible = u > 0.84; pg.rotation.x = -PI * 0.95 * max(0, 1 - (u - 0.84) / 0.13); }; },
   情報収集(g) { const w = TOOL.web(g), l = sub(g); fuse(l, [new THREE.TorusGeometry(0.17, 0.03, 8, 18), INK], [new THREE.CylinderGeometry(0.15, 0.15, 0.015, 18).rotateX(PI / 2), 0xcdeffb], [cy(0.03, 0.035, 0.26), 0xb98a55, 0.2, -0.2, 0, 0, 0, 0.785]); const N = [0, 1, 2].map(i => fuse(g, [bx(0.2, 0.26, 0.02), WH], [bx(0.14, 0.07, 0.025), [BLUE, GOLD, 0x6cd0a0][i], 0, 0.06, 0], [bx(0.14, 0.018, 0.025), 0x9aa6b6, 0, -0.02, 0], [bx(0.1, 0.018, 0.025), 0x9aa6b6, -0.02, -0.07, 0]));   // 地球儀と虫眼鏡：記事のカードが浮かび上がる
     return t => { w(t); l.position.set(0.24 * sin(t * 1.3), 0.6 + 0.14 * sin(t * 2.1), 0.42); N.forEach((n, i) => { const u = (t * 0.28 + i / 3) % 1, a = -0.9 + i * 0.9; n.position.set(sin(a) * (0.35 + u * 0.35), 0.6 + u * 0.65, 0.05); n.rotation.y = a * 0.3; n.scale.setScalar(max(0.01, min(1, u * 5, (1 - u) * 5))); }); }; },
+  電話(g, far) {   // 受付から各部署への電話：受話器が揺れ、音の輪が広がる。far は、かけた先の部屋で鳴る電話
+    fuse(g, [bx(0.5, 0.12, 0.38), 0x2f4a7a, 0, 0.06, 0], [bx(0.3, 0.03, 0.22), WH, 0, 0.13, 0.04], ...[...Array(9).keys()].map(i => [bx(0.05, 0.03, 0.04), 0x9aa6b6, -0.08 + (i % 3) * 0.08, 0.15, -0.03 + floor(i / 3) * 0.065]));
+    const h = sub(g, 0, 0.34, 0); fuse(h, [bx(0.44, 0.08, 0.1), 0x5ea8ef, 0, 0.05, 0], [bx(0.13, 0.13, 0.14), 0x5ea8ef, -0.18, -0.02, 0], [bx(0.13, 0.13, 0.14), 0x5ea8ef, 0.18, -0.02, 0]); const W = [0, 1, 2].map(() => fuse(g, [new THREE.TorusGeometry(0.3, 0.018, 6, 24), GOLD]));
+    return t => { const ring = far ? 1 : max(0, sin(t * 2.2)); h.rotation.z = 0.16 * sin(t * 34) * ring; h.position.y = 0.34 + 0.03 * ring; W.forEach((w, i) => { const u = (t * 0.9 + i / 3) % 1; w.position.set(0, 0.36, 0); w.scale.setScalar(0.5 + u * 1.3); w.visible = u < 0.85; }); }; },
   なし(g) { return TOOL.command(g, true); } };   // 区分の無い作業：パソコン
 // 両手の動き：[左腕 x, z, 右腕 x, z, 頭 x, y, 体の高さ, 体の傾き]
 const HAND = {
@@ -32,18 +38,20 @@ const HAND = {
   なし: t => [-1.25 + 0.25 * sin(t * 11), 0.1, -1.25 + 0.25 * sin(t * 11 + 2), -0.1, 0.12, 0, 0, 0] };
 export const DOTPOSE = { 研究: 'type', 就活: 'tidy', メール確認: 'happy', 予定確認: 'phone', 情報収集: 'wave', なし: 'type' };   // dots は手が無いので、雲の体の動きで表す
 lab.dotTopic = () => { const p = topicNow('dot'); return p && DOTPOSE[p]; };
-const AT = { duet: [0, 0.02, 0.98, 1.2], muse: [0, 0.02, 0.92, 1.1], dot: [0.72, 0.62, 0.1, 0.8] };   // 道具の位置（体から見た x, y, z）と大きさ。dots はカウンターの上の空中に浮かべる
+const AT = { duet: [0, 0.02, 0.98, 1.2], muse: [0, 0.02, 0.92, 1.1], dot: [0.74, 0.62, 0.12, 0.95], dotsec: [-0.78, 0.55, 0.15, 1] };   // 道具の位置（体から見た x, y, z）と大きさ。dots の 2 人は、自分の横の空中に浮かべる
+const CALL = { rooms: ['lead', 'rev', 'dev', 'lit', 'ana', 'qa', 'vlm'], n: 0 };   // 受付の電話の相手の部署。演出であり、実際の連絡ではない
 const now = {}, seen = {}, st = {};
 export function applyTopics(perm, t = Date.now() / 1000) { const T = Date.now();
   for (const k of IDS) { const v = perm?.[k], d = v?.did; if (d && typeof d.at === 'number' && d.at !== seen[k]) { seen[k] = d.at; if (t - d.at < SHOW) now[k] = { p: PROP[d.topic] ? d.topic : 'なし', until: T + SHOW * 1000 }; }
     if (v?.state === 'working') now[k] = { p: PROP[v.topic] ? v.topic : 'なし', until: T + 15000 }; if (!perm) delete now[k]; } }
 export const topicNow = k => now[k] && now[k].until > Date.now() ? now[k].p : null;
 lab.topicPose = (ch, t, dt) => {
-  if (!IDS.includes(ch.key)) return; const k = ch.key, p = topicNow(k), s = st[k] ??= { props: {}, w: 0, J: null }, r = ch.r, on = !!p && !ch.walking && !ch.hidden && !ch.lie && !((ch.cheerUntil || 0) > Date.now()) && !r.doc?.visible;
-  if (p && p !== s.p) { s.p = p; s.t0 = t; } if (!s.p) return; if (!on) { s.w = max(0, s.w - dt * 4); if (s.h) s.h.visible = s.w > 0; s.J = null; if (!s.w) { s.t0 = t; return; } } else s.w = min(1, s.w + dt * 3);
+  const k = ch.key; if (!AT[k]) return; const dot = k === 'dot' || k === 'dotsec', p = k === 'dot' ? lab.deskAct : topicNow(k === 'dotsec' ? 'dot' : k), s = st[k] ??= { props: {}, w: 0, J: null }, r = ch.r, on = !!p && !ch.walking && !ch.hidden && !ch.lie && !((ch.cheerUntil || 0) > Date.now()) && !r.doc?.visible;
+  if (p && p !== s.p) { s.p = p; s.t0 = t; } if (!s.p) return; if (!on) { s.w = max(0, s.w - dt * 4); if (s.h) s.h.visible = s.w > 0; s.J = null; if (k === 'dot' && CALL.g) { CALL.g.visible = false; CALL.on = false; } if (!s.w) { s.t0 = t; return; } } else s.w = min(1, s.w + dt * 3);
   s.h ??= sub(ch.root); s.h.visible = true; const A = AT[k], P = s.props[s.p] ??= (() => { const g = sub(s.h); return { g, upd: PROP[s.p](g) }; })(); for (const q in s.props) s.props[q].g.visible = q === s.p;
-  const slow = k === 'muse' ? 0.75 : 1, tt = CALM ? 1.3 : (t - s.t0) * slow; s.h.position.set(A[0], A[1] + (k === 'dot' ? 0.06 * sin(t * 1.8) : 0), A[2]); s.h.scale.setScalar(max(0.01, A[3] * s.w * (1 + 0.2 * sin(s.w * PI)))); P.upd(tt);
-  if (!on || k === 'dot' || !r.armL) return; const w = HAND[s.p](tt), sit = ch.mode === 'sit'; if (k === 'muse') { w[6] = 0.05 * abs(sin(t * 3)); w[7] += 0.05 * sin(t * 1.5); }   // Muse：ゆっくり、弾みながら
+  const slow = k === 'muse' ? 0.75 : 1, tt = CALM ? 1.3 : (t - s.t0) * slow; s.h.position.set(A[0], A[1] + (dot ? 0.06 * sin(t * 1.8) : 0), A[2]); s.h.scale.setScalar(max(0.01, A[3] * s.w * (1 + 0.2 * sin(s.w * PI)))); P.upd(tt);
+  if (k === 'dot') { const c = on && s.p === '電話'; if (c && !CALL.on) { const m = RM[CALL.rooms[CALL.n++ % CALL.rooms.length]]; CALL.g ??= (() => { const g = sub(S); CALL.upd = PROP.電話(g, true); g.scale.setScalar(1.3); return g; })(); CALL.g.position.set(m.x + m.w / 2, m.floor_h + 1.5, m.z + m.d / 2); } CALL.on = c; lab.callAt = c ? CALL.g.position : null; if (CALL.g) { CALL.g.visible = c; if (c) CALL.upd(tt); } }   // かけた先の部屋で電話が鳴る
+  if (!on || dot || !r.armL) return; const w = HAND[s.p](tt), sit = ch.mode === 'sit'; if (k === 'muse') { w[6] = 0.05 * abs(sin(t * 3)); w[7] += 0.05 * sin(t * 1.5); }   // Muse：ゆっくり、弾みながら
   const R = [[r.armL.rotation, 'x'], [r.armL.rotation, 'z'], [r.armR.rotation, 'x'], [r.armR.rotation, 'z'], [r.head.rotation, 'x'], [r.head.rotation, 'y'], [r.body.position, 'y'], [r.body.rotation, 'z']], q = min(1, dt * 12);
   s.J ??= R.map(([o, a]) => o[a]); R.forEach(([o, a], i) => { s.J[i] += (w[i] - s.J[i]) * q; if (!(sit && i === 6)) o[a] = s.J[i]; }); if (r.ptr) r.ptr.visible = false;
   if (!sit) { const c = ch.root.position; ch.faceTo = { x: c.x + 1, z: c.z + 1 }; ch.faceUntil = t + 0.5; } };   // カメラのほうを向く

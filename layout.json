@@ -222,7 +222,7 @@
   },
   {
    "id": "emuse",
-   "name": "秘書室（Muse）",
+   "name": "秘書室（Muse・dots）",
    "place": [
     "muse_room"
    ],
@@ -2474,7 +2474,8 @@
    "z": 26.02,
    "r": 0.26,
    "place": "reception",
-   "shared": "all"
+   "shared": "all",
+   "note": "受付（dots・青）の椅子"
   },
   {
    "id": "lob.mon",
@@ -4462,6 +4463,17 @@
    "owner": "muse"
   },
   {
+   "id": "sec.desk",
+   "type": "desk",
+   "room": "emuse",
+   "x": 41.2,
+   "z": 2.5,
+   "rot": 180,
+   "w": 1.3,
+   "place": "secretary_desk",
+   "note": "秘書（dots・白）の机"
+  },
+  {
    "id": "muse.cabinet",
    "type": "cabinet",
    "room": "emuse",
@@ -5200,15 +5212,15 @@
   },
   "muse": {
    "idle": [
-    41.8,
-    2.2,
+    43.0,
+    3.2,
     0.6
    ],
    "st": [
     {
      "at": [
-      41.8,
-      2.2,
+      43.0,
+      3.2,
       0.6
      ],
      "act": "phone",
