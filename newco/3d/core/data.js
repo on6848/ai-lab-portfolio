@@ -14,7 +14,7 @@ import { panel, cardFn, renderCard } from './ui.js?v=chatfix-1';
 
 const state = { act: {}, msgs: [], ev: [], agents: [], tasks: [] }, prevN = {};
 const actOf = id => { const k = [id, ...(AGB[id]?.legacy_ids || [])].find(k => state.act[k]); return k ? state.act[k] : null; };   // gemini は antigravity の旧 id
-const WHO = k => AGID[k] && team[AGID[k]] ? AGID[k] : k === 'human' ? 'human' : null;
+const WHO = k => AGID[k] && team[AGID[k]] ? AGID[k] : null;
 function setWorkRoom(ch, items) {
   if (ch.key !== 'codex') return;
   const room = items.find(i => ROOMS.some(r => r.id === i.work_room))?.work_room || null;

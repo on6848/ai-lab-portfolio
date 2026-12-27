@@ -56,7 +56,6 @@ if (PHONE) setMin(true);
 const AG = Object.fromEntries((REG?.agents || []).map(a => [a.id, a]));
 function av(from) {
   const id = SENDERS[from];
-  if (id === 'human') return '<div class="av" style="background:#5b5fc7">代</div>';
   const a = AG[id], [ch, c] = a ? [a.character, a.color] : id === 'dot' ? ['dot', '#4a90d9'] : ['subject', '#9aa5b1'];
   return `<span class="ico-av" style="width:32px;height:32px;background:${esc(c)}22"><svg viewBox="0 0 32 32" aria-hidden="true">${(ICONS[ch] || ICONS.subject)(esc(c))}</svg></span>`;
 }
