@@ -5,6 +5,7 @@
 //   4 料理のレーン：給湯室 → 東の通路の上 → カフェテリア。カフェテリアで食事中の住人がいる間だけ、皿が回る。
 // きっかけは既存の応答のみ（/api/agents の状態の変化・bg、道具カウンターの係の最後の呼び出し、/api/life の行動）。使うのは種類・担当・数だけで、依頼の文や道具の中身は読まない。
 // 画面を開いた直後の値と、古い値（stale）では動かさない。同時に多く起きたら、列にして間隔を空け、列の上限を超えた分は発着台の札に数で出す。
+// 出来事が無い間も、常設の機械としてゆっくり動く（2026-12-27）：気送管は白い点検のカプセル、導管は暗い光の粒、ロープウェイは空の籠、レーンは白い皿。担当の色のカプセル・明るい粒・荷・色つきの料理は、実際の作業のときだけ出す。
 // 「動きを減らす」設定（prefers-reduced-motion）では動かさず、着いた状態だけを数秒示す。経路・戸口・クリックの判定には関わらない（発着台 link.hub だけが床に立つ）。
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -88,25 +89,29 @@ if (OK) {
     if (EAST.mcp) { const ev = mcpEvents(st.seen, (EAST.clerks || []).map(c => c.row).filter(Boolean), Date.now(), st.first); st.first = false; enqueue(st.rq, ev); }
     // 1 気送管：列から 0.7 秒おきに 1 個ずつ出す
     if (st.q.length && st.caps.length < 8 && t - st.lastLaunch > 0.7) { const e = st.q.shift(), sp = STOP[e.room]; st.lastLaunch = t; st.caps.push({ line: sp.line, s0: e.back ? sp.s : 0, s1: e.back ? 0 : sp.s, t0: t, dur: CALM ? 0 : sp.s / SPEED, c: e.fail ? 0xe5484d : whoCol(e.who) }); }
+    else if (!CALM && !st.q.length && !st.caps.length && t - st.lastLaunch > 6) { if (st.idleBack) { st.caps.push({ ...st.idleBack, t0: t }); st.idleBack = null; } else { const ks = Object.keys(STOP), sp = STOP[ks[st.idleN = ((st.idleN ?? -1) + 1) % ks.length]], c = { line: sp.line, s0: 0, s1: sp.s, dur: sp.s / (SPEED / 2), c: 0xffffff }; st.caps.push({ ...c, t0: t }); st.idleBack = { ...c, s0: sp.s, s1: 0 }; } st.lastLaunch = t; }   // 点検の白いカプセル：半分の速さで、受け口を順に往復する
     st.caps = st.caps.filter(c => t - c.t0 < c.dur + (CALM ? HOLD : 0.6)); capM.count = st.caps.length;
     st.caps.forEach((c, i) => { const u = c.dur ? Math.min(1, (t - c.t0) / c.dur) : 1, [x, z, hd] = linkAt(c.line.pts, c.s0 + (c.s1 - c.s0) * u); put(capM, i, x, ty, z, hd); capM.setColorAt(i, col.set(c.c)); });
     if (capM.count) { capM.instanceMatrix.needsUpdate = true; if (capM.instanceColor) capM.instanceColor.needsUpdate = true; }
     if (st.more && now - st.moreT > 8000) st.more = 0; more.set(st.more);
     // 2 光の導管：実行中の数 × 3 個（上限 12）
-    const nd = Math.min(12, st.bg * 3); dotM.count = nd; for (let i = 0; i < nd; i++) { const [x, z] = linkAt(CD.pts, ((CALM ? 0 : t * 1.6) + i * cLen / nd) % cLen); put(dotM, i, x, CD.y, z); } if (nd) dotM.instanceMatrix.needsUpdate = true;
+    const nd = st.bg ? Math.min(12, st.bg * 3) : CALM ? 0 : 3; dotM.count = nd; dotM.material.color.set(st.bg ? 0xffe08a : 0x7fa3b8); st.cd = (st.cd ?? 0) + (CALM ? 0 : dt * (st.bg ? 1.6 : 0.5)); for (let i = 0; i < nd; i++) { const [x, z] = linkAt(CD.pts, (st.cd + i * cLen / nd) % cLen); put(dotM, i, x, CD.y, z); } if (nd) dotM.instanceMatrix.needsUpdate = true;
     // 3 ロープウェイ：1 件ずつ。行きは荷を載せ、着いて 1 秒待ち、空で戻る
-    if (!st.rope && st.rq.length) st.rope = { ...st.rq.shift(), t0: t };
+    // 待機中は空の籠がゆっくり往復する。呼び出しが来たら、籠を道具カウンターへ戻してから荷を載せる
+    if (!st.rope && !CALM) { const r = st.idle ??= { s: 0, d: 1 }; if (st.rq.length) r.s = Math.max(0, r.s - dt * 4); else { r.s += r.d * dt * 0.35; if (r.s >= rLen) { r.s = rLen; r.d = -1; } else if (r.s <= 0) { r.s = 0; r.d = 1; } }
+      const [x, z] = linkAt(RP.pts, r.s); put(gonM, 0, x, RP.y, z + Math.sin(t * 1.4) * 0.02, rHead); gonM.count = 1; gonM.instanceMatrix.needsUpdate = true; }
+    if (!st.rope && st.rq.length && !(st.idle?.s > 0)) { st.rope = { ...st.rq.shift(), t0: t }; st.idle = null; }
     if (st.rope) { const T1 = rLen / 1.3, u = t - st.rope.t0, s = CALM ? rLen : u < T1 ? u * 1.3 : u < T1 + 1 ? rLen : rLen - (u - T1 - 1) * 1.3, full = CALM || u < T1 + 0.5; if (u > (CALM ? HOLD : 2 * T1 + 1)) { st.rope = null; gonM.count = cargoM.count = 0; }
       else { const [x, z] = linkAt(RP.pts, Math.max(0, s)), sw = CALM ? 0 : Math.sin(t * 2.2) * 0.04; put(gonM, 0, x, RP.y, z + sw, rHead); gonM.count = 1; gonM.instanceMatrix.needsUpdate = true; cargoM.count = full ? 1 : 0; if (full) { put(cargoM, 0, x, RP.y - 0.31, z + sw, rHead); cargoM.setColorAt(0, col.set(KCOL[st.rope.kind] ?? KCOL.gear)); cargoM.instanceMatrix.needsUpdate = true; cargoM.instanceColor.needsUpdate = true; } } }
     // 4 料理のレーン：食事中の人数 × 2 枚（上限 6）
-    const np = Math.min(6, st.meals * 2); plateM.count = np; for (let i = 0; i < np; i++) { const [x, z] = lanePos((CALM ? 0 : t * 0.5) + i * 2 * lLen / np); put(plateM, i, x, LN.y, z); plateM.setColorAt(i, col.set(PCOL[i])); } if (np) { plateM.instanceMatrix.needsUpdate = true; plateM.instanceColor.needsUpdate = true; }
+    const np = st.meals ? Math.min(6, st.meals * 2) : CALM ? 0 : 3; plateM.count = np; st.ln = (st.ln ?? 0) + (CALM ? 0 : dt * (st.meals ? 0.5 : 0.18)); for (let i = 0; i < np; i++) { const [x, z] = lanePos(st.ln + i * 2 * lLen / np); put(plateM, i, x, LN.y, z); plateM.setColorAt(i, col.set(st.meals ? PCOL[i] : 0xffffff)); } if (np) { plateM.instanceMatrix.needsUpdate = true; plateM.instanceColor.needsUpdate = true; }
     requestAnimationFrame(loop); })();
   // --- クリックで出る名前と説明（経路の上の細い箱）
   const eqAlong = (id, name, zone, pts, y, note) => pts.slice(1).forEach((p, i) => { const a = pts[i]; EQP.push({ id: id + (i || ''), name, zone, box: new THREE.Box3(new THREE.Vector3(Math.min(a[0], p[0]) - 0.12, y - 0.15, Math.min(a[1], p[1]) - 0.12), new THREE.Vector3(Math.max(a[0], p[0]) + 0.12, y + 0.15, Math.max(a[1], p[1]) + 0.12)), note }); });
-  for (const l of LINES) eqAlong('tube-' + l.id, '気送管', 'lead', l.pts, ty, () => `研究統括室の発着台から、${l.stops.map(s => RM[s.room]?.name ?? s.room).join('と')}へ通じる管。担当が作業を始めると担当の色のカプセルが飛び、終えると戻る。失敗は赤。` + (st.more ? `いま列に入りきらない出来事が ${st.more} 件ある。` : ''));
-  eqAlong('conduit', '光の導管', CD.to, CD.pts, CD.y, () => `計算機室の電源からデータ分析・可視化室の大型ディスプレイへ通じる管。バックグラウンドのタスクの実行中だけ、光の粒が流れる。いま実行中は ${st.bg} 件。`);
-  eqAlong('ropeway', '道具のロープウェイ', RP.to, RP.pts, RP.y - 0.2, () => `道具カウンターから東の通路の上を渡り、作業ホールへ道具を運ぶ。道具（MCP）が呼ばれると、道具の箱を載せた籠が渡り、空の籠が戻る。` + (PUB ? '' : `待ちは ${st.rq.length} 件。`));
-  eqAlong('lane', '料理のレーン', LN.to, [la, lb], LN.y, () => `給湯室から東の通路の上を通り、カフェテリアへ皿を運ぶレーン。カフェテリアで食事中の住人がいる間だけ、皿が回る。いま食事中は ${st.meals} 人。`);
+  for (const l of LINES) eqAlong('tube-' + l.id, '気送管', 'lead', l.pts, ty, () => `研究統括室の発着台から、${l.stops.map(s => RM[s.room]?.name ?? s.room).join('と')}へ通じる管。担当が作業を始めると担当の色のカプセルが飛び、終えると戻る。失敗は赤。白いカプセルは、作業が無い間の点検。` + (st.more ? `いま列に入りきらない出来事が ${st.more} 件ある。` : ''));
+  eqAlong('conduit', '光の導管', CD.to, CD.pts, CD.y, () => `計算機室の電源からデータ分析・可視化室の大型ディスプレイへ通じる管。バックグラウンドのタスクの実行中は、明るい光の粒が速く流れる。いま実行中は ${st.bg} 件。`);
+  eqAlong('ropeway', '道具のロープウェイ', RP.to, RP.pts, RP.y - 0.2, () => `道具カウンターから東の通路の上を渡り、作業ホールへ道具を運ぶ。道具（MCP）が呼ばれると、道具の箱を載せた籠が渡り、空の籠が戻る。呼び出しが無い間は、空の籠がゆっくり往復する。` + (PUB ? '' : `待ちは ${st.rq.length} 件。`));
+  eqAlong('lane', '料理のレーン', LN.to, [la, lb], LN.y, () => `給湯室から東の通路の上を通り、カフェテリアへ皿を運ぶレーン。カフェテリアで食事中の住人がいる間は料理の皿が、いない間は白い皿がゆっくり回る。いま食事中は ${st.meals} 人。`);
 }
 export const linksAgents = d => api.linksAgents(d), linksLife = s => api.linksLife(s), linksState = st;
 export { tubeEvents, bgCount, mcpEvents, mealCount, linkAt, linkLen };

@@ -154,7 +154,7 @@ function frame() {
   const d = new Date(); hH.rotation.z = -((d.getHours() % 12) + d.getMinutes() / 60) / 12 * Math.PI * 2; hM.rotation.z = -d.getMinutes() / 60 * Math.PI * 2;
   if (paperT >= 0) { paperT += dt; __paper.position.z = 9.25 + Math.min(paperT, 0.8) * 0.3; __paper.position.y = 1.0 - Math.max(0, paperT - 1.2) * 0.8; if (paperT > 2.2) { paperT = -1; __paper.visible = false; } }
   sheet.cells.forEach((c, i) => c.visible = i < sheet.n); checklist.ticks.forEach((tk, i) => tk.visible = i < checklist.n);
-  if (team.copilot && team.copilot.real) conv.items.forEach(g => { g.position.z += dt * 0.35; if (g.position.z > conv.z1) g.position.z = conv.z0; });
+  if (!CALM) conv.items.forEach(g => { g.position.z += dt * (team.copilot?.real ? 0.35 : 0.08); if (g.position.z > conv.z1) g.position.z = conv.z0; });
   for (const a of AGS) { const m = piles[a.id]; if (!m) continue; const h = Math.min(8, team[a.id].busy?.v || 0) * 0.06; m.scale.y += (Math.max(0.001, h) - m.scale.y) * Math.min(1, dt * 4); m.visible = m.scale.y > 0.012; }
   if (STAT && stn.lamp) { const pct = STAT.pct, col = pct == null ? 0x9aa5b1 : pct < 20 ? 0xd64545 : pct < 50 ? 0xf2c230 : 0x2fb3a0, lit = pct == null ? 0 : Math.ceil(pct / 20);
     const lm = stn.lamp.material; lm.color.setHex(col); lm.emissive.setHex(col); lm.emissiveIntensity = pct == null ? 0 : 0.5 + 0.4 * Math.sin(t * (pct < 20 ? 6 : 2));

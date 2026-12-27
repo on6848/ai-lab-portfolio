@@ -369,7 +369,7 @@ const conv = (R => ({ items: [], z0: R.z - R.d / 2 + 0.2, z1: R.z + R.d / 2 - 0.
   for (let i = 0; i < 9; i++) { box(0.14, 0.01, 0.3, 0, sdx(i), 0, conv.z0 + 1.0 + i * 0.3, S, { cast: false, mat: M(C.yel) }); }
   const cvg = gF('qa.conv'), CL = FR['qa.conv'].d; box(0.7, 0.3, CL, 0xaab3c0, 0, 0.12, 0, cvg); box(0.5, 0.05, CL - 0.2, 0x3a4350, 0, 0.42, 0, cvg, { cast: false }); for (let z = -CL / 2 + 0.25; z <= CL / 2 - 0.24; z += 0.55) box(0.46, 0.03, 0.04, 0x566070, 0, 0.46, z, cvg, { cast: false }); blob(0, 0, 0, 1.4, CL + 0.5, cvg, 0.8);
   for (let i = 0; i < 3; i++) { const g = codeBox(S, 0.8); g.visible = true; g.position.set(conv.x, 0.62, conv.z0 + 0.8 + i * 1.5); g.traverse(o => o.userData.dyn = 1); conv.items.push(g); }
-  eq('conv', '送り台（コンベヤ）', 'qa', conv.x - 0.5, conv.x + 0.5, 0, 0.9, conv.z0 - 0.2, conv.z1 + 0.25, '品質保証の担当が検査するコードの箱が流れる。動くのは、実データで作業中のときだけ。');
+  eq('conv', '送り台（コンベヤ）', 'qa', conv.x - 0.5, conv.x + 0.5, 0, 0.9, conv.z0 - 0.2, conv.z1 + 0.25, '品質保証の担当が検査するコードの箱が流れる。担当の作業中は速く、待機中はゆっくり流れる。');
   const tb = gF('qa.inspect'); box(2.0, 0.08, 0.85, 0xffffff, 0, 0.44, 0, tb, { r: 0.035 }); for (const sx of [-0.9, 0.9]) box(0.07, 0.44, 0.7, mix(ac, 0xffffff, 0.3), sx, 0, 0, tb); blob(0, 0, 0.1, 2.5, 1.5, tb, 0.8);
   const sj = codeBox(tb, 1.0); sj.visible = true; sj.position.set(-0.6, 0.67, -0.1); box(0.5, 0.02, 0.35, 0xffffff, 0.45, 0.53, 0.1, tb, { cast: false }); box(0.3, 0.02, 0.22, 0xcfb4ff, 0.5, 0.55, 0.12, tb, { cast: false });
   box(0.05, 0.9, 0.05, 0x6f7a8a, 0.9, 0.53, -0.3, tb); box(0.5, 0.08, 0.3, ac, 0.9, 1.4, -0.3, tb); eqA('inspect', '検査台とスキャナー', 'qa.inspect', 1.1, 0.5, 0, 1.6, '検査と監査。');

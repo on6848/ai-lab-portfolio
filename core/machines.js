@@ -1,5 +1,5 @@
 // lab/core/machines.js：バックグラウンドのタスク（Claude Code の run_in_background のシェルと Monitor）を、機構を内蔵した機械で表す。所長の頭上には、いま使っているツールの札を出す。
-// 1 件＝1 台。実行中は動き続け、完了すると減速して止まり、少し後で片付く。0 件のときは何も動かない。上限（layout.json の machines.max）を超える分は数字で出す。
+// 1 件＝1 台。実行中は速く動いて灯りがつき、完了すると遅くなる。上の段の 3 台は常設で、タスクが無い間も灯りを消してゆっくり空回りする（2026-12-27）。4 台目からは実行中だけ現れ、完了すると止まって片付く。上限（layout.json の machines.max）を超える分は数字で出す。
 // シェル＝噛み合う歯車（歯数 12 と 8。回る速さは歯数の逆比）とクランクで動くプレス機。監視＝回る走査の腕と振り子を持つ計測機。筐体は前を開け、中の機構を見せる。
 // 小さな文字盤の針は経過時間（1 時間で 1 周）。進み具合の割合は分からないため、割合に見える表示はしない。
 // 置き場所は layout.json の machines（at＝壁の位置 [x, z]、y＝高さ）。壁に掛けるため、経路・戸口・クリックの判定には関わらない。data.js の pollAgents が applyBg(/api/agents の bg, 所長) を呼ぶ。
@@ -32,6 +32,7 @@ function build(kind) {   // 1 台。原点は枠の中心。戻り値の upd(a, 
   for (const sx of [-1, 1]) mesh(bx(0.04, CH - 0.1, 0.12), kind === 'shell' ? COL.blue : COL.coral, sx * (CW / 2 - 0.06), 0, 0.1, g);   // 側板（前は開く）
   mesh(bx(CW - 0.08, 0.04, 0.12), COL.frame, 0, CH / 2 - 0.07, 0.1, g); mesh(bx(CW - 0.08, 0.05, 0.14), COL.steel, 0, -CH / 2 + 0.075, 0.1, g);
   const dial = mesh(G.dial, COL.white, CW / 2 - 0.15, CH / 2 - 0.16, z + 0.05, g), hand = new THREE.Group(); hand.position.copy(dial.position).z += 0.012; g.add(hand); mesh(bx(0.012, 0.06, 0.006), COL.ink, 0, 0.03, 0, hand);
+  const led = mesh(bx(0.07, 0.045, 0.03), new THREE.MeshBasicMaterial({ color: 0x8a94a0 }), -CW / 2 + 0.14, CH / 2 - 0.13, z + 0.05, g);   // 実行中の灯り
   let upd;
   if (kind === 'shell') {   // 歯車 2 枚とクランクで上下するプレス
     const ax = -0.13, bxx = 0.07, gy = 0.06, A = mesh(G.g12, COL.gold, ax, gy, z, g), B = mesh(G.g8, COL.steel, bxx, gy, z, g), pin = mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 8).rotateX(Math.PI / 2), COL.ink, 0, 0, z + 0.045, g);
@@ -42,15 +43,18 @@ function build(kind) {   // 1 台。原点は枠の中心。戻り値の upd(a, 
     mesh(G.disc, 0xdfe7ee, -0.04, 0.07, z, g); const arm = new THREE.Group(); arm.position.set(-0.04, 0.07, z + 0.02); g.add(arm); mesh(bx(0.02, 0.16, 0.01), COL.coral, 0, 0.08, 0, arm); mesh(bx(0.05, 0.05, 0.012), COL.ink, 0, 0, 0, arm);
     const pen = new THREE.Group(); pen.position.set(0.17, 0.02, z + 0.02); g.add(pen); mesh(bx(0.012, 0.2, 0.01), COL.ink, 0, -0.1, 0, pen); mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 12).rotateX(Math.PI / 2), COL.gold, 0, -0.21, 0, pen);
     upd = (a) => { arm.rotation.z = -a; pen.rotation.z = Math.sin(a * 1.5) * 0.5; }; }
-  return { g, upd: (a, sec) => { upd(a); hand.rotation.z = -(sec / 3600) * Math.PI * 2; } }; }
+  return { g, kind, led, upd: (a, sec) => { upd(a); hand.rotation.z = -(sec / 3600) * Math.PI * 2; } }; }
 
-const slots = Array.from({ length: MAX }, () => null); let waiting = false, last = performance.now();
+const slots = Array.from({ length: MAX }, () => null), BASE = ['shell', 'monitor', 'shell'], CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, IDLE = CALM ? 0 : 0.25; let waiting = false, last = performance.now();   // BASE：常設の機械。IDLE：待機中の速さ（実行中を 1 とする）
+const place = (i, kind) => { const m = build(kind); m.g.position.set((i % COLS - (COLS - 1) / 2) * CW, ((ROWS - 1) / 2 - Math.floor(i / COLS)) * CH, 0); board.add(m.g); return slots[i] = { ...m, key: null, t0: 0, a: Math.random() * 6, v: 0, done: 0, base: i < BASE.length }; };
+BASE.slice(0, MAX).forEach((k, i) => { const s = place(i, k); s.upd(s.a, 0); });
 function applyBg(bg, ch) {
   const tasks = Array.isArray(bg?.tasks) ? bg.tasks.filter(t => t && (t.kind === 'shell' || t.kind === 'monitor') && typeof t.t0 === 'number') : [], keys = new Set(tasks.map(t => t.kind + t.t0));
-  for (const s of slots) if (s && !s.done && !keys.has(s.key)) s.done = performance.now();   // 一覧から消えた＝完了：減速して止める
+  for (const s of slots) if (s?.key && !s.done && !keys.has(s.key)) { if (s.base) s.key = null; else s.done = performance.now(); }   // 一覧から消えた＝完了：常設は待機の速さへ戻り、ほかは減速して止まる
   let over = 0;
-  for (const t of tasks) { const key = t.kind + t.t0; if (slots.some(s => s && s.key === key)) continue; const i = slots.findIndex(s => !s); if (i < 0) { over++; continue; }
-    const m = build(t.kind); m.g.position.set((i % COLS - (COLS - 1) / 2) * CW, ((ROWS - 1) / 2 - Math.floor(i / COLS)) * CH, 0); board.add(m.g); slots[i] = { ...m, key, t0: t.t0, a: Math.random() * 6, v: 0, done: 0 }; m.upd(slots[i].a, 0); }
+  for (const t of tasks) { const key = t.kind + t.t0; const ex = slots.find(s => s?.key === key); if (ex) { ex.done = 0; continue; }   // 一覧へ戻ってきたタスクは、また動かす
+    let i = slots.findIndex(s => s && s.base && !s.key && s.kind === t.kind); if (i < 0) i = slots.findIndex(s => !s); if (i < 0) i = slots.findIndex(s => s.base && !s.key); if (i < 0) { over++; continue; }
+    let s = slots[i]; if (s && s.kind !== t.kind) { board.remove(s.g); s = null; } s ||= place(i, t.kind); s.key = key; s.t0 = t.t0; s.upd(s.a, 0); }
   more.set(over); waiting = bg?.tool?.kind === 'wait' && tasks.length > 0; tag.set(bg?.tool?.kind || null, ch); }
 
 // ---- 所長の頭上の札：道具かばん（待つときは砂時計）と種類と「使用中」 ----
@@ -66,7 +70,7 @@ const tag = (() => { const c = document.createElement('canvas'); c.width = 320; 
   return { set(k, ch) { who = ch || who; if (k !== kind) { kind = k; if (k) draw(k); } }, place() { const on = !!(kind && who && !who.hidden && who.root.visible); sp.visible = on; if (on) { const p = who.root.position; sp.position.set(p.x, p.y + who.r.top * who.root.scale.y + 1.25, p.z); } } }; })();
 
 (function loop() { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; let run = 0;
-  slots.forEach((s, i) => { if (!s) return; const tgt = s.done ? 0 : 1; s.v += (tgt - s.v) * Math.min(1, dt * (s.done ? 1.6 : 3)); if (s.v > 0.01) { s.a += dt * s.v * 2.4; s.upd(s.a, Date.now() / 1000 - s.t0); } if (!s.done) run++;
+  slots.forEach((s, i) => { if (!s) return; const on = s.key && !s.done, tgt = on ? 1 : s.done ? 0 : IDLE; s.v += (tgt - s.v) * Math.min(1, dt * (on ? 3 : 1.6)); if (s.v > 0.01) { s.a += dt * s.v * 2.4; s.upd(s.a, s.key ? Date.now() / 1000 - s.t0 : 0); } s.led.material.color.set(on ? 0x35c46a : 0x8a94a0); if (on) run++;
     if (s.done && now - s.done > 5000) { board.remove(s.g); slots[i] = null; } });   // 止まってから片付ける
   lamp.material.color.set(waiting && run ? (Math.floor(now / 500) % 2 ? COL.lamp : 0xb8742a) : 0x8a94a0); tag.place(); requestAnimationFrame(loop); })();
 
