@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PUB } from './config.js';
 import { S } from './scene.js';
-import { lab } from './state.js';
+import { lab, nextFrame } from './state.js';
 import { EQP, FR, gF } from './building.js';
 const LABEL = { wait: '完了を待つ', command: 'コマンドを実行', read: 'ファイルを読む', write: 'ファイルを書く', web: 'ウェブを調べる', agent: 'サブエージェントに頼む', mcp: 'MCP の道具を使う', say: '説明を書く', other: '道具を使う' };
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, { sin, cos, abs, min, max, PI, floor } = Math, VM = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -76,14 +76,15 @@ function addMini(s, i, fly) { const g = sub(shelf), upd = TOOL[kindOf(s.kind)](g
 export function applySteps(bg) {
   list = (Array.isArray(bg?.steps) ? bg.steps : []).filter(s => s && typeof s.t0 === 'number').slice(-8).map(s => ({ ...s, id: s.kind + s.t0 })); onNow = !!list.at(-1)?.on;
   if (!seen) seen = new Set(list.slice(0, -1).map(s => s.id));   // 画面を開いた直後は、最新の 1 件だけを演じる
-  for (const s of list) if (!seen.has(s.id)) { seen.add(s.id); queue.push(kindOf(s.kind)); } queue = queue.slice(-4); if (seen.size > 200) seen = new Set(list.map(s => s.id));
+  for (const s of list) if (!seen.has(s.id)) { seen.add(s.id); queue.push(kindOf(s.kind)); if (s.kind !== 'mcp' && Date.now() / 1000 - s.t0 < 90) lab.shipStep?.(s.kind); }   // 資料・Web・書き込みは、モノレールの荷にもなる（courier.js）。mcp は、使う人が自分で頼む
+  queue = queue.slice(-4); if (seen.size > 200) seen = new Set(list.map(s => s.id));
   if (!shelf) return; const done = list.filter(s => !s.on).reverse(), first = !minis.length, t = performance.now();
   for (const m of [...minis]) { const i = done.findIndex(s => s.id === m.id); if (i < 0) m.out ??= t; else if (i !== m.i) { m.i = i; m.from = m.g.position.toArray(); m.t0 = t + i * 60; } }
   done.forEach((s, i) => { if (!minis.some(m => m.id === s.id)) addMini(s, i, !first); }); }
 if (shelf) (function loop() { const t = performance.now();
   for (const m of [...minis]) { if (m.out) { const u = (t - m.out) / 500; m.g.scale.setScalar(max(0.001, 0.5 * (1 - u))); if (u >= 1) { shelf.remove(m.g); m.g.traverse(o => o.geometry?.dispose()); minis.splice(minis.indexOf(m), 1); } continue; }
     if (m.from) { const u = CALM ? 1 : max(0, min(1, (t - m.t0) / 900)), e = u * u * (3 - 2 * u), c = cell(m.i); m.g.position.set(...c.map((v, k) => m.from[k] + (v - m.from[k]) * e)); m.g.position.y += sin(u * PI) * 0.25; m.g.position.z += sin(u * PI) * 0.25; m.g.rotation.y = e * PI * 2; if (u >= 1) { m.from = null; m.g.rotation.y = 0; } } }   // 弧を描いて次の場所へ移る
-  requestAnimationFrame(loop); })();
+  nextFrame(loop); })();
 { const q = EQP.find(e => e.id === 'plan'); if (q) { q.name = '作業の手順の棚'; q.note = () => list.length ? 'Opus が終えた手順の道具が、新しい順に左上から並ぶ。いまの手順（新しい順）：' + [...list].reverse().map((s, i) => `${i + 1}. ${(!PUB && s.desc) || LABEL[s.kind] || LABEL.other}${s.on ? '（実行中）' : ''}`).join('　') : 'Opus が終えた手順の道具が、新しい順に並ぶ。いまは作業をしていない。'; } }
 // ---- 毎コマ（scene.js が、所長の姿勢を決めた後に呼ぶ）----
 // 道具（MCP）：手元に無ければ、モノレールで届くのを待ってから使う（courier.js）。最後に使ってから 45 秒は手元にある
@@ -92,7 +93,7 @@ function toolReady(ch) { const n = performance.now(); if (n < tool.until) return
   const got = () => { tool.until = performance.now() + KEEP; tool.asked = 0; }, p = ch.root.position; if (lab.deliverTool) lab.deliverTool(p.x, p.y, p.z, got); else got(); return n < tool.until; }
 const SHOW = 6;   // 会議中は、手順を 1 つ演じるのは 6 秒まで。あとは相談の身振りに戻る
 lab.stepPose = (ch, t, dt) => {
-  const p0 = ch.root.position, meet = ch.workRoom === 'meet' && (ch.act === 'point' || ch.act === 'meet'); let on = !lab.split && ch.real && !ch.walking && !ch.hidden && list.length > 0 && !!shelf && (meet || ch.act === 'point' && Math.hypot(p0.x - shelf.position.x, p0.z - shelf.position.z) < 2.3); const tt = CALM ? 1.1 : t; holder ??= sub(ch.root);
+  const p0 = ch.root.position, meet = ch.workRoom === 'meet' && (ch.act === 'point' || ch.act === 'meet'); lab.atMeet = ch.workRoom === 'meet'; let on = !lab.split && ch.real && !ch.walking && !ch.hidden && list.length > 0 && !!shelf && (meet || ch.act === 'point' && Math.hypot(p0.x - shelf.position.x, p0.z - shelf.position.z) < 2.3); const tt = CALM ? 1.1 : t; holder ??= sub(ch.root);
   if (on) { if (queue.length && (!cur || t - clock > HOLD)) { if (queue[0] !== 'mcp' || toolReady(ch)) { cur = queue.shift(); clock = t; if (cur === 'mcp') tool.until = performance.now() + KEEP; } else if (cur !== 'wait') { cur = 'wait'; clock = t; } }   // 道具が届くまでは、砂時計を見て待つ
     else if (!queue.length && cur !== 'think' && !onNow && t - clock > HOLD) { cur = 'think'; clock = t; } cur ??= 'think'; }   // 結果を受け取った後、次の手順までは考えている
   if (meet && (cur === 'think' || t - clock > SHOW && !queue.length)) on = false; holder.visible = on; if (!on) { J = null; return; }

@@ -1,5 +1,5 @@
-// lab/core/visits.js：道具カウンター（東棟）への来訪。MCP の呼び出しがあると、呼び出した研究員（会話の記録からは Claude Code の呼び出しとしか分からないため、所長）がカウンターへ歩いて道具を受け取り、
-// 持ち場へ戻り、少し後で返しに来る。調べものの道具（虫眼鏡）は、係に尋ねる身振りと「？」の吹き出し。呼び出しが無い時間は、数分に 1 回、手の空いた研究員が返却か質問に来る。
+// lab/core/visits.js：道具カウンター（東棟）への来訪。MCP の呼び出しがあると、道具はモノレールで研究統括室へ届く（courier.js）。
+// 呼び出しが無い時間は、数分に 1 回、手の空いた研究員が返却か質問に来る。
 // 立ち位置は layout.json の mcp_visit.spots（3 か所。同じ位置に 2 体は立たない）。作業中・打合せ中の研究員は、実際の呼び出しの本人を除いて動かさない。公開版も同じ動き（使う値は道具の種類と時刻のみ）。
 import { LAY, AGS } from './config.js';
 import { EAST } from './building.js';
@@ -21,7 +21,7 @@ function tick() { const now = Date.now(), clerks = (EAST.clerks || []).filter(c 
   for (const c of clerks) { const k = c.row.name, last = c.row.last; if (!last || seen[k] === last) continue; const age = now - Date.parse(last), isNew = seen[k] !== undefined || !first; seen[k] = last;
     if (isNew && age < 300000 && now - (lab.toolAt || 0) > 90000 && queue.length < 3) queue.push(c); }
   if (EAST.mcp) first = false;
-  if (queue.length && free(team.claude) && start(team.claude, queue[0], queue[0].kind === 'lens' ? 'ask' : 'take', true)) queue.shift();
+  if (queue.length) { const c = queue.shift(); lab.shipStep?.('mcp', c.x); }   // 道具はモノレールで所長の部屋へ届ける（courier.js）。歩いて取りには行かない
   // 呼び出しが無い時間：手の空いた研究員が 1 人、返却か質問に来る
   if (now > nextIdle) { nextIdle = now + 150000 + Math.random() * 150000;
     const c = AGS.map(a => team[a.id]).filter(ch => free(ch) && !ch.working && !ch.real && !SKIP.has(ch.key) && ch.role.a?.category !== 'staff' && !ch.errandBack);

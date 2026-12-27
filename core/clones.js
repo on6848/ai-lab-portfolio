@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { RM } from './config.js';
 import { S } from './scene.js';
-import { lab } from './state.js';
+import { lab, nextFrame } from './state.js';
 import { EQP } from './building.js';
 import { FAM, buildFam, team } from './characters.js';
 import { TOOL, ACT, LABEL, fuse, sub, bx, cy, sp } from './steps.js';
@@ -30,7 +30,7 @@ export function applyClones(rows) {   // rows が無い（古い値・公開版�
   ITEM.forEach((_, i) => { const row = shown.find(s => s.slot === i), c = C[i] ??= row && build(i); if (!c) return; if (row) { if (row.kind === 'mcp' && row.t0 !== c.mcpAt) { c.mcpAt = row.t0; c.due = true; } c.row = row; } if (!!row === c.on) return; c.on = !!row; c.t0 = now; const k = EQP.indexOf(c.card); if (row && k < 0) EQP.push(c.card); if (!row && k >= 0) EQP.splice(k, 1); });
   lab.split = shown.length > 0; setMore(L.length - shown.length); if (C.some(Boolean) && !looping) { looping = true; loop(); } }
 let looping = false, last = performance.now() / 1000;
-function loop() { requestAnimationFrame(loop); const now = performance.now() / 1000, dt = min(0.1, now - last), t = CALM ? 1.1 : now; last = now; if (lab.paused || lab.alarm) return;
+function loop() { nextFrame(loop); const now = performance.now() / 1000, dt = min(0.1, now - last), t = CALM ? 1.1 : now; last = now; if (lab.paused || lab.alarm) return;
   for (const c of C) { if (!c) continue; const u = min(1, (now - c.t0) / 0.7), vis = c.on || u < 0.45; c.g.visible = c.on || u < 1; if (!c.g.visible) continue; const pop = c.on ? max(0.01, min(1, (u - 0.25) / 0.45)) : 1; c.r.root.visible = c.ring.visible = vis && (!c.on || u > 0.25); c.r.root.scale.setScalar(SC * team.claude.bs * pop);
     c.smoke.forEach((m, k) => { m.visible = u < 1; const a = m.userData.a, q = 0.15 + u * 0.6; m.position.set(cos(a) * q, 0.35 + (k % 3) * 0.2 + u * 0.35, sin(a) * q); m.scale.setScalar(0.7 + u * 1.6); m.material.opacity = 0.95 * (1 - u); });   // 分身の煙
     if (c.due && now > (c.tool || 0) && !(now - c.asked < 90)) { c.asked = now; const q = c.g.position, got = () => { c.tool = performance.now() / 1000 + 45; c.asked = -99; }; if (lab.deliverTool) lab.deliverTool(q.x, q.y, q.z, got); else got(); }   // 道具（MCP）は、モノレールで届いてから使う

@@ -6,9 +6,10 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as NAV from '../nav.js';
 import { hexOf, AGS, dept, POOL, LAY, OT, NW, ROOMS, RM, roomAt, WALLS, BW, BD, PUB } from './config.js';
-import { C, M, mix, S, ease } from './scene.js';
+import { C, M, mats, mix, S, ease } from './scene.js';
 import { mountFacilities } from './roundb.js';
 import { buildArcade } from './arcade.js';
+import { buildCafe } from './cafeteria.js';
 
 // ---------- 部品 ----------
 const rbGeo = {}, bxGeo = {};
@@ -420,7 +421,7 @@ const gateGlass = new THREE.MeshLambertMaterial({ color: 0xcfeefb, transparent: 
   plantR('lob.plant2'); rug(CT.x + 1.7, CT.z + 1.32, 6.4, 2.6, ac); }
 
 // ===== カフェテリア・購買（cafe）、仮眠・充電室（nap）=====
-// 料理カウンター・配膳・食器返却・軽食コーナー・購買（棚・24 時間無人購買・セルフレジ）・食事席を 1 室にまとめる（2026-12-07）。
+// 厨房・受け取り口・ベーカリー・ドリンクバー・購買（冷蔵ショーケース・棚・24 時間無人購買・セルフレジ）・食器返却口・食事席を 1 室にまとめる（2026-12-07。2026-12-28 に作り込んだ）。
 // 休憩の設備（ソファ・コーヒーマシン・自動販売機）は休憩所（rest）へ移した。
 const barR = (id, h = 0.95, top = C.wood) => {   // 天板のあるカウンター。記録の w・d から作り、正面（差し色の帯）は +z
   const R = FX(id), g = gF(id), w = R.w ?? 1, dd = R.d ?? 0.6, ac = acc(R.room);
@@ -431,44 +432,14 @@ const stoolsAt = (place, col) => {   // カウンター席のスツール（利�
     cyl(0.05, 0.08, 0.42, 8, C.leg, u.x, fy, u.z, S); cyl(0.22, 0.22, 0.07, 12, col, u.x, fy + 0.42, u.z, S); } };
 const eqF = (id, name, room, note, h = 1.1) => { const R = FR[id], w = R.w ?? 0.6, dd = R.d ?? 0.6;   // 設備の説明の箱（記録の大きさから作る）
   eq(R.place ?? id.split('.')[1], name, room, R.x - w / 2, R.x + w / 2, 0, h, R.z - dd / 2, R.z + dd / 2, note); };
-{ const r = RM.cafe, ac = acc('cafe');
-  { const R = FR['cafe.meal_counter'], g = barR('cafe.meal_counter');   // 料理カウンター：3 つの口（定食・麺・カレー）と日替わりの札
-    for (let i = 0; i < 3; i++) { const x = (i - 1) * 0.85; cyl(0.21, 0.21, 0.12, 12, [C.yel, C.org, 0xd1495b][i], x, 0.9, 0.02, g); cyl(0.19, 0.19, 0.03, 12, 0xffffff, x, 1.02, 0.02, g, { cast: false }); }
-    box(R.w - 0.3, 0.34, 0.04, 0xffffff, 0, 1.5, -0.22, g, { cast: false }); box(R.w - 0.6, 0.2, 0.012, C.cyan, 0, 1.56, -0.19, g, { cast: false });
-    eqF('cafe.meal_counter', '料理カウンター（定食・麺・カレー）', 'cafe', '日替わりの札が出る。配膳の列に並んで受け取る。', 1.9); }
-  for (const id of ['cafe.serve', 'cafe.return']) {
-    const rec = FR[id], g = gF(id), serving = id === 'cafe.serve';
-    box(rec.w, 0.72, rec.d, 0xffffff, 0, 0, 0, g, { r: 0.04 });
-    box(rec.w, 0.045, rec.d, serving ? C.green : C.cyan, 0, 0.72, 0, g, { r: 0.02 });
-    for (let i = 0; i < 3; i++) box(rec.w * 0.7, 0.025, rec.d * 0.55, serving ? C.cyan : C.side, 0, 0.77 + i * 0.027, 0.06, g, { r: 0.015 });
-    if (serving) P(g, new THREE.SphereGeometry(0.09, 8, 6), C.yel, 0, 0.86, -0.12, { s: [1, 0.5, 1] });
-    else for (let i = 0; i < 3; i++) cyl(0.12, 0.12, 0.02, 12, 0xffffff, 0, 0.77 + i * 0.025, -0.15, g);
-    eq(serving ? 'serve' : 'tray_return', serving ? '配膳・トレー受け取り' : '食器返却口', 'cafe', rec.x - rec.w / 2, rec.x + rec.w / 2, 0, 0.95, rec.z - rec.d / 2, rec.z + rec.d / 2,
-      serving ? '列に並んでトレーを受け取り、予約した食事席へ向かう。' : '食事の後にトレーと食器を返す。出口の脇にある。');
-  }
-  for (const u of Object.values(NW.uses).filter(u => u.place === 'serve_counter')) box(0.45, 0.007, 0.035, mix(C.green, 0xffffff, 0.4), u.x, 0.015, u.z + 0.28, S, { cast: false });
-  { const R = FR['cafe.snack'], g = barR('cafe.snack', 0.9);   // 軽食コーナー：パンのトレー
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) box(0.3, 0.05, 0.14, [C.wood, 0xd9b382][j], -0.26 + i * 0.52, 0.85, -0.1 + j * 0.2, g, { cast: false, r: 0.02 });
-    for (let i = 0; i < 2; i++) { const bx = -0.26 + i * 0.52; P(g, new THREE.SphereGeometry(0.07, 8, 6), 0xe3b579, bx, 0.92, -0.1, { s: [1.3, 0.7, 1] }); P(g, new THREE.SphereGeometry(0.06, 8, 6), 0xe8c48c, bx, 0.91, 0.1, { s: [1.5, 0.6, 1] }); }
-    box(0.5, 0.16, 0.012, 0xffffff, 0, 1.2, -R.d / 2, g, { cast: false });
-    eqF('cafe.snack', '軽食コーナー（パンと軽食）', 'cafe', 'パンと軽食を売る。深夜の軽食はここで受け取る。', 1.3); }
+{ const r = RM.cafe, ac = acc('cafe');   // 厨房・受け取り口・ベーカリー・ドリンクバー・購買・食器返却口・客席の設備と動きは cafeteria.js（2026-12-28）
+  buildCafe(r, { box, cyl, ico, gF, FT, FR, M, mix, S, C, NW, eq, blob });
   shelfR('cafe.shop_shelf', 3, [C.yel, C.cyan, C.org, 0x9cc96b, 0xffffff], 2);   // 購買の棚：お菓子・飲料・文房具・研究用品
-  eqF('cafe.shop_shelf', '購買の棚（お菓子・飲料・文房具・研究用品）', 'cafe', '研究所の購買。カフェテリアと同じ部屋にあり、買い物だけでも使える。', 1.7);
-  { const R = FR['cafe.shop_24h'], g = gF('cafe.shop_24h');   // 24 時間無人購買：ガラス面の自動販売機型
-    box(R.w, 1.8, R.d, 0xffffff, 0, 0, 0, g, { r: 0.05 }); box(R.w - 0.12, 1.05, 0.03, 0xcfe9f5, 0, 0.45, R.d / 2 + 0.01, g, { cast: false });
-    for (let i = 0; i < 3; i++) box(R.w - 0.22, 0.06, 0.02, [C.yel, C.cyan, C.org][i], 0, 0.6 + i * 0.3, R.d / 2 + 0.03, g, { cast: false });
-    box(0.34, 0.16, 0.02, C.ink, 0, 1.58, R.d / 2 + 0.02, g, { cast: false }); box(0.26, 0.09, 0.012, C.yel, 0, 1.6, R.d / 2 + 0.03, g, { cast: false });
-    eqF('cafe.shop_24h', '24 時間無人購買', 'cafe', 'カフェテリアの営業時間外でも使える。深夜に働く担当が買う。', 1.8); }
-  { const g = barR('cafe.checkout', 0.9), p = grp(0, 0.9, 0, g); p.rotation.y = -0.4;   // セルフレジ：画面と緑のランプ
-    box(0.34, 0.26, 0.03, C.ink, 0, 0.2, 0, p, { r: 0.015 }); screen(0.3, 0.2, p, 0, 0.2, 0.02); cyl(0.045, 0.045, 0.05, 8, C.green, 0, 0.44, 0, p);
-    eqF('cafe.checkout', 'セルフレジ', 'cafe', '購買の支払い。食事の列とは別の動線にしてある。', 1.3); }
   barR('cafe.window_bar', 1.0); stoolsAt('cafe_window', mix(ac, 0xffffff, 0.4));   // 窓際のおひとり様席（2 席）
   eqF('cafe.window_bar', '窓際のおひとり様席', 'cafe', 'テラスのガラス戸の脇。1 人で食べる席。');
   barR('cafe.counter', 1.0); stoolsAt('cafe_counter_seat', mix(ac, 0xffffff, 0.4));   // カウンター席（3 席）
   eqF('cafe.counter', 'カウンター席', 'cafe', '南の壁沿いの 3 席。隣り合って食べる。');
-  for (const R of FT('cafe.table')) { const g = gF(R.id); cyl(0.5, 0.5, 0.05, 14, 0xffffff, 0, 0.5, 0, g); cyl(0.06, 0.2, 0.5, 8, ac, 0, 0, 0, g); blob(0, 0, 0, 2.4, 2.4, g, 0.9); cup(g, 0.15, 0.55, 0.1, C.yel);
-    for (const a of R.stools.a) cyl(0.17, 0.17, 0.05, 8, mix(ac, 0xffffff, 0.5), Math.sin(a) * R.stools.r, 0.44, Math.cos(a) * R.stools.r, g); }
-  plantR('cafe.plant'); rug(r.x + 3.3, r.z + 3.4, 5.4, 2.4, ac); }
+  plantR('cafe.plant'); rug(r.x + 5.8, r.z + 3.65, 5.6, 2.3, ac); }
 const STAT = Object.values(POOL).filter(p => p.p.shared_by?.length > 1).sort((a, b) => b.p.shared_by.length - a.p.shared_by.length)[0] || null, stn = { segs: [], lamp: null, y: 2.1 };
 { const r = RM.nap, ac = acc('nap'), fy = 0, sx = FR['nap.charger'].x, sz = FR['nap.charger'].z;
   { const g = gF('nap.charger'); box(0.9, 0.1, 0.7, C.side, 0, 0, 0, g); box(0.42, 1.4, 0.34, 0xe9eef3, 0, 0.1, 0, g); box(0.3, 1.05, 0.02, C.ink, 0, 0.25, 0.175, g);
@@ -779,11 +750,11 @@ if (LAY.monorail?.loop?.length > 2) { const CF = LAY.monorail, Lp = monoLoop(CF.
   for (let q = 2.4; q < Lp.len; q += 4.8) { const [x, z, hd] = monoAt(Lp, q), ax = Math.abs(Math.sin(hd)) < 0.02, az = Math.abs(Math.cos(hd)) < 0.02; if (!ax && !az) continue;   // 角の曲線の上には立てない
     const legs = [-1, 1].map(sg => ax ? [x + sg * 1.2, z] : [x, z + sg * 1.2]).filter(([lx, lz]) => clear(lx, lz)); if (!legs.length) continue;
     for (const [lx, lz] of legs) { box(0.08, h + 0.25, 0.08, 0xffffff, lx, 0, lz, S, { cast: false }); const m = box(ax ? 1.2 : 0.07, 0.07, ax ? 0.07 : 1.2, 0xffffff, (lx + x) / 2, h + 0.15, (lz + z) / 2, S, { cast: false }); } }
-  // 車両：台車・吊り具・荷台・荷物 2 個。前は +z
+  // 車両：台車・吊り具・荷台。前は +z。荷物は、実際の作業があるときだけ courier.js が載せる（飾りの荷物は置かない）
   const cb = (w, hh, d, x, y, z, c) => { const g = new THREE.BoxGeometry(w, hh, d).toNonIndexed().translate(x, y, z), col = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) col.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-  const cmat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), CARGO = [[0xd9bc79, 0x789cb7], [0xcf9c86, 0x86a88b], [0x5a7ff0, 0xf2c230]], RIM = [0xd97757, 0x2aa38a, 0x8957e5];
+  const cmat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), RIM = [0xd97757, 0x2aa38a, 0x8957e5];
   const cars = Array.from({ length: Math.max(1, Math.min(3, CF.cars ?? 3)) }, (_, i) => { const m = new THREE.Mesh(mergeGeometries([cb(0.18, 0.1, 0.5, 0, 0.05, 0, 0x2e3640), cb(0.04, 0.3, 0.04, 0, -0.15, 0.24, 0x2e3640), cb(0.04, 0.3, 0.04, 0, -0.15, -0.24, 0x2e3640),
-      cb(0.5, 0.06, 0.8, 0, -0.33, 0, 0xffffff), cb(0.04, 0.12, 0.8, 0.25, -0.26, 0, RIM[i % 3]), cb(0.04, 0.12, 0.8, -0.25, -0.26, 0, RIM[i % 3]), cb(0.28, 0.22, 0.28, 0, -0.19, 0.19, CARGO[i % 3][0]), cb(0.24, 0.16, 0.26, 0.02, -0.22, -0.2, CARGO[i % 3][1]),
+      cb(0.5, 0.06, 0.8, 0, -0.33, 0, 0xffffff), cb(0.04, 0.12, 0.8, 0.25, -0.26, 0, RIM[i % 3]), cb(0.04, 0.12, 0.8, -0.25, -0.26, 0, RIM[i % 3]),
       ...(i ? [] : [cb(0.12, 0.06, 0.04, 0, -0.3, 0.42, 0xffd866)])]), cmat); m.userData.dyn = 1; m.castShadow = true; S.add(m); return m; });
   MONO.tick = t => { const dt = MONO.t === null ? 0 : Math.max(0, Math.min(0.1, t - MONO.t)); MONO.t = t; const left = MONO.goal === null ? 0 : ((MONO.goal - MONO.s) % Lp.len + Lp.len) % Lp.len, max = MONO.goal === null ? monoSpeed(Lp, stops, MONO.s, V) : left < 0.03 || left > Lp.len - 0.3 ? 0 : Math.min(8, Math.sqrt(12 * left) + 0.15);   // 配達中は最高 8 m/s。止まる位置の手前で減速する
     MONO.v = Math.min(max, MONO.v + 8 * dt); MONO.s = (MONO.s + (MONO.goal === null ? MONO.v * dt : Math.min(left, MONO.v * dt))) % Lp.len; MONO.there = MONO.goal !== null && max === 0; MONO.job?.(dt);
@@ -796,9 +767,12 @@ const PTAB = Object.fromEntries(FT('ptab.').map(R => [R.agent, [R.x, R.z]]));
 for (const [id, [x, z]] of Object.entries(PTAB)) { const fy = fl(x, z); box(0.62, 0.05, 0.5, C.desk, x, fy + 0.42, z, S, { r: 0.02 }); for (const sx of [-1, 1]) box(0.05, 0.42, 0.42, mix(accOf(RM[roomAt(x, z).id]), 0xffffff, 0.35), x + sx * 0.25, fy, z, S); }
 mountFacilities();   // 回 B の設備（roundb.js）を、元の 1 ファイルと同じ位置で置く
 // ---------- 動かない部品を、材質ごとに 1 つのメッシュへまとめる（描画回数を減らす）----------
-{ S.updateMatrixWorld(true); const bag = new Map(), gone = [];
-  S.traverse(m => { if (!m.isMesh || m.userData.dyn || Array.isArray(m.material) || !(m.material.userData.sh || m.material === blobMat)) return; const key = m.material.uuid; let e = bag.get(key); if (!e) bag.set(key, e = { mat: m.material, cast: false, gs: [] }); e.cast ||= m.castShadow;
-    const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()); g.deleteAttribute('uv'); g.applyMatrix4(m.matrixWorld); e.gs.push(g); gone.push(m); });
+{ S.updateMatrixWorld(true); const bag = new Map(), gone = [], Q1 = new URLSearchParams(location.search), VCOL = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });   // ?nomerge は、まとめる前との見比べ用
+  const still = m => m.isMesh && !m.userData.dyn && !Array.isArray(m.material) && (m.material.userData.sh || m.material === blobMat), casts = new Set(); S.traverse(m => { if (still(m) && m.castShadow) casts.add(m.material); });   // 影は材質ごとに決める（同じ色の部品が 1 つでも影を落とせば、全部が落とす）
+  S.traverse(m => { if (!still(m)) return; const cast = casts.has(m.material), plain = !Q1.has('nomerge') && m.material.userData.sh && !m.material.emissiveIntensity && mats[m.material.color.getHex() + ':0'] === m.material, key = plain ? 'plain' + cast : m.material.uuid;   // 色だけが違う材質は、色を頂点に持たせて 1 つにまとめる（影の有無で 2 つ）
+    let e = bag.get(key); if (!e) bag.set(key, e = { mat: plain ? VCOL : m.material, cast, gs: [] });
+    const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()); g.deleteAttribute('uv'); if (plain) { for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) m.material.color.toArray(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+    g.applyMatrix4(m.matrixWorld); e.gs.push(g); gone.push(m); });
   gone.forEach(m => m.removeFromParent());
   for (const e of bag.values()) { const mm = new THREE.Mesh(mergeGeometries(e.gs), e.mat); mm.castShadow = e.cast; mm.receiveShadow = e.mat !== blobMat; if (e.mat === blobMat) mm.renderOrder = 1; S.add(mm); }
   const gm = new THREE.Mesh(mergeGeometries(GLASSG), frostMat); gm.renderOrder = 2; S.add(gm); }

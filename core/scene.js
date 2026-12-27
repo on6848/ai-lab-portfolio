@@ -2,7 +2,7 @@
 // 担当と書き換えの規則は lab/core/OWNERS.md。元は lab/index.html の 1 つの <script type="module">（2026-12-07 に分けた）。
 import './config.js';   // 評価の順番を元の 1 ファイルと同じにする（前のモジュールの評価が終わってから、このモジュールを評価する）
 import * as THREE from 'three';
-import { lab } from './state.js';
+import { lab, nextFrame } from './state.js';
 import { attachSky } from './sky.js';
 import { Q, DTMAX, SHEET, $, hex, AGS, BW, BD, PUB, ROOMS, RM } from './config.js';
 import { facTick } from './roundb.js';
@@ -11,6 +11,7 @@ import { BODY, bodyOf, stats, navLog, exactBlocked, gateBlocked, crowd, tickDoor
 import { chars, team, piles, goStage, tickDot, overflow, pose } from './characters.js';
 import { lifePose } from './life-client.js';
 import { tickArcade, playPose } from './arcade.js';
+import { tickCafe, eatPose } from './cafeteria.js';
 import { actOf } from './data.js?v=chatfix-1';
 import { drawMon, NAVDBG } from './ui.js?v=chatfix-1';
 
@@ -24,7 +25,8 @@ const mix = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k).getHex()
 // ---------- 場面・カメラ・光 ----------
 const cv = $('cv'), ov = $('ov');
 const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-R.setPixelRatio(+Q.get('px') || Math.min(devicePixelRatio, 2));   // ?px=0.35 は、遅い環境での動作確認用（描画の解像度だけを下げる）
+R.setPixelRatio(+Q.get('px') || Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2));   // スマートフォンは 1.5 倍まで（2 倍に比べて塗る画素が 44% 少ない）
+   // ?px=0.35 は、遅い環境での動作確認用（描画の解像度だけを下げる）
 R.shadowMap.enabled = Q.has('shadow') ? Q.get('shadow') !== '0' : !(matchMedia('(pointer:coarse)').matches || innerWidth <= 700); R.shadowMap.type = THREE.PCFSoftShadowMap;   // 影は PC だけ。スマホ（390 px）では影の描画で fps が約 3 割下がったため切る（2026-12-06 の計測）。?shadow=0|1 で切り替えて比べられる
 const S = new THREE.Scene(); S.background = new THREE.Color(C.ground);
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 300);
@@ -130,7 +132,7 @@ function frame() {
     if (SHEET) { pose(ch, t, dt); continue; }
     if (ch.replanAt && t > ch.replanAt && ch.kind === 'plan' && !ch.cur && !ch.steps.length) { ch.replanAt = 0; ch.applied = null; }   // たどり着けなかった目的地を、時間をおいて探し直す
     if (ch.want && ch.want !== ch.applied && (!ch.cur && !ch.steps.length || ch.kind === 'plan')) plan(ch);
-    runSteps(ch, dt); pose(ch, t, dt); lifePose(ch, t, dt); playPose(ch, t); if (ch.key === 'claude') lab.stepPose?.(ch, t, dt); lab.topicPose?.(ch, t, dt);   // 所長：いまの作業の手順を演じる（steps.js）
+    runSteps(ch, dt); pose(ch, t, dt); lifePose(ch, t, dt); playPose(ch, t); eatPose(ch, t); if (ch.key === 'claude') lab.stepPose?.(ch, t, dt); lab.topicPose?.(ch, t, dt);   // 所長：いまの作業の手順を演じる（steps.js）
     if (ch.departingSeat && Math.hypot(ch.root.position.x - ch.departingSeat.x, ch.root.position.z - ch.departingSeat.z) >= bodyOf(ch).r + BODY.sub.r + 0.05) {
       if (ch.departingSeat.used === ch) ch.departingSeat.used = null;
       if (ch.seat === ch.departingSeat) ch.seat = null;
@@ -143,7 +145,7 @@ function frame() {
     if (!ch.dying && !ch.hidden && !ch.role.off) { stats.samples++; const p = ch.root.position, ign = ch.mode === 'sit' || ch.cur?.use ? (ch.rest?.use || ch.seat?.use || ch.cur?.use)?.furn : null; if (exactBlocked(p.x, p.z, ign) || gateBlocked(ch, p.x, p.z)) { stats.pass++; if (gateBlocked(ch, p.x, p.z)) stats.gate = (stats.gate ?? 0) + 1; if (stats.first.length < 6) stats.first.push([ch.key, +p.x.toFixed(2), +p.z.toFixed(2)]); } }   // 通れないマスにいた回数（0 であること）
   }
   facTick(t, dt); EAST.tick(t); MONO.tick(t); setLeaves(dt); fadeWalls(); tickGates(dt); tickDot(t); if (!(t - (RCP.mt ?? -9) < 1) || lab.paused && Date.now() - (RCP.mw ?? 0) > 1000) { RCP.mt = t; RCP.mw = Date.now(); drawMon(); }
-  tickArcade(t, dt, chars);
+  tickArcade(t, dt, chars); tickCafe(t, dt, chars);
   if (pingpongBall) { const playing = chars.filter(c => c.r.paddle?.visible && c.rest?.spot === 'pingpong').length >= 2; pingpongBall.position.set(playing ? Math.sin(t * 4) * 0.8 : 0.35, playing ? 0.78 + Math.abs(Math.cos(t * 4)) * 0.2 : 0.775, playing ? Math.sin(t * 2) * 0.12 : 0.12); }
   // 席の画面：実作業のときだけ担当の色で点灯
   for (const z of [...Object.values(ZONES), SUB]) for (const s of z.seats) { const o = s.used, on = !!(o && o.real && o.mode === 'sit' && !o.walking && (o.act === 'type' || o.act === 'read')); const c = on ? o.role.acc : 0; s.screens.forEach(sc => setScreen(sc, on || !!lab.alarm, lab.alarm ? 0xd62f2f : c, t)); }
@@ -163,7 +165,7 @@ function frame() {
     stn.segs.forEach((sg, i) => { const on = i < lit || (pct != null && pct < 100 && i === lit && Math.sin(t * 4) > 0); sg.material.color.setHex(on ? col : 0xc9d3de); sg.material.emissive.setHex(on ? col : 0); sg.material.emissiveIntensity = on ? 0.5 : 0; });
     if (!stn.el) { stn.el = Object.assign(document.createElement('div'), { className: 'wk unk' }); stn.el.innerHTML = '<b>?</b>'; ov.append(stn.el); }   // 常時の吹き出しは出さない。未計測のときだけ、ランプの上に小さな「?」の印
     stn.el.style.display = SHEET || pct != null ? 'none' : ''; stn.el.style.setProperty('--s', '16px'); const [qx, qy] = px(stn.pos.clone().setY(stn.pos.y + 0.3)); stn.el.style.left = qx + 'px'; stn.el.style.top = qy + 'px'; }
-  stepTween(performance.now()); if (Q.has('norender')) S.updateMatrixWorld(); else R.render(S, cam);   // ?norender は、描画を止めて操作の動作だけを確かめる試験用
+  stepTween(performance.now()); if (Q.has('norender')) S.updateMatrixWorld(); else { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = (frame.n = (frame.n || 0) + 1) % 2 === 1; R.render(S, cam); }   // ?norender は、描画を止めて操作の動作だけを確かめる試験用
   // 2D の重ね表示
   const tagR = [];   // 出した名札の範囲。重なる名札は出さない（拡大すると出る）
   for (const ch of chars) {
@@ -190,7 +192,7 @@ function frame() {
   if (!PUB && !navigator.webdriver && !frame.sent) { const n = performance.now(); frame.n0 ??= n; frame.k = (frame.k || 0) + (n - frame.n0 > 15000 ? 1 : 0);
     if (n - frame.n0 > 20000) { frame.sent = 1; const gl = R.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'), gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?', ri = R.info.render;
       fetch('/api/perf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: 'lab', gpu, soft: /swiftshader|llvmpipe|software/i.test(gpu), fps: +(frame.k / 5).toFixed(1), calls: ri.calls, tris: ri.triangles, dpr: R.getPixelRatio(), w: innerWidth, h: innerHeight, ua: navigator.userAgent.slice(0, 160) }) }).catch(() => {}); } }
-  requestAnimationFrame(frame);
+  nextFrame(frame);
 }
 
 export { C, mats, M, mix, cv, ov, R, S, cam, CAMANGLE, CAMDIR, HALF, view, ease, FIT, LAB_BOX, ROOM_PTS, AXI, setCam, corners, focusView, goTo, ppuNow, zoomed, panBy,

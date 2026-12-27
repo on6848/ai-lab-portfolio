@@ -3,6 +3,7 @@
 // シェル＝噛み合う歯車（歯数 12 と 8。回る速さは歯数の逆比）とクランクで動くプレス機。監視＝回る走査の腕と振り子を持つ計測機。筐体は前を開け、中の機構を見せる。
 // 小さな文字盤の針は経過時間（1 時間で 1 周）。進み具合の割合は分からないため、割合に見える表示はしない。
 // 置き場所は layout.json の machines（at＝壁の位置 [x, z]、y＝高さ）。壁に掛けるため、経路・戸口・クリックの判定には関わらない。data.js の pollAgents が applyBg(/api/agents の bg, 所長) を呼ぶ。
+import { nextFrame } from './state.js';
 import * as THREE from 'three';
 import { LAY } from './config.js';
 import { S, M } from './scene.js';
@@ -73,6 +74,6 @@ const tag = (() => { const c = document.createElement('canvas'); c.width = 320; 
 (function loop() { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; let run = 0;
   slots.forEach((s, i) => { if (!s) return; const on = s.key && !s.done, tgt = on ? 1 : s.done ? 0 : IDLE; s.v += (tgt - s.v) * Math.min(1, dt * (on ? 3 : 1.6)); if (s.v > 0.01) { s.a += dt * s.v * 2.4; s.upd(s.a, s.key ? Date.now() / 1000 - s.t0 : 0); } s.led.material.color.set(on ? 0x35c46a : 0x8a94a0); if (on) run++;
     if (s.done && now - s.done > 5000) { board.remove(s.g); slots[i] = null; } });   // 止まってから片付ける
-  lamp.material.color.set(waiting && run ? (Math.floor(now / 500) % 2 ? COL.lamp : 0xb8742a) : 0x8a94a0); tag.place(); requestAnimationFrame(loop); })();
+  lamp.material.color.set(waiting && run ? (Math.floor(now / 500) % 2 ? COL.lamp : 0xb8742a) : 0x8a94a0); tag.place(); nextFrame(loop); })();
 
 export { applyBg };

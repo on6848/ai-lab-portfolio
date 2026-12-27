@@ -7,6 +7,7 @@
 // 画面を開いた直後の値と、古い値（stale）では動かさない。同時に多く起きたら、列にして間隔を空け、列の上限を超えた分は発着台の札に数で出す。
 // 出来事が無い間も、常設の機械としてゆっくり動く（2026-12-27）：気送管は白い点検のカプセル、導管は暗い光の粒、ロープウェイは空の籠、レーンは白い皿。担当の色のカプセル・明るい粒・荷・色つきの料理は、実際の作業のときだけ出す。
 // 「動きを減らす」設定（prefers-reduced-motion）では動かさず、着いた状態だけを数秒示す。経路・戸口・クリックの判定には関わらない（発着台 link.hub だけが床に立つ）。
+import { nextFrame } from './state.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LAY, AGB, PLACE_ROOM, SUBREG, RM, PUB } from './config.js';
@@ -118,7 +119,7 @@ if (OK) {
       else { const [x, z] = linkAt(RP.pts, Math.max(0, s)), sw = CALM ? 0 : Math.sin(t * 2.2) * 0.04; put(gonM, 0, x, RP.y, z + sw, rHead); gonM.count = 1; gonM.instanceMatrix.needsUpdate = true; cargoM.count = full ? 1 : 0; if (full) { put(cargoM, 0, x, RP.y - 0.31, z + sw, rHead); cargoM.setColorAt(0, col.set(KCOL[st.rope.kind] ?? KCOL.gear)); cargoM.instanceMatrix.needsUpdate = true; cargoM.instanceColor.needsUpdate = true; } } }
     // 4 料理のレーン：食事中の人数 × 2 枚（上限 6）
     const np = st.meals ? Math.min(6, st.meals * 2) : CALM ? 0 : 3; plateM.count = np; st.ln = (st.ln ?? 0) + (CALM ? 0 : dt * (st.meals ? 0.5 : 0.18)); for (let i = 0; i < np; i++) { const [x, z] = lanePos(st.ln + i * 2 * lLen / np); put(plateM, i, x, LN.y, z); plateM.setColorAt(i, col.set(st.meals ? PCOL[i] : 0xffffff)); } if (np) { plateM.instanceMatrix.needsUpdate = true; plateM.instanceColor.needsUpdate = true; }
-    requestAnimationFrame(loop); })();
+    nextFrame(loop); })();
   // --- クリックで出る名前と説明（経路の上の細い箱）
   const eqAlong = (id, name, zone, pts, y, note) => pts.slice(1).forEach((p, i) => { const a = pts[i]; EQP.push({ id: id + (i || ''), name, zone, box: new THREE.Box3(new THREE.Vector3(Math.min(a[0], p[0]) - 0.12, y - 0.15, Math.min(a[1], p[1]) - 0.12), new THREE.Vector3(Math.max(a[0], p[0]) + 0.12, y + 0.15, Math.max(a[1], p[1]) + 0.12)), note }); });
   for (const l of LINES) eqAlong('tube-' + l.id, '気送管', 'lead', l.pts, ty, () => `研究統括室の発着台から、${l.stops.map(s => RM[s.room]?.name ?? s.room).join('と')}へ通じる管。担当が作業を始めると担当の色のカプセルが飛び、終えると戻る。失敗は赤。白いカプセルは、作業が無い間の点検。` + (st.more ? `いま列に入りきらない出来事が ${st.more} 件ある。` : ''));

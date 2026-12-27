@@ -10,3 +10,10 @@ export const lab = {
  
   social: null,   // 生活の会話のモジュール（life-client.js が social.js を読んで書き、lifePose が呼ぶ）   // 一時停止中か（ui.js の再生ボタンが書く）
 };
+
+// 描画の間引き（2026-12-28）：毎コマの処理は requestAnimationFrame を直接使わず、nextFrame に渡す。全部の処理を同じコマにまとめ、毎秒 30 コマで動かす。
+// 触っている間と、その 0.7 秒後までは毎秒 60 コマにする（回転・拡大を滑らかにするため）。端末が毎秒 120 コマでも、それ以上は描かない。
+const Q = []; let last = 0, busy = 0, on = false;
+for (const t of ['pointerdown', 'pointermove', 'touchmove', 'wheel', 'keydown']) addEventListener(t, () => { busy = performance.now() + 700; }, { capture: true, passive: true });
+function pump(n) { if (n - last < (n < busy ? 14 : 31)) return requestAnimationFrame(pump); last = n; on = false; for (const f of Q.splice(0)) try { f(n); } catch (e) { reportError(e); } }
+export const nextFrame = f => { Q.push(f); if (!on) { on = true; requestAnimationFrame(pump); } };
