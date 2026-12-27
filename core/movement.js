@@ -29,7 +29,7 @@ const placeFree = (x, z) => freeNear(x, z);
 const gateBlocked = (ch, x, z) => GATE.lanes.some(L => x > L.x0 && x < L.x1 && z > L.z0 && z < L.z1 && !(L.user === ch && L.f > 0.85));   // 閉じたゲート（または他人のために開いたゲート）の中にいるか
 const crowd = new NAV.Crowd(NW);
 // ---- ドア：閉・開きかけ・開・閉じかけの状態と、通過の予約。近づいた担当が予約し、十分に開くまで手前で止まる。通過の途中では閉じない ----
-for (const d of DOORS) Object.assign(d, { f: 0, st: 'closed', res: new Set(), queue: [], leafy: !d.conv && !d.gate });
+for (const d of DOORS) Object.assign(d, { f: 0, st: 'closed', res: new Set(), queue: [], leafy: !d.conv && !d.gate && !d.open });   // open：扉の板の無い戸口（東棟）は、開くのを待たない
 const doorAxis = (d, x, z) => [d.horiz ? z - d.line : x - d.line, d.horiz ? x - d.c : z - d.c];
 function tickDoors(dt) { for (const d of DOORS) { if (!d.leafy) continue; d.res.clear(); let inside = false;
     for (const c of crowd.list) { const [a, u] = doorAxis(d, c.x, c.z); if (Math.abs(u) > d.w / 2 + 0.6 || Math.abs(a) > 1.5) continue; if (Math.abs(a) < c.r + 0.15 && Math.abs(u) < d.w / 2) inside = true; if (c.ch.walking || c.ch.waitDoor === d) d.res.add(c.ch); }
@@ -267,8 +267,16 @@ function assignRest(ch, a, kind) {
     ch.rest = { spot: sp, x, z, rot, mode: SIT.has(sp) ? 'sit' : 'stand', use: u, key }; if (!ch.restPlaced) { ch.restPlaced = true; place(ch, x, z, fyAt(x, z), rot, ch.rest.mode === 'sit'); ch.steps = []; ch.cur = null; ch.applied = null; }   // 再読み込みの直後は、歩かず席から始める
     return true; }
   return false; }
-function updateRest(ch, a, d) { if (!ch || SHEET || DEMO) return; const p = d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]]; if (!p) return; const age = (d.now ?? 0) - (p.since ?? d.now ?? 0), s = p.state;
-  if (ch.lifeManaged) return;
+// 夜勤さん：実際の勤務表（3:00〜6:40）に合わせる。3:00〜7:00 は宿直室の机で待機、19 時台と 21 時台の最初の 20 分は休憩の席、ほかの時間は寝台で眠る。
+// 寝台は宿直室の night_bed。間取りに無い間は、仮眠・充電室の空いたベッド（nap_bed）を使う。生活の演出（/api/life）には従わない
+function nightRest(ch, a, d) { if (ch.working || ch.errand) return; const t = new Date((d.now ?? Date.now() / 1000) * 1000 + 9 * 3600000), m = t.getUTCHours() * 60 + t.getUTCMinutes();
+  const want = m >= 180 && m < 420 ? 'desk' : (m >= 1140 && m < 1160) || (m >= 1260 && m < 1280) ? 'rest' : 'bed'; if (ch.nightWant === want && (want === 'desk' || ch.rest)) return; ch.nightWant = want; releaseRest(ch);
+  if (want === 'bed') { const u = NW.uses['night_bed#0'] || Object.values(NW.uses).filter(u => u.place === 'nap_bed' && !RESV.has(u.key)).sort((p, q) => q.slot - p.slot)[0];
+    if (u) { RESV.set(u.key, ch); ch.rest = { spot: u.place, x: u.x, z: u.z, rot: u.rot, mode: 'sit', use: u, key: u.key }; if (!ch.restPlaced) { place(ch, u.x, u.z, fyAt(u.x, u.z), u.rot, true); ch.steps = []; ch.cur = null; ch.applied = null; } } }
+  else if (want === 'rest') assignRest(ch, a, 'rest');
+  ch.restPlaced = true; idleSpot(ch); }
+function updateRest(ch, a, d) { if (!ch || SHEET || DEMO) return; if (a.id === 'night') return nightRest(ch, a, d); const p = d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]]; if (!p) return; const age = (d.now ?? 0) - (p.since ?? d.now ?? 0), s = p.state;
+  if (ch.lifeManaged || ch.errand) return;
   const want = /quota|rate_limit|recover/.test(s) ? 'charger' : (s === 'idle' || s === 'manual_only') && age >= 300 ? 'rest' : null;
   if (ch.working) return;   // 作業中は apply が持ち場へ戻す（休憩の席は apply が解放する）
   if (!want) { if (ch.rest) { releaseRest(ch); idleSpot(ch); } return; }

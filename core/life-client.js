@@ -10,6 +10,7 @@ import { state, idleWant } from './data.js?v=chatfix-1';
 import { OUTSIDE } from './ui.js?v=chatfix-1';
 import { lab } from './state.js';
 import { apiFetch } from './config.js';
+import { linksLife } from './links.js';   // 料理のレーン（食事中の人数）
 
 // 保存された生活の状態を読む。行動・枠・食事の段階はサーバーが決め、画面では抽選し直さない。
 const LIFE_LABEL = { clean: 'お掃除', guard: '警備', rounds: '見回り', office: '席で計画表の確認', online_meeting: 'オンライン会議', coffee: 'コーヒー', read: '読書', bench: '休憩', bench_chat: '談笑', pingpong: '卓球', video_game: 'ゲーム', nap: '仮眠', lunch: '昼食', dinner: '夕食', night_snack: '夜食', pause: 'ひと休み', hold: '待機', come_in: '出勤', go_home: '退勤', off_site: '館外', stroll: '散歩', exhibit: '展示を見る', laptop: 'ノートPC', work: '作業', chess: 'チェス', board_game: 'ボードゲーム', darts: 'ダーツ', billiards: 'ビリヤード', watch_game: '観戦', consult: '業務の相談', deliver: '資料の受け渡し' };
@@ -69,11 +70,11 @@ function lifePlacePoint(c, place, slot = 0) {
 function roomSpot(place, slot, room, body = DEFB) { const r = ROOMS.find(q => q.id === room); let h = 0; for (const k of place) h = (h * 31 + k.charCodeAt(0)) >>> 0;
   const a = (h % 360) * Math.PI / 180, rad = Math.min(r.w, r.d) * 0.25, x = r.x + r.w / 2 + Math.sin(a) * rad + ((slot % 3) - 1) * 0.8, z = r.z + r.d / 2 + Math.cos(a) * rad + Math.floor(slot / 3) * 0.8;
   const q = NAV.nearestFree(NW, x, z, body, { room }, 3); return q && { x: q[0], z: q[1], rot: Math.atan2(r.x + r.w / 2 - q[0], r.z + r.d / 2 - q[1]), mode: 'stand', place, slot, room }; }
-function applyLife(snapshot) {
+function applyLife(snapshot) { linksLife(snapshot);
   if (!snapshot?.characters || snapshot.snapshot_age > 30) return;
   state.life = snapshot;
   for (const a of AGS) {
-    const ch = team[a.id], c = snapshot.characters[a.id]; if (!ch || !c || ch.working || ch.real || c.real_state === 'working') continue;
+    const ch = team[a.id], c = snapshot.characters[a.id]; if (!ch || !c || ch.working || ch.real || ch.errand || c.real_state === 'working') continue;   // errand：道具カウンターへの来訪の途中（visits.js）
     ch.life = c;
     // コーヒーカップは、マシンの前に着いてから出す。画面の歩きがサーバーの見積もりより遅いとき、歩いている途中にカップが現れない
     if (c.activity === 'coffee' && (ch.walking || !ch.rest || Math.hypot(ch.root.position.x - ch.rest.x, ch.root.position.z - ch.rest.z) > 0.6)) ch.life = { ...c, props: (c.props || []).filter(p => p.id !== 'coffee_cup') };

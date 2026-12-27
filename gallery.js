@@ -1,7 +1,7 @@
-// 作品展示棟（GitHub Pages 版だけ）。本館の東に別棟を建て、テラスから渡り廊下でつなぐ。部屋を押すと works.json の作品の説明を出す。
+// 作品展示棟（GitHub Pages 版だけ）。本館の東に別棟を建て、本館の東の壁（道具カウンターの外側）から渡り廊下でつなぐ。部屋を押すと works.json の作品の説明を出す。
 // core/ は旧研究所と同じ中身のまま保つため、展示棟の描画・当たり判定・カードはこのファイルだけで行う。
 import * as THREE from 'three';
-import { S, cam, cv, LAB_BOX, resize } from './core/scene.js';
+import { S, cam, cv, LAB_BOX, ROOM_PTS, corners, resize } from './core/scene.js';
 import { box, grp, blob } from './core/building.js';
 import { esc } from './core/config.js';
 import { setCard, focusOn } from './core/ui.js?v=chatfix-1';
@@ -9,7 +9,7 @@ import { icon, section } from './icons.js';
 
 const W = 0xffffff, LG = 0xf2f3f4, SV = 0xe2e6e8, WOOD = 0xd9c5a7, BLUE = 0xbbcfd9, INK = 0x2e3640;   // design/ART-DIRECTION.md の AD パレット
 const AC = { g_research: 0x789cb7, g_taguri: 0xcf9c86, g_viz: 0x86a88b, g_lab: 0x789cb7, g_dev: 0xd9bc79, g_about: 0x86a88b };
-const X0 = 28, RW = 4, NZ0 = 22, CZ0 = 27, CZ1 = 30, SZ1 = 35;   // 棟の範囲：x 28〜40。北の部屋 z 22〜27、通路 z 27〜30、南の部屋 z 30〜35
+const X0 = 48.2, RW = 4, NZ0 = 18, CZ0 = 23, CZ1 = 26, SZ1 = 31;   // 棟の範囲：x 48.2〜60.2（本館は x 46.6 まで）。北の部屋 z 18〜23、通路 z 23〜26、南の部屋 z 26〜31
 const ROOMS = [['g_research', 0, 'n'], ['g_taguri', 1, 'n'], ['g_viz', 2, 'n'], ['g_lab', 0, 's'], ['g_dev', 1, 's'], ['g_about', 2, 's']]
   .map(([id, i, side]) => ({ id, side, x: X0 + i * RW, z: side === 'n' ? NZ0 : CZ1, w: RW, d: CZ0 - NZ0 }));
 const X1 = X0 + RW * 3;
@@ -40,8 +40,8 @@ const glassMat = new THREE.MeshLambertMaterial({ color: 0xe9f5fa, transparent: t
 const B = grp(0, 0, 0);
 box(X1 - X0, 0.1, SZ1 - NZ0, LG, (X0 + X1) / 2, -0.1, (NZ0 + SZ1) / 2, B);   // 床
 box(X1 - X0, 0.012, CZ1 - CZ0, W, (X0 + X1) / 2, 0, (CZ0 + CZ1) / 2, B);      // 通路の床
-// 渡り廊下：本館のテラスの東の端（x 26）から展示棟の通路（z 27〜30）まで。床・腰壁・ガラス・屋根の梁を付け、2 つの棟がつながって見えるようにする
-{ const bx0 = 25.9, bx1 = X0 + 0.15, bl = bx1 - bx0, bc = (bx0 + bx1) / 2, z0 = 27.9, z1 = 30.1;
+// 渡り廊下：本館の東の壁（x 46.6。道具カウンターの南の空いた床の外側、z 23.9〜26.1）から展示棟の通路（z 23〜26）まで。床・腰壁・ガラス・屋根の梁を付け、2 つの棟がつながって見えるようにする
+{ const bx0 = 46.72, bx1 = X0 + 0.15, bl = bx1 - bx0, bc = (bx0 + bx1) / 2, z0 = CZ0 + 0.9, z1 = CZ1 + 0.1;
   box(bl, 0.12, z1 - z0, W, bc, -0.1, (z0 + z1) / 2, B);
   for (const z of [z0, z1]) { box(bl, 0.9, 0.12, W, bc, 0, z, B); box(bl, 1.5, 0.05, W, bc, 0.9, z, B, { mat: glassMat }); box(bl, 0.12, 0.2, W, bc, 2.4, z, B); }
   for (const x of [bx0 + 0.1, bc, bx1 - 0.1]) box(0.1, 0.08, z1 - z0, W, x, 2.44, (z0 + z1) / 2, B); }
@@ -104,7 +104,7 @@ fetch('works.json', { cache: 'no-store' }).then(r => r.json()).then(({ rooms: WK
   requestAnimationFrame(placeTags); })();
 
 // ---------- 全体表示の範囲に展示棟を入れる ----------
-LAB_BOX.max.x = X1 + 0.5; resize();
+LAB_BOX.max.x = X1 + 0.5; ROOM_PTS.push(...corners(new THREE.Box3(new THREE.Vector3(X0, -0.5, NZ0), new THREE.Vector3(X1, 3.4, SZ1)))); resize();
 
 // ---------- 部屋を押す：作品の説明のカード ----------
 const GALLERY = { rooms: ROOMS, works: null };

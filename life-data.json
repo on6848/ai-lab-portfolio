@@ -76,8 +76,8 @@
    "cap": 0,
    "type": "pass",
    "xz": [
-    -3,
-    27
+    18.2,
+    39.6
    ],
    "name": "館外の歩道"
   },
@@ -115,8 +115,8 @@
    "cap": 8,
    "type": "meeting",
    "xz": [
-    13.6,
-    3.9
+    27.7,
+    3.2
    ],
    "name": "オンライン会議室（個室）"
   },
@@ -135,7 +135,7 @@
    "name": "受付のコーヒースタンド"
   },
   "tree_bench": {
-   "room": "atr",
+   "room": "pit",
    "zone": "inside",
    "cap": 4,
    "type": "seat",
@@ -367,6 +367,13 @@
    "cap": 1,
    "type": "equipment",
    "name": "給湯室の流し台"
+  },
+  "night_bed": {
+   "room": "enight",
+   "zone": "inside",
+   "cap": 1,
+   "type": "seat",
+   "name": "宿直室の寝台"
   }
  },
  "places_note": "layout.json の rest_spots と wait_spots の id（coffee・vending・cafe_table・sofa・game・pingpong・window・terrace_bench・charger・atrium_bench・approval_wait など）もそのまま場所として使う。desk:<担当 id> は担当の部署の机。xz の無い場所は部屋の中心で距離を見積もる",
@@ -1177,7 +1184,12 @@
    "エナジードリンク",
    "紅茶"
   ],
-  "drink_temp": {"コーヒー": "hot", "紅茶": "hot", "ジュース": "cold", "エナジードリンク": "cold"},
+  "drink_temp": {
+   "コーヒー": "hot",
+   "紅茶": "hot",
+   "ジュース": "cold",
+   "エナジードリンク": "cold"
+  },
   "night_snack": [
    "ラーメン",
    "おにぎり",

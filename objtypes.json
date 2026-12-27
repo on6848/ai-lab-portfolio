@@ -11,7 +11,7 @@
   "copilot": {"r": 0.40, "class": "XL", "wheels": true},
   "human": {"r": 0.33, "class": "L", "carry_r": 0.35},
   "dot": {"r": 0.30, "class": "M", "float": true},
-  "muse": {"r": 0.45, "class": "XL", "static": true},
+  "muse": {"r": 0.30, "class": "M"},
   "sub": {"r": 0.22, "class": "S"},
   "_": {"r": 0.30, "class": "M"}
  },

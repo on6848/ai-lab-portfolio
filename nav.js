@@ -40,25 +40,28 @@ const shapeBox = o => o.kind === 'circle' ? [o.cx - o.r, o.cx + o.r, o.cz - o.r,
   : (() => { const c = Math.abs(Math.cos(o.rot)), s = Math.abs(Math.sin(o.rot)), ex = o.hw * c + o.hd * s, ez = o.hw * s + o.hd * c; return [o.cx - ex, o.cx + ex, o.cz - ez, o.cz + ez]; })();
 
 // ---------- 壁・ドア・段差（lab/index.html の描画と同じ規則で、部屋の矩形とドアから作る）----------
+const WSTEP = 0.1, r6 = v => Math.round(v * 1e6) / 1e6;   // 壁の走査の刻み（部屋の寸法は 0.1 m の倍数）
+export const doorKey = (a, b, horiz, line, c) => `${[a, b].sort().join('|')}|${horiz ? 'h' : 'v'}${line.toFixed(2)},${c.toFixed(2)}`;
 export function buildArch(L) {
   const ROOMS = L.rooms, RM = Object.fromEntries(ROOMS.map(r => [r.id, r])), roomAt = (x, z) => ROOMS.find(r => x >= r.x && x < r.x + r.w && z >= r.z && z < r.z + r.d);
   const DOORS = [], seen = new Set();
-  for (const r of ROOMS) for (const d of r.doors || []) { const k = [r.id, d.to].sort().join('|'); if (seen.has(k)) continue; seen.add(k);
+  for (const r of ROOMS) for (const d of r.doors || []) {
     const horiz = d.side === 'n' || d.side === 's', line = d.side === 'n' ? r.z : d.side === 's' ? r.z + r.d : d.side === 'w' ? r.x : r.x + r.w;
-    const c = (horiz ? r.x : r.z) + d.at; DOORS.push({ id: k, a: r.id, b: d.to, side: d.side, horiz, line, c, w: d.w, x: horiz ? c : line, z: horiz ? line : c, auto: !!d.auto, glass: !!d.glass, conv: !!d.conveyor, stairs: !!d.stairs, gate: !!d.gate }); }
+    const c = (horiz ? r.x : r.z) + d.at, k = doorKey(r.id, d.to, horiz, line, c); if (seen.has(k)) continue; seen.add(k);   // 同じ 2 室の間に、位置の違うドアを複数置ける（両側の部屋が同じ位置で書いたドアは 1 つにまとめる）
+    DOORS.push({ id: k, a: r.id, b: d.to, side: d.side, horiz, line, c, w: d.w, x: horiz ? c : line, z: horiz ? line : c, auto: !!d.auto, glass: !!d.glass, conv: !!d.conveyor, stairs: !!d.stairs, ramp: !!d.ramp, gate: !!d.gate, res: d.resident_only ? (RM[d.to]?.circulation ? r.id : d.to) : null }); }   // res：この部屋を出発か到着にする経路のみが通る扉（通り抜けに使わせない）
   const sideInfo = (r, s) => s === 'n' ? { horiz: true, line: r.z, a0: r.x, n: r.w, out: -1 } : s === 's' ? { horiz: true, line: r.z + r.d, a0: r.x, n: r.w, out: 1 } : s === 'w' ? { horiz: false, line: r.x, a0: r.z, n: r.d, out: -1 } : { horiz: false, line: r.x + r.w, a0: r.z, n: r.d, out: 1 };
   const WSEG = [];
   for (const r of ROOMS) { if (r.outdoor) continue;
     for (const s of ['n', 's', 'w', 'e']) { const si = sideInfo(r, s), runs = []; let cur = null;
-      for (let k = 0; k < si.n; k++) { const m = si.a0 + k + 0.5, nb = si.horiz ? roomAt(m, si.line + si.out * 0.5) : roomAt(si.line + si.out * 0.5, m), id = nb?.id ?? '';
-        if (cur && cur.id === id) cur.u1 = si.a0 + k + 1; else runs.push(cur = { id, nb, u0: si.a0 + k, u1: si.a0 + k + 1 }); }
+      for (let k = 0, n = Math.round(si.n / WSTEP); k < n; k++) { const m = si.a0 + (k + 0.5) * WSTEP, nb = si.horiz ? roomAt(m, si.line + si.out * 0.05) : roomAt(si.line + si.out * 0.05, m), id = nb?.id ?? '', u0 = r6(si.a0 + k * WSTEP), u1 = r6(si.a0 + (k + 1) * WSTEP);
+        if (cur && cur.id === id) cur.u1 = u1; else runs.push(cur = { id, nb, u0, u1 }); }
       for (const rn of runs) { const ds = DOORS.filter(d => d.horiz === si.horiz && Math.abs(d.line - si.line) < 1e-6 && ((d.a === r.id && d.b === rn.nb?.id) || (d.b === r.id && d.a === rn.nb?.id)) && d.c >= rn.u0 - 1e-6 && d.c <= rn.u1 + 1e-6).sort((a, b) => a.c - b.c);
         let a = rn.u0; const push = (u0, u1) => { if (u1 - u0 >= 0.02) WSEG.push({ horiz: si.horiz, line: si.line, a: u0, b: u1, room: r.id }); };
         for (const d of ds) { push(a, d.c - d.w / 2); a = d.c + d.w / 2; } push(a, rn.u1); } } }
   const RAMPS = [];
-  for (const d of DOORS) { const A = RM[d.a], B = RM[d.b], diff = Math.abs(A.floor_h - B.floor_h); if (diff < 0.05 || A.outdoor || B.outdoor) continue;
+  for (const d of DOORS) { const A = RM[d.a], B = RM[d.b], diff = Math.abs(A.floor_h - B.floor_h); if (diff < 0.05) continue;
     const lo = A.floor_h < B.floor_h ? A : B, hi = lo === A ? B : A, Ln = Math.max(1.0, diff * 2.0), dir = d.horiz ? Math.sign(lo.z + lo.d / 2 - d.line) : Math.sign(lo.x + lo.w / 2 - d.line), wd = d.w + (d.stairs ? 0.6 : 0.2);
-    const rp = { door: d.id, horiz: d.horiz, line: d.line, c: d.c, wd, dir, Ln, hi: hi.floor_h, lo: lo.floor_h, stairs: true };   // 段差は全て段（ステップ）で描いている。スロープは無い
+    const rp = { door: d.id, horiz: d.horiz, line: d.line, c: d.c, wd, dir, Ln, hi: hi.floor_h, lo: lo.floor_h, stairs: !d.ramp, hiRoom: hi.id };   // stairs：段（ステップ）。ドアの ramp が付いた段差はスロープで、車輪の担当も通れる
     if (d.horiz) Object.assign(rp, { x0: d.c - wd / 2, x1: d.c + wd / 2, z0: Math.min(d.line, d.line + dir * Ln), z1: Math.max(d.line, d.line + dir * Ln) });
     else Object.assign(rp, { z0: d.c - wd / 2, z1: d.c + wd / 2, x0: Math.min(d.line, d.line + dir * Ln), x1: Math.max(d.line, d.line + dir * Ln) });
     RAMPS.push(rp); }
@@ -86,11 +89,15 @@ export function build(L, OT, o = {}) {
   for (const d of A.DOORS) if (d.conv) { if (d.horiz) fillBox(d.c - d.w / 2, d.c + d.w / 2, d.line - WT, d.line + WT, RAW); else fillBox(d.line - WT, d.line + WT, d.c - d.w / 2, d.c + d.w / 2, RAW); }
   for (const s of W.shapes) fillBox(...s.box, RAW, (x, z) => inShape(s, x, z));
   for (const ln of W.lanes) { fillBox(ln.x0, ln.x1, ln.z0, ln.z1, RAW); fillBox(ln.x0, ln.x1, ln.z0, ln.z1, GATE); }
-  for (const p of A.RAMPS) fillBox(p.x0, p.x1, p.z0, p.z1, STAIR);
+  for (const p of A.RAMPS) if (p.stairs) fillBox(p.x0, p.x1, p.z0, p.z1, STAIR);
   const DIST = edt(RAW, NX, NZ), RAWO = RAW.map((v, n) => GATE[n] ? 0 : v), DISTO = edt(RAWO, NX, NZ);   // DISTO：ゲートを開けたときの距離（ゲートを通る本人の確認と、つながりの検査に使う）
   const CLS = {}; for (const [k, r] of Object.entries(OT.classes || {})) { if (typeof r !== 'number') continue; const g = new Uint8Array(N); for (let n = 0; n < N; n++) g[n] = DIST[n] >= r ? 1 : 0; CLS[k] = g; }   // 体格の種類ごとの通れる格子
   Object.assign(W, { RAW, STAIR, GATE, DIST, DISTO, CLS, idx, ci,
     G: { g: new Float32Array(N), par: new Int32Array(N), seen: new Uint32Array(N), closed: new Uint32Array(N), gen: 0, heap: new Int32Array(N * 4), hf: new Float32Array(N * 4) } });
+  // 住人用の扉（layout.json のドアの resident_only）：扉の線の前後 0.3 m のマス。route が、出発も到着もその部屋でない経路から外す
+  // RESMAP：マス → 住人用の扉の番号 + 1（0 は扉でない）。扉が多くても、マス 1 つの判定は表を 1 回引くだけにする
+  W.RESMAP = new Uint16Array(N);
+  W.RES = A.DOORS.filter(d => d.res).map((d, k) => { const cells = new Set(), m = new Uint8Array(N); if (d.horiz) fillBox(d.c - d.w / 2, d.c + d.w / 2, d.line - 0.3, d.line + 0.3, m); else fillBox(d.line - 0.3, d.line + 0.3, d.c - d.w / 2, d.c + d.w / 2, m); m.forEach((v, n) => { if (v) { cells.add(n); W.RESMAP[n] = k + 1; } }); return { room: d.res, cells }; });
   W.fl = (x, z) => roomAt(x, z)?.floor_h ?? 0;
   return W; }
 
@@ -177,6 +184,8 @@ function astar(W, s, t, body, opt) {
 
 // 経路：点の列（出発点を除く）。失敗しても直線やテレポートで代わりにしない。ok=false のときは、行ける中で目的地に最も近い点までの経路と理由を返す（呼び出し側で待つ・別の目的地を選ぶ）
 export function route(W, fx, fz, tx, tz, body, opt = {}) {
+  if (W.RES?.length) { const rs = W.roomAt(fx, fz)?.id, rt = W.roomAt(tx, tz)?.id, lock = W.RES.filter(q => q.room !== rs && q.room !== rt);   // 住人用の扉を閉じた扱いにする（出発か到着がその部屋なら通れる）
+    if (lock.length) { const d0 = opt.dyn, M = W.RESMAP, R = W.RES; opt = { ...opt, dyn: n => !!(d0 && d0(n)) || (M[n] > 0 && R[M[n] - 1].room !== rs && R[M[n] - 1].room !== rt) }; } }
   const b0 = { ...body }, start = pointOk(W, fx, fz, b0, opt) ? [fx, fz] : opt.exitUse ? useApproach(W, opt.exitUse, b0, opt) : nearestFree(W, fx, fz, b0, opt, 1.5);
   if (!start) return { pts: [], ok: false, reason: 'start_blocked' };
   let goal = [tx, tz], contact = null;
@@ -274,12 +283,13 @@ export function validate(W, o = {}) {
   for (const r of W.ROOMS) if (!W.DOORS.some(d => d.a === r.id || d.b === r.id)) add('no_door', r.id, 'ドアの無い部屋');
   for (const d of W.DOORS) { if (!W.RM[d.a] || !W.RM[d.b]) { add('bad_link', d.id, 'ドアの行き先の部屋が無い'); continue; }
     const A = W.RM[d.a], B = W.RM[d.b], touch = d.horiz ? (Math.abs(A.z - B.z - B.d) < 1e-6 || Math.abs(B.z - A.z - A.d) < 1e-6) : (Math.abs(A.x - B.x - B.w) < 1e-6 || Math.abs(B.x - A.x - A.w) < 1e-6);
-    if (!touch) add('bad_link', d.id, 'ドアでつないだ 2 室が、その辺で接していない');
-    if (Math.abs(A.floor_h - B.floor_h) >= 0.05 && !A.outdoor && !B.outdoor && !W.RAMPS.some(p => p.door === d.id)) add('bad_floor', d.id, '床の高さが違うのに、段差（階段）が無い');
+    const inside = (P, Q) => P.x >= Q.x && P.z >= Q.z && P.x + P.w <= Q.x + Q.w && P.z + P.d <= Q.z + Q.d;   // 部屋の中の一段下がった区画（アトリウムのラウンジ）は、外の部屋と辺で接しない
+    if (!touch && !inside(A, B) && !inside(B, A)) add('bad_link', d.id, 'ドアでつないだ 2 室が、その辺で接していない');
+    if (Math.abs(A.floor_h - B.floor_h) >= 0.05 && !W.RAMPS.some(p => p.door === d.id)) add('bad_floor', d.id, '床の高さが違うのに、段差（階段）が無い');
     if (!d.conv && !d.gate && d.w < 2 * cls.XL + 0.1) add('narrow_door', d.id, `ドアの幅 ${d.w} m は、体格 XL（半径 ${cls.XL} m）が通るのに足りない`); }
   for (const p of W.RAMPS) if (!(W.RM[p.door.split('|')[0]].floor_h === W.RM[p.door.split('|')[1]].floor_h)) { /* 段差は階段として作る。車輪の担当は通れない（下で確かめる） */ }
   // 6. 使えない担当への設備の割り当て：車輪の担当（Copilot）が段差の上の部屋の席・持ち場を持たないか
-  const stairRooms = new Set(W.RAMPS.map(p => (W.RM[p.door.split('|')[0]].floor_h > W.RM[p.door.split('|')[1]].floor_h ? p.door.split('|')[0] : p.door.split('|')[1])));
+  const stairRooms = new Set(W.RAMPS.filter(p => p.stairs).map(p => p.hiRoom)); for (const p of W.RAMPS) if (!p.stairs) stairRooms.delete(p.hiRoom);   // 段でしか上がれない部屋（スロープのある部屋は除く）
   for (const [id, b] of Object.entries(bodies)) { if (!b.wheels) continue;
     for (const u of Object.values(W.uses)) if ((u.place === `desk:${id}`) && stairRooms.has(u.room)) add('wrong_user', u.key, `${id} は階段を使えないが、段差の上の部屋の設備を割り当てている`);
     for (const [aid, pos] of Object.entries(o.stations || {})) if (aid === id) for (const [x, z] of pos) if (stairRooms.has(W.roomAt(x, z)?.id)) add('wrong_user', `${id}@${x},${z}`, `${id} の持ち場が、階段でしか行けない部屋にある`); }

@@ -27,8 +27,7 @@ const E = (o, k, v, kk) => { o[k] += (v - o[k]) * kk; };
 const ROLES = {};
 for (const a of AGS) ROLES[a.id] = { label: `${a.name}${a.service ? '（' + a.service.split('（')[0] + '）' : ''}`, job: a.role, home: PLACE_ROOM[a.place] ?? a.place, acc: hexOf(a.color), sc: a.look?.size ?? 1, a };
 ROLES.human = { label: PUB ? '研究者' : '研究者（人）', job: '判断・方針', home: 'lead', sc: 0.98 };
-const MUSE = DECOR.find(d => d.id === 'muse'); if (MUSE) ROLES.muse = { label: MUSE.name, job: '', home: 'lob', off: true, decor: true, sc: 0.95 };   // 飾り。ラベル・集計に出さない
-const DOTREG = DECOR.find(d => d.id === 'dot'); if (DOTREG) ROLES.dot = { label: 'dot（受付・演出専用）', job: '受付（演出専用）', sc: 1, acc: 0x5ea8ef, recep: true };   // 演出専用の受付。研究員として数えない
+const DOTREG = DECOR.find(d => d.id === 'dot'); if (DOTREG) ROLES.dot = { label: '秘書（dots）', job: '受付の秘書', sc: 1, acc: 0x5ea8ef, recep: true };   // 受付の秘書。来訪の案内は自動の演出。稼働状況は data.js が /api/agents の permanent.dot から入れる
 
 function rig() { const root = new THREE.Group(), body = grp(0, 0, 0, root), head = grp(0, 0.5, 0, body), armL = grp(-0.3, 0.6, 0, body), armR = grp(0.3, 0.6, 0, body), hold = grp(0, 0.5, 0.42, body);
   const sh = blob(0, 0, 0, 0.9, 0.9, root); return { root, body, head, armL, armR, legs: [], hold, sh, sig: grp(0, 0, 0, body) }; }
@@ -47,7 +46,7 @@ function buildFam(c, Pm) {
   const r = rig(), dk = shade(c, 0.78), mt = Pm.sheen ? MP(c) : M(c), st = grp(0, 0, 0, r.head); r.head.position.set(0, Pm.ll, 0);
   P(st, rbg(Pm.w, Pm.h, Pm.d, Pm.r), 0, 0, Pm.h / 2, 0, { mat: mt });
   if (Pm.plate) { RB(Pm.w * 0.8, 0.1, Pm.d * 0.78, dk, 0, Pm.h + 0.03, 0, st, 0.05); for (const s of [-1, 1]) RB(0.14, Pm.h * 0.62, Pm.d * 0.7, dk, s * (Pm.w / 2 - 0.02), Pm.h * 0.45, 0, st, 0.05); }
-  for (const s of [-1, 1]) { P(st, bxg(Pm.ew, Pm.eh, 0.03), 0x111111, s * Pm.eg, Pm.h * Pm.ey, Pm.d / 2 + 0.005); if (Pm.glint) P(st, bxg(0.06, 0.07, 0.03), 0xffffff, s * Pm.eg + 0.04, Pm.h * Pm.ey + 0.06, Pm.d / 2 + 0.02); }
+  for (const s of [-1, 1]) { if (!Pm.ownEyes) P(st, bxg(Pm.ew, Pm.eh, 0.03), 0x111111, s * Pm.eg, Pm.h * Pm.ey, Pm.d / 2 + 0.005); if (Pm.glint) P(st, bxg(0.06, 0.07, 0.03), 0xffffff, s * Pm.eg + 0.04, Pm.h * Pm.ey + 0.06, Pm.d / 2 + 0.02); }
   bake(st);
   [[r.armL, -1], [r.armR, 1]].forEach(([a, s]) => { a.position.set(s * (Pm.w / 2 + Pm.aw / 2 + 0.02), Pm.ll + Pm.h * Pm.ay, 0); RB(Pm.aw, Pm.al, Pm.aw * 1.1, c, 0, -Pm.al / 2 + 0.04, 0, a, Pm.aw * 0.3, mt); });
   Pm.legs.forEach(([x, z]) => { const l = leg(r, x, Pm.ll, z, (x > 0) === (z > 0) ? 1 : -1); RB(Pm.lw, Pm.ll, Pm.lw * 1.05, c, 0, -Pm.ll / 2, 0, l, Pm.lw * 0.3, mt); });
@@ -67,6 +66,36 @@ function buildDuet(c) {
   r.wave = grp(0, top + 0.22, 0, r.head); P(r.wave, new THREE.TubeGeometry(path, 90, 0.033, 6), 0x141413, 0, 0, 0);
   r.ptr = new THREE.Group();   // updOpus が指し棒の表示を切り替えるので、空の入れ物を置く
   return r; }
+// 夜勤さん：Haiku と同じ体型の Claw'd（眠そうな細い目）に、先が横へ垂れたナイトキャップ（先に三日月）と、右手のランタン。ランタンは作業中のみ灯る
+const NIGHT = { ...FAM.haiku, glint: 0, eh: 0.09, ey: 0.5, ownEyes: 1 };   // ownEyes：目を buildNight が別の部品で作る（睡眠中に閉じるため。藍色の体では黒い目が見えないので、淡い黄色）
+function buildNight(c) {
+  const r = buildFam(c, NIGHT), cap = r.cap = grp(0, NIGHT.h - 0.08, 0, r.head), CAPC = 0xe4e8f7, rad = y => 0.28 - (y - 0.14) / 0.26 * 0.14, moon = mats.nightMoon ??= new THREE.MeshLambertMaterial({ color: 0xf2c94c, emissive: 0xf2c94c, emissiveIntensity: 0.4 });
+  r.eyes = [-1, 1].map(s => P(r.head, bxg(NIGHT.ew, NIGHT.eh, 0.03), 0xfff0c0, s * NIGHT.eg, NIGHT.h * NIGHT.ey, NIGHT.d / 2 + 0.005));
+  cap.scale.z = 0.82;                                                                                // 頭は前後が薄く、角が丸い。縁が浮かないよう前後を縮め、角に沈める
+  P(cap, new THREE.CylinderGeometry(0.3, 0.33, 0.14, 14), 0xffffff, 0, 0.07, 0);                     // 縁
+  P(cap, new THREE.CylinderGeometry(rad(0.4), rad(0.14), 0.26, 12), CAPC, 0, 0.27, 0);
+  for (const y of [0.22, 0.34]) P(cap, new THREE.CylinderGeometry(rad(y + 0.025) + 0.008, rad(y - 0.025) + 0.008, 0.05, 12), c, 0, y, 0);   // 体と同じ色の縞
+  r.tip = grp(0, 0.4, 0, cap); r.tip.rotation.z = -1.75;                                             // 帽子の先：右へ垂れる
+  P(r.tip, new THREE.ConeGeometry(0.14, 0.42, 12), CAPC, 0, 0.21, 0); P(r.tip, new THREE.SphereGeometry(0.14, 12, 8), CAPC, 0, 0, 0);
+  const m = P(r.tip, new THREE.TorusGeometry(0.1, 0.04, 6, 14, Math.PI * 1.25), 0, 0, 0.5, 0, { mat: moon }); m.rotation.z = 2.6;   // 三日月
+  r.lan = grp(0, -NIGHT.al - 0.02, 0.05, r.armR); r.lanMat = new THREE.MeshLambertMaterial({ color: 0x8e96b4, emissive: 0xffb44a, emissiveIntensity: 0 });
+  const ring = P(r.lan, new THREE.TorusGeometry(0.055, 0.014, 5, 12), 0x3a3f4d, 0, 0.0, 0); ring.rotation.y = Math.PI / 2;
+  P(r.lan, new THREE.CylinderGeometry(0.04, 0.09, 0.05, 8), 0x3a3f4d, 0, -0.07, 0); P(r.lan, new THREE.CylinderGeometry(0.075, 0.075, 0.15, 8), 0, 0, -0.17, 0, { mat: r.lanMat }); P(r.lan, new THREE.CylinderGeometry(0.09, 0.09, 0.03, 8), 0x3a3f4d, 0, -0.26, 0);
+  return r; }
+function updNight(ch, t, dt) { const r = ch.r, k = Math.min(1, dt * 8), wk = ch.walking, act = ch.act, ph = ch.ph, s = Math.sin(t * 7 + ph), lit = !!ch.real, zz = !!ch.lie, lamp = act === 'lamp' && !wk, type = act === 'type' && !wk, carry = (act === 'carry' || act === 'give') && !wk, sit = ch.mode === 'sit' && !wk && !zz;
+  r.legs.forEach(l => E(l.rotation, 'x', wk ? l.userData.s * s * 0.45 : sit ? -1.1 : 0, Math.min(1, dt * 14)));   // 小さい歩幅でゆっくり歩く。座るときは脚を前へ出す
+  E(r.body.position, 'y', wk ? Math.abs(s) * 0.04 : sit ? 0.3 : 0, k);                                // 座るときは体を座面の高さへ上げる（椅子が体の中に入らない） E(r.body.rotation, 'z', wk ? s * 0.05 : 0, k);
+  E(r.body.scale, 'y', zz ? 1 + 0.035 * Math.sin(t * 1.6 + ph) : 1, k);                              // 寝息
+  E(r.head.rotation, 'x', zz ? 0 : type ? 0.16 : 0.04 + Math.sin(t * 0.9 + ph) * 0.05, k);
+  E(r.armR.rotation, 'x', zz ? 0 : lamp ? -1.45 + Math.sin(t * 1.2) * 0.12 : carry ? -1.2 : type ? -0.75 : wk ? (lit ? -1.1 : -s * 0.3) : 0, k);   // 作業中の移動と見回り：ランタンを前に掲げる。机の作業：右手でランタンを持ち、左手で書く
+  E(r.armL.rotation, 'x', zz ? 0 : carry ? -1.2 : type ? -0.9 + Math.sin(t * 12 + ph + 2) * 0.15 : wk ? s * 0.3 : 0, k);
+  E(r.cap.scale, 'y', zz ? 0.55 : 1, k); r.tip.scale.setScalar(r.tip.scale.x + ((zz ? 0.6 : 1) - r.tip.scale.x) * k);   // 寝ている間は帽子をつぶし、先を縮める（寝台の頭側の覆いの奥の板と横幅から出ない長さにする）
+  r.eyes.forEach(e => E(e.scale, 'y', zz ? 0.2 : 1, k)); E(r.body.position, 'z', zz ? -0.09 : sit ? -0.12 : 0, k);    // 寝ている間は目を閉じ（細い線）、体を寝台の側へ 0.09 下げて、顔が覆いのガラスより下に収まるようにする。夜勤さんのみの処理
+  r.tip.rotation.z = -1.75 + (wk ? s * 0.12 : Math.sin(t * 1.3 + ph) * 0.04);
+  r.lan.visible = !zz && !carry; r.lan.rotation.x = -r.armR.rotation.x;                              // ランタンは腕を上げても鉛直に下がる。睡眠と受け渡しの間は持たない
+  r.lanMat.emissiveIntensity += ((lit ? 1.5 + 0.3 * Math.sin(t * 5) : 0) - r.lanMat.emissiveIntensity) * k; r.lanMat.color.set(lit ? 0xfff0c0 : 0x8e96b4);
+  r.hold.position.set(0, 0.55, 0.6);
+  const say = (ch.sayUntil || 0) > Date.now() ? ch.sayText : zz ? 'zzz' : ''; if (!ch.bubbleText || ch.bubbleText === ch.nbub) ch.bubbleText = ch.nbub = say; }   // 吹き出し：勤務を終えた直後の件数、睡眠中の zzz。ほかの吹き出しは上書きしない
 function updDuet(ch, t, dt) { updOpus(ch, t, dt); E(ch.r.wave.scale, 'y', ch.real ? 1.1 + 0.4 * Math.sin(t * 7) : 0.35, Math.min(1, dt * 12)); }
 
 function buildCodex() {                     // 縦長の直立。雲形の頭（青い点の意匠）、前面が表示面。左右対称
@@ -202,15 +231,43 @@ function buildStaffRobot(a) {   // 清掃はロボット（2026-12-07、代表�
 function buildHuman() {   // ./human.js（別担当が作る）が読めたときだけ、その造形を使う。読めなければ従来の人型
   if (!HM?.makeHuman) return buildHumanOld(); const r = rig(), h = HM.makeHuman(THREE, {}); r.root.add(h.group); r.hum = h; const bb = new THREE.Box3().setFromObject(h.group), sz = bb.getSize(new THREE.Vector3()); r.top = sz.y; r.fw = sz.x;
   r.upd = (ch, t, dt) => { const pz = ch.walking ? 'walk' : (ch.act === 'bow' || ch.act === 'card') ? 'wave' : ch.mode === 'sit' ? 'sit' : 'stand'; if (r.hum.pz !== pz) { r.hum.pz = pz; r.hum.setPose(pz, 0.2); } r.hum.update?.(dt); }; return r; }
-function buildMuse() {                      // 飾り：丸いぬいぐるみ
-  const r = rig(); r.head.position.set(0, 0.52, 0);
-  P(r.head, new THREE.IcosahedronGeometry(0.52, 2), 0xd9c3a5, 0, 0, 0, { s: [1.05, 0.95, 0.92] }); P(r.head, new THREE.IcosahedronGeometry(0.3, 2), 0xf6e4d0, 0, -0.04, 0.34, { s: [1.1, 0.95, 0.5] });
-  for (const s of [-1, 1]) { P(r.head, bxg(0.05, 0.065, 0.02), 0x3b3034, s * 0.12, 0.04, 0.47); P(r.head, new THREE.IcosahedronGeometry(0.055, 1), 0xe8837f, s * 0.22, -0.07, 0.43, { s: [1, 0.8, 0.5] }); }
-  for (const s of [-1, 1]) P(r.head, new THREE.IcosahedronGeometry(0.17, 1), 0x747b86, s * 0.48, 0.04, 0, { s: [0.9, 1.15, 0.8] });
-  r.armL.position.set(-0.5, 0.4, 0.04); r.armR.position.set(0.5, 0.4, 0.04); for (const a of [r.armL, r.armR]) P(a, new THREE.IcosahedronGeometry(0.12, 1), 0xd9c3a5, 0, -0.1, 0, { s: [0.9, 1.2, 0.9] });
-  [-1, 1].forEach(s => { const l = leg(r, s * 0.2, 0.2, 0.08, s); P(l, new THREE.IcosahedronGeometry(0.13, 1), 0xd9c3a5, 0, -0.07, 0.02, { s: [1, 0.8, 1.2] }); });
-  const laptop = grp(0, 0.18, 0.32, r.body); RB(0.52, 0.035, 0.34, 0x6f7782, 0, 0, 0, laptop, 0.02); const screen = RB(0.46, 0.3, 0.025, 0x35485b, 0, 0.17, -0.15, laptop, 0.015); screen.rotation.x = -0.18; r.museLaptop = laptop;
-  r.top = 1.05; r.fw = 1.12; return r; }
+let MUSE_TEX = null;   // 毛の点の模様（抜きに使う）
+function buildMuse() {                      // 秘書（Muse）：代表の Muse のキャラクターを参考にした独自の造形。フードと胴が一体のもふもふの丸いぬいぐるみ（顔は前面の楕円）、横に長く垂れる腕、短く太い脚。達成したときだけ、紫のマントと金色の星を一瞬羽織る
+  const r = rig(), CR = 0xf1e6d3, PU = 0x6b3fb5, INK = 0x1c1a1d, sp = (rr, d = 2) => new THREE.IcosahedronGeometry(rr, d); r.head.position.set(0, 1.0, 0);
+  // 毛：なめらかな陰影の素体に、少しずつ大きくした抜きの層を重ねる（shell 法）。外の層ほど毛の点が小さく白くなり、輪郭が毛羽立って見える。顔の楕円の所には層を置かない
+  MUSE_TEX ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1500; i++) { const x = Math.random() * 256, y = Math.random() * 256, q = 3.4 + Math.random() * 3.6, gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.globalCompositeOperation = 'lighten'; g.fillRect(x - q, y - q, q * 2, q * 2); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 3); return t; })();
+  const fmat = i => mats['museFur' + i] ??= Object.assign(new THREE.MeshLambertMaterial(i ? { color: new THREE.Color(CR).lerp(new THREE.Color(0xffffff), i * 0.1), alphaMap: MUSE_TEX, alphaTest: 0.22 + i * 0.14, side: THREE.DoubleSide } : { color: CR }), { userData: { sh: 1 } });
+  const ball = (rad, sc, c, k, hole) => { let g = new THREE.IcosahedronGeometry(1, 3); g.setAttribute('normal', g.attributes.position.clone());   // 単位の球（法線＝位置。面を立てない）
+    if (hole) { const P0 = g.attributes.position.array, U0 = g.attributes.uv.array, ps = [], us = []; for (let t = 0; t < P0.length / 9; t++) { const a = t * 9, cx = (P0[a] + P0[a + 3] + P0[a + 6]) / 3, cy = (P0[a + 1] + P0[a + 4] + P0[a + 7]) / 3, cz = (P0[a + 2] + P0[a + 5] + P0[a + 8]) / 3;
+        if (cz > 0.45 && cy > -0.5 && cy < 0.78 && Math.abs(cx) < 0.86) continue; ps.push(...P0.slice(a, a + 9)); us.push(...U0.slice(t * 6, t * 6 + 6)); }
+      g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(ps, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(us, 2)); }
+    return g.scale(rad * sc[0] * k, rad * sc[1] * k, rad * sc[2] * k).translate(...c); };
+  const furOn = (par, list, steps, cast) => steps.forEach(([i, k]) => { const m = new THREE.Mesh(mergeGeometries(list.map(([rad, sc, c, face]) => ball(rad, sc, c, k, face && i > 0))), fmat(i)); m.castShadow = cast && !i; par.add(m); });
+  furOn(r.body, [[0.42, [1, 1.06, 0.96], [0, 0.5, 0]], [0.35, [1, 1, 0.95], [0, 0.69, -0.01]], [0.35, [1.02, 1.05, 0.98], [0, 1.0, 0], true]], [[0, 1], [1, 1.04], [2, 1.08], [3, 1.12], [4, 1.16]], true);   // 胴・肩・フード状の頭（頭も胴と一緒に動く）
+  r.head.add(new THREE.Mesh(ball(0.27, [1.05, 0.86, 0.64], [0, 0.05, 0.215], 1), mats.museSkin ??= Object.assign(new THREE.MeshLambertMaterial({ color: 0xf6d9c4 }), { userData: { sh: 1 } })));                       // 顔
+  for (const s of [-1, 1]) { P(r.head, sp(0.034, 1), INK, s * 0.115, 0.08, 0.368); P(r.head, sp(0.055, 1), 0xf2a5a8, s * 0.185, 0.0, 0.337, { s: [1, 0.7, 0.4] }); }   // 目と頬
+  P(r.head, new THREE.TorusGeometry(0.035, 0.01, 4, 8, Math.PI), INK, 0, 0.02, 0.382).rotation.z = Math.PI;   // 笑み
+  // 達成の衣装：マント（背と両脇。前は開く）・襟・胸の星。ふだんは出さない（updMuse が達成のときだけ出す）
+  const cape = grp(0, 0, 0, r.body), cm = mats.museCape ??= Object.assign(M(PU).clone(), { side: THREE.DoubleSide }), sm = mats.museStar ??= new THREE.MeshLambertMaterial({ color: 0xf2b632, emissive: 0xf2b632, emissiveIntensity: 0.2, flatShading: true });
+  P(cape, new THREE.CylinderGeometry(0.38, 0.62, 0.72, 14, 1, true, 0.36 * Math.PI, 1.28 * Math.PI), 0, 0, 0.4, -0.02, { mat: cm });
+  P(cape, new THREE.TorusGeometry(0.36, 0.08, 6, 16), PU, 0, 0.72, -0.03, { s: [1, 1.12, 1] }).rotation.x = Math.PI / 2;
+  const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? 0.065 : 0.14; st[i ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); }
+  r.star = P(cape, new THREE.ExtrudeGeometry(st, { depth: 0.05, bevelEnabled: false }), 0, 0, 0.6, 0.41, { mat: sm }); cape.scale.setScalar(0.01); cape.visible = false; r.cape = cape;
+  r.armL.position.set(-0.4, 0.74, 0.02); r.armR.position.set(0.4, 0.74, 0.02); for (const a of [r.armL, r.armR]) furOn(a, [[0.1, [1, 2.5, 1], [0, -0.23, 0]]], [[0, 1], [1, 1.1], [2, 1.2], [3, 1.3]], true);   // 横に長く垂れる腕
+  [-1, 1].forEach(s => { const l = leg(r, s * 0.17, 0.2, 0.01, s); furOn(l, [[0.14, [1, 0.95, 1.08], [0, -0.08, 0.01]]], [[0, 1], [1, 1.08], [3, 1.18]], true); });
+  r.top = 1.37; r.fw = 1.1; return r; }
+// 秘書（Muse）の動き：歩きはゆっくりで、体を左右に揺らすよちよち歩き。止まるときと歩くときにわずかに弾む。作業中は両腕を上げて振る。座るときは脚を前に出す。
+// 達成（ch.cheerUntil。data.js が /api/agents の done_at から入れる）の間は、マントがふわっと現れて星が光り、跳ねて両腕を上げる。約 5 秒で消える
+function updMuse(ch, t, dt) { const r = ch.r, k = Math.min(1, dt * 6), wk = ch.walking, ph = ch.ph, s = Math.sin(t * 5.2 + ph), sit = ch.mode === 'sit' && !wk, cheer = (ch.cheerUntil || 0) > Date.now(), work = ch.real && !wk && !sit, w = Math.sin(t * 5 + ph);
+  E(r.body.rotation, 'z', wk ? s * 0.13 : work || cheer || sit ? 0 : Math.sin(t * 0.9 + ph) * 0.04, k); E(r.body.position, 'y', sit ? -0.12 : cheer && !wk ? Math.abs(Math.sin(t * 6)) * 0.22 : wk ? Math.abs(s) * 0.045 : work ? Math.abs(w) * 0.05 : Math.sin(t * 1.6 + ph) * 0.012, Math.min(1, dt * 12));
+  E(r.body.scale, 'y', wk ? 1 - Math.abs(s) * 0.03 : 1 + Math.sin(t * 1.6 + ph) * 0.012, k);   // わずかに弾む（もふもふ）
+  r.legs.forEach((l, i) => E(l.rotation, 'x', sit ? -1.4 : wk ? (i ? -s : s) * 0.5 : 0, k));
+  E(r.armL.rotation, 'x', wk ? s * 0.45 : 0, k); E(r.armR.rotation, 'x', wk ? -s * 0.45 : 0, k);
+  const up = cheer ? 2.2 + Math.sin(t * 9) * 0.3 : work ? 1.9 + w * 0.28 : sit ? 0.45 : 0.14; E(r.armL.rotation, 'z', -up, k); E(r.armR.rotation, 'z', up, k);
+  E(r.cape.scale, 'x', cheer ? 1 : 0.01, Math.min(1, dt * (cheer ? 5 : 3))); r.cape.scale.y = r.cape.scale.z = r.cape.scale.x; r.cape.visible = r.cape.scale.x > 0.03; r.star.material.emissiveIntensity = cheer ? 0.55 + 0.45 * Math.sin(t * 10) : 0.2;
+  r.hold.position.set(0, 0.6, 0.5); }
 function addProps(r, key) {                 // 書類（受け渡し）・本（読書）・箱の持ち物
   const doc = grp(0, 0, 0, r.hold); for (let i = 0; i < 3; i++) RB(0.32, 0.03, 0.4, i === 2 ? 0xfdebd7 : C.paper, 0, i * 0.035, 0, doc, 0.008); box(0.34, 0.02, 0.08, C.org, 0, 0.1, 0.12, doc, { cast: false }); doc.visible = false;
   const crate = grp(0, 0, 0, r.hold); RB(0.34, 0.24, 0.3, 0xe5b94c, 0, 0.02, 0, crate, 0.02); RB(0.36, 0.06, 0.32, 0xc99a2e, 0, 0.14, 0, crate, 0.01); crate.visible = false;
@@ -285,21 +342,24 @@ function updGrok(ch, t, dt) { const r = ch.r; if (!r.grk) return;
   if (r.grk.pz !== pz) { r.grk.pz = pz; r.grk.setPose(pz, 0.2); } r.grk.update(dt, ch.walking ? (ch.v || 0) : 0); r.hold.position.set(0, 0.8, 0.5);
   const nc = AGB.grok?.readiness === 'not_configured' && !AGB.grok?.life?.while_offline;   // 未接続は薄く表示する。ただし未接続のまま生活する担当（life.while_offline、LAB-SPEC-life.md 1.1・LAB-SPEC-grok.md 7.1）は普通に表示する
   if (r.grk.nc !== nc) { r.grk.nc = nc; for (const m of Object.values(r.grk.mats)) { m.transparent = nc; m.opacity = nc ? 0.5 : 1; } } }
-const STY = { duet: { build: a => buildDuet(a.color), upd: updDuet, speed: 1.9, accel: 1.6 }, grok: { build: a => buildGrok(a), upd: updGrok, speed: 2.2, accel: 1.8 }, claude: { build: a => buildOpus(a.color), upd: updOpus, speed: 1.5, accel: 1.25, decel: 3.2 }, sonnet: { build: a => buildSonnet(a.color), upd: updSonnet, speed: 3.8, accel: 3.4, decel: 6, cham: 0.7 }, haiku: { build: a => buildHaiku(a.color), upd: updHaiku, speed: 1.7, accel: 2.8, decel: 4.5 },
+const STY = { night: { build: a => buildNight(a.color), upd: updNight, speed: 1.3, accel: 1.2, decel: 3 }, muse: { build: () => buildMuse(), upd: updMuse, speed: 1.0, accel: 0.9, decel: 1.6, turn: 2.6, calm: 1 }, duet: { build: a => buildDuet(a.color), upd: updDuet, speed: 1.9, accel: 1.6 }, grok: { build: a => buildGrok(a), upd: updGrok, speed: 2.2, accel: 1.8 }, claude: { build: a => buildOpus(a.color), upd: updOpus, speed: 1.5, accel: 1.25, decel: 3.2 }, sonnet: { build: a => buildSonnet(a.color), upd: updSonnet, speed: 3.8, accel: 3.4, decel: 6, cham: 0.7 }, haiku: { build: a => buildHaiku(a.color), upd: updHaiku, speed: 1.7, accel: 2.8, decel: 4.5 },
   codex: { build: () => buildCodex(), upd: updCodex, speed: 2.4, accel: 1.5, decel: 4, manh: 1, snap: 1 }, antigravity: { build: a => buildAnti(a.color), upd: updAnti, speed: 2.2, accel: 1.2, decel: 2.5, cham: 1.3, glide: 1 }, copilot: { build: a => CM?.makeCopilot ? buildCopNew(a) : buildCopilot(a.color), upd: (ch, t, dt) => ch.r.cop ? updCopNew(ch, t, dt) : updCopilot(ch, t, dt), speed: 2.6, accel: 2.4, decel: 5, manh: 1, stop: 0.55 } };
 const chars = [], team = {};
 const STAFF = new Set(AGS.filter(a => a.category === 'staff').map(a => a.id));
 function makeChar(key, o = {}) {
-  const role = o.role || ROLES[key], sty = o.sty || STY[key] || {}, r = o.build ? o.build() : sty.build ? sty.build(role.a) : (key === 'human' ? buildHuman : STAFF.has(key) ? () => buildStaffHuman(role.a) : key === 'muse' ? buildMuse : () => buildFam(role.a?.color ?? '#d97757', FAM.opus))();
-  addProps(r, key); const rawScale = o.scale != null ? o.scale : Math.min(1.18 * CSCALE * role.sc / r.top, 1.45 / (r.fw || 1.0)); const bs0 = key === 'muse' ? Math.min(rawScale, 0.82) : rawScale; r.root.scale.setScalar(bs0); S.add(r.root); r.upd = sty.upd || r.upd;   // 人の造形（human.js）が自分で持つ姿勢の切り替えを、空の値で上書きしない
+  const role = o.role || ROLES[key], sty = o.sty || STY[key] || {}, r = o.build ? o.build() : sty.build ? sty.build(role.a) : (key === 'human' ? buildHuman : STAFF.has(key) ? () => buildStaffHuman(role.a) : () => buildFam(role.a?.color ?? '#d97757', FAM.opus))();
+  addProps(r, key); const rawScale = o.scale != null ? o.scale : Math.min(1.18 * CSCALE * role.sc / r.top, 1.45 / (r.fw || 1.0)); const bs0 = rawScale; r.root.scale.setScalar(bs0); S.add(r.root); r.upd = sty.upd || r.upd;   // 人の造形（human.js）が自分で持つ姿勢の切り替えを、空の値で上書きしない
   r.root.rotation.order = 'YXZ'; const ch = { bs: bs0, boost: 1, key, role, r, root: r.root, sty, speed: sty.speed, stArr: 0, mode: 'stand', act: 'idle', steps: [], cur: null, kind: 'plan', ph: Math.random() * 6, j: { by: 0, bx: 0, aL: 0, aR: 0, aLz: 0, aRz: 0, hx: 0, hy: 0, lg: 0, lf: 0 }, T: {}, ry: 0, waitT: 0, seat: null, want: null, applied: null, real: false, task: '', items: [], bubbleText: '', faceUntil: 0, recvUntil: 0, marker: null, spawnT: 0, v: 0, pause: 0, fat: 0, busy: 0, stages: [] };
   ch.__ag = { ch, n: ++AGN, x: 0, z: 0, r: 0.3, vx: 0, vz: 0 };   // 回避の計算に使う、位置と半径の写し
   r.root.userData.ch = ch; r.root.traverse(o => o.userData.chRoot = ch); chars.push(ch); return ch; }
 // ---------- 置き場 [x, z, 向き]。向きは +z が 0、+x が π/2。部屋の家具に合わせる（床の位置は freeNear で通れるマスに寄せる）。st は作業の段取り ----------
-const SPPILE = { claude: [8.4, 0.8 + 0.54, 4.3], sonnet: [24.6, 0.52, 11.3], haiku: [22.4, 0.47, 9.7], codex: [25.0, 0.47, 3.3], antigravity: [0.9, 0.47, 4.6], copilot: [18.5, 0.47, 19.4] };   // 書類の山の位置（見た目）
-const SP = Object.fromEntries(Object.entries(LAY.stations || {}).filter(([k]) => k !== 'note').map(([k, v]) => [k, { ...v, pile: SPPILE[k] }]));   // 持ち場（待機の位置と作業の段取り）は layout.json の stations
+const SP = Object.fromEntries(Object.entries(LAY.stations || {}).filter(([k]) => k !== 'note').map(([k, v]) => [k, { ...v, pile: v.pile ? [v.pile[0], fyAt(v.pile[0], v.pile[1]) + v.pile[2], v.pile[1]] : undefined }]));   // 書類の山の位置（見た目）は stations の pile [x, z, 床からの高さ]   // 持ち場（待機の位置と作業の段取り）は layout.json の stations
+// 夜勤さんの持ち場：stations に記録が無い間は、机（desk:night の利用位置）→ 宿直室の中央 → 仮眠・充電室の中央の順に作る（宿直室が間取りに無くても動く）
+if (AGB.night && !SP.night) { const u = NW.uses['desk:night#0'], rm = LAY.rooms.find(r => r.id === PLACE_ROOM.night_room) || LAY.rooms.find(r => r.id === 'nap') || LAY.rooms[0], q = u ? [u.x, u.z, u.rot] : [...freeNear(rm.x + rm.w / 2, rm.z + rm.d / 2), Math.PI];
+  SP.night = { idle: q, st: [{ at: q, act: 'type', dur: 1e9 }] }; }
+if (SP.night && NW.uses['desk:night#0']) { const u = NW.uses['desk:night#0']; SP.night.use = u; SP.night.st = [{ ...SP.night.st[0], use: u }]; }   // 夜勤さんは、待機も机の作業も、机の椅子（利用位置 desk:night#0）に座って行う。持ち場（stations）は椅子の南の立つ位置
 for (const a of AGS) { const sp = SP[a.id], ch = makeChar(a.id); team[a.id] = ch; ch.stages = sp ? sp.st : []; if (sp) { const [x, z] = freeNear(sp.idle[0], sp.idle[1]); place(ch, x, z, fyAt(x, z), sp.idle[2]); } }
-for (const [k, seat] of Object.entries({ human: dskA, muse: RCP.museSeat })) { if (!ROLES[k]) continue; const c = makeChar(k); claim(c, seat); place(c, seat.x, seat.z, seat.y, seat.rot, true); c.mode = 'sit'; team[k] = c; }
+for (const [k, seat] of Object.entries({ human: dskA })) { if (!ROLES[k]) continue; const c = makeChar(k); claim(c, seat); place(c, seat.x, seat.z, seat.y, seat.rot, true); c.mode = 'sit'; team[k] = c; }
 
 // 忙しさ（実データ）＝机の書類の山の高さ＋作業の印の数。疲れ（計測できた利用枠だけ）＝姿勢が下がり、止まる時間が延びる。別の見た目で出す
 const piles = {};
@@ -307,8 +367,9 @@ for (const a of AGS) { const sp = SP[a.id]; if (!sp?.pile) continue; const [x, y
   const m = new THREE.Mesh(bxg(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: new THREE.Color(a.color).lerp(new THREE.Color(0xffffff), 0.8).getHex(), flatShading: true })); m.position.y = y < 0.4 ? 0.05 : 0; m.scale.set(0.42, 0.001, 0.32); m.castShadow = true; g.add(m); m.visible = false; piles[a.id] = m; }
 function busyOf(id) { const doing = state.tasks.filter(t => t.status === 'doing' && t.assigned === id).length, n = team[id]?.items?.length || 0,
     sb = id === 'claude' ? [...subs.values()].filter(c => c.stage !== 'leaving' && c.sv.state !== 'unknown').length : 0; return { doing, n, sb, v: doing + n + sb }; }
-const idleSpot = ch => { if (ch.rest) { const r = ch.rest; setWant(ch, r.x, r.z, 0, r.rot, r.mode, 'idle', r.use); return; } const s = SP[ch.key].idle; setWant(ch, s[0], s[1], 0, s[2], 'stand', 'idle'); };
-function goStage(ch, i) { const g = ch.stages[i]; ch.stg = g; ch.si = i; ch.stT = null; setWant(ch, g.at[0], g.at[1], 0, g.at[2], 'stand', g.act); }
+const idleSpot = ch => { if (ch.rest) { const r = ch.rest; setWant(ch, r.x, r.z, 0, r.rot, r.mode, 'idle', r.use); return; } const u = SP[ch.key].use; if (u) return setWant(ch, u.x, u.z, 0, u.rot, 'sit', 'idle', u); const s = SP[ch.key].idle; setWant(ch, s[0], s[1], 0, s[2], 'stand', 'idle'); };
+function goStage(ch, i) { const g = ch.stages[i]; ch.stg = g; ch.si = i; ch.stT = null; if (g.use) return setWant(ch, g.use.x, g.use.z, 0, g.use.rot, 'sit', g.act, g.use);   // use：椅子に座って行う作業（夜勤さんの机）
+  setWant(ch, g.at[0], g.at[1], 0, g.at[2], 'stand', g.act); }
 function spawnSub(sv, seated) {
   const seat = SUB.seats.find(s => !s.used && !chars.some(c => !c.dying && !c.hidden && Math.hypot(c.root.position.x - s.x, c.root.position.z - s.z) < bodyOf(c).r + BODY.sub.r + 0.05)); if (!seat) return null;
   const ch = subChar(sv);
@@ -344,7 +405,7 @@ function buildDot() { const r = rig();
   if (DM?.makeDot) { const h = DM.makeDot(THREE); r.root.add(h.group); r.dot = h; } else { P(r.head, new THREE.IcosahedronGeometry(0.3, 1), 0x5ea8ef, 0, 0.35, 0); RB(0.3, 0.3, 0.25, 0xeef5fc, 0, 0.15, 0, r.body); }
   r.top = 1; r.fw = 0.62; return r; }
 function updDot(ch, t, dt) { const d = ch.r.dot; if (d) { d.setPose(ch.walking ? 'walk' : ch.dpose || 'idle', 0.2); d.update(dt, ch.v || 0); } }
-if (ROLES.dot) { const c = makeChar('dot', { role: ROLES.dot, build: buildDot, scale: 1.15, sty: { upd: updDot } }); { const u = NW.uses['reception#0']; place(c, u.x, u.z, 0, u.rot, true); c.mode = 'sit'; c.seat = { use: u }; } c.task = '受付（演出専用）'; D.ch = c; if (SHEET) c.root.visible = false; }
+if (ROLES.dot) { const c = makeChar('dot', { role: ROLES.dot, build: buildDot, scale: 1.15, sty: { upd: updDot } }); { const u = NW.uses['reception#0']; place(c, u.x, u.z, 0, u.rot, true); c.mode = 'sit'; c.seat = { use: u }; } c.task = '受付'; D.ch = c; if (SHEET) c.root.visible = false; }
 // ---- 新しい研究員の歓迎：agents.json の registered_on が今日で、この端末でまだ見ていない担当。入館証を受け取って入り直す ----
 const WKEY = 'lab.welcomed', today = () => new Date().toLocaleDateString('sv-SE');
 function welcome(id) { const c = team[id], a = AGB[id]; if (!a) return false; let seen = []; try { seen = JSON.parse(localStorage[WKEY] || '[]'); } catch (e) { } if (!seen.includes(id)) { seen.push(id); try { localStorage[WKEY] = JSON.stringify(seen); } catch (e) { } }
@@ -386,7 +447,7 @@ function reconcileSubs(list) {   // 実際の状態から、表示を計算し�
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 function settle(ch, t, dt) {   // 向きと床の高さ（共通）。snap：90 度ずつ向きを変える。fat：疲れで前かがみ
   let tgt = ch.ry; if (ch.faceUntil > t && ch.faceTo && !ch.walking) tgt = Math.atan2(ch.faceTo.x - ch.root.position.x, ch.faceTo.z - ch.root.position.z);
-  if (ch.sty?.snap) ch.root.rotation.y = Math.round(tgt / (Math.PI / 2)) * Math.PI / 2; else ch.root.rotation.y += wrap(tgt - ch.root.rotation.y) * Math.min(1, dt * 10);
+  if (ch.sty?.snap) ch.root.rotation.y = Math.round(tgt / (Math.PI / 2)) * Math.PI / 2; else ch.root.rotation.y += wrap(tgt - ch.root.rotation.y) * Math.min(1, dt * (ch.sty?.turn ?? 10));   // turn：向きを変える速さ（Muse はゆっくり）
   const ly = lie(ch), r = ch.root; r.rotation.x = ly ? 0 : ch.fat * 0.14; const fy = fyAt(r.position.x, r.position.z); r.position.y += (fy - r.position.y) * Math.min(1, dt * 12);
   r.matrixAutoUpdate = !ly; if (ly) { r.updateMatrix(); r.matrix.multiply(LIEM); r.matrixWorldNeedsUpdate = true; } }
 // 姿勢 lie（仮眠のベッド。利用位置の pose が lie）：着いたら仰向けに寝る。位置（root.position）は利用位置のまま動かさず、描画の行列だけを、足元から 0.53 m 上の点を軸に 90 度倒す
@@ -426,7 +487,7 @@ if (SHEET) { const sil = Q.get('sheet') === 'sil', pz = Q.get('pose') || 'idle';
   const rv = new THREE.Vector3(1, 0, -1).normalize(), fw = new THREE.Vector3(1, 0, 1).normalize(), ais = AGS.map(a => team[a.id]), subsL = [{ description: '実装：スクリプトを直す', model: 'claude-sonnet-5' }, { description: '文献を調べる', model: 'claude-opus-5-5' }, { description: '集計と形式チェック', model: 'claude-haiku-5' }, { description: '設計の確認', model: 'claude-opus-5-5' }].map(sv => subChar(sv));
   [ais, subsL].forEach((row, ri) => row.forEach((c, i) => { const u = (i - (row.length - 1) / 2) * 1.9, pos = rv.clone().multiplyScalar(u).addScaledVector(fw, ri * 2.6 - 1.0); c.root.position.set(pos.x, 0, pos.z); c.ry = Math.PI / 4; c.root.rotation.y = c.ry; c.mode = 'stand'; c.act = 'idle'; freeSeat(c);
     if (pz === 'walk') { c.walking = true; c.v = c.speed; } if (pz === 'work' && c.stages?.length) { c.working = true; c.stg = c.stages[0]; c.act = c.stg.act; c.real = true; if (c.key === 'codex') c.stArr = 0; } }));
-  ['human', 'muse'].forEach(k => { if (team[k]) team[k].root.visible = false; }); if (sil) chars.forEach(c => c.r.sh.visible = false);
+  if (team.human) team.human.root.visible = false; if (sil) chars.forEach(c => c.r.sh.visible = false);
   goTo({ t: fw.clone().multiplyScalar(0.8).setY(0.6), zoom: innerWidth / (ais.length * 1.9 + 1) / (innerHeight / (2 * HALF)) }, true); }
 
 export { E, ROLES, DOTREG, FAM, buildFam, buildHuman, addProps, STY, chars, team, SP, piles, busyOf, idleSpot, goStage, leaveSub, D, dotCue, tickDot, buildDot,

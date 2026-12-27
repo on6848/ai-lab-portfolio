@@ -144,10 +144,12 @@ export async function initProfiles(ctx) {
     if (id === 'dot') return `<section class="pf-sec pf-real" id="pf-real"><h3>🗂 実際の記録<span class="pf-tag">記録</span></h3>
       <p class="pf-note" style="margin:0">dot は受付の演出専用のキャラクターで、AI としては動いていない。そのため、実際の活動の記録は無い。</p></section>`;
     const pub = ctx.pub, d = r.registered_on ? days(r.registered_on) : null, v = (x, f = y => esc(y)) => x == null || x === '' ? NA : f(x);
+    const hm = t => new Date(t * 1000).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }), L = r.shift?.last, cn = L?.counts && Object.entries(L.counts);
+    const shift = r.shift === undefined ? [] : [['直近の勤務', L ? `${esc(hm(L.at))} に終了<br>${cn ? cn.map(([n, x]) => `${esc(n)} ${+x} 件`).join('、') || '終えた作業は無い' : '件数は' + NA}` : NA], ['次の勤務', typeof r.shift?.next === 'number' ? esc(hm(r.shift.next)) : NA]];   // 夜勤さん：実測の種類・件数・時刻
     const rows = id === 'human'
       ? [['現在の状態', chip(stateOf(id, r))], ['現在の居場所', v(r.location)], ['最終活動時刻', pub ? PRIV : v(ago(r.last_ts))]]
       : [['現在の状態', chip(stateOf(id, r)) + (r.since ? ` <small class="pf-na">${esc(ago(r.since))}から</small>` : '')],
-         ['現在の居場所', v(r.location)],
+         ['現在の居場所', v(r.location)], ...shift,
          ['在籍日数', d ? `${d} 日（入社 ${esc(r.registered_on)}）` : NA],
          ['現在の担当タスク', pub ? PRIV : v(r.task)],
          ['完了した仕事', pub ? PRIV : r.tasks_done == null && r.asks_done == null ? NA : `タスク ${r.tasks_done ?? 0} 件・依頼 ${r.asks_done ?? 0} 件`],

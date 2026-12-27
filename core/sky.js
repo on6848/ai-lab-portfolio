@@ -37,7 +37,7 @@ export function attachSky(THREE, o) {
   const K = o.skip, inK = typeof K === 'function' ? K : (x, z) => K && x > K[0] && x < K[2] && z > K[1] && z < K[3];   // skip：屋内の範囲。雨と雪を降らせない
   for (let i = 0; i < n; i++) { let x, z, c = 0; do { x = x0 + Math.random() * (x1 - x0); z = z0 + Math.random() * (z1 - z0); } while (inK(x, z) && ++c < 20); pos[i * 6] = pos[i * 6 + 3] = x; pos[i * 6 + 2] = pos[i * 6 + 5] = z; pos[i * 6 + 1] = Math.random() * top; sp[i] = 0.7 + Math.random() * 0.6; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const rain = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#8fb4d8', transparent: true, opacity: 0.55 }));
+  const rain = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#8fb4d8', transparent: true, opacity: 0.35 }));
   const snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#ffffff', size: o.flake ?? 3, sizeAttenuation: false, transparent: true, opacity: 0.9 }));
   rain.frustumCulled = snow.frustumCulled = false; rain.visible = snow.visible = false; rain.name = 'sky-rain'; snow.name = 'sky-snow'; o.scene.add(rain, snow);
   const pull = async () => { if (q.get('wx')) return; try { const r = await fetch((window.LAB_API_BASE || '') + '/api/city', { cache: 'no-store' }); if (!r.ok) return; const w = (await r.json()).weather; wx = (nowMin() < 720 ? w.am : w.pm) || 'clear'; } catch (_) { } };
@@ -55,8 +55,9 @@ export function attachSky(THREE, o) {
       // 太陽は東（+x）から南（+z）の空を通って西（-x）へ。影が長くなりすぎないよう高度は 22° 以上にする。夜は月として同じ道を使う
       const a = (st.night ? clamp((min < sunT.rise ? min + 1440 - sunT.set : min - sunT.set) / (1440 - (sunT.set - sunT.rise))) : st.arc) * Math.PI, el = (22 + 43 * Math.sin(a)) * rad;
       o.sun.position.set(cx + D * Math.cos(el) * Math.cos(a), cy + D * Math.sin(el), cz + D * Math.cos(el) * (0.35 + 0.65 * Math.sin(a)));
-      rain.visible = wx === 'rain'; snow.visible = wx === 'snow'; }
-    if (rain.visible || snow.visible) { const v = rain.visible ? top * 1.6 : top * 0.12, len = rain.visible ? top * 0.035 : 0;
+      rain.visible = wx === 'rain'; snow.visible = wx === 'snow';
+      geo.setDrawRange(0, rain.visible ? n : Infinity); }   // 雨は粒の半分だけを描く（1 粒＝2 頂点）。弱い雨にする（2026-12-27 の指示）
+    if (rain.visible || snow.visible) { const v = rain.visible ? top * 1.1 : top * 0.12, len = rain.visible ? top * 0.022 : 0;
       for (let i = 0; i < n; i++) { let y = pos[i * 6 + 1] - v * sp[i] * dt; if (y < 0) y += top; pos[i * 6 + 1] = y; pos[i * 6 + 4] = y + len;  }
       geo.attributes.position.needsUpdate = true; }
     return st;
@@ -69,7 +70,7 @@ if (typeof process !== 'undefined' && process.argv[1]?.endsWith('sky.js')) {
   const w = sunTimes(new Date(2026, 11, 22)), s = sunTimes(new Date(2026, 5, 21));
   ok(Math.abs(w.rise - 407) < 6 && Math.abs(w.set - 992) < 6, '冬至 ' + hm(w.rise) + ' ' + hm(w.set)); ok(Math.abs(s.rise - 266) < 6 && Math.abs(s.set - 1140) < 6, '夏至 ' + hm(s.rise) + ' ' + hm(s.set));
   { function C() { return { copy() { return this; }, lerp() { return this; }, clone() { return C(); }, set() { return this; } }; }   // three の代わりの最小の部品（光の強さだけを確かめる）
-    const T = { Color: C, BufferGeometry: class { setAttribute() { } }, BufferAttribute: class { }, LineSegments: class { constructor() { this.material = {}; } }, Points: class { constructor() { this.material = {}; } }, LineBasicMaterial: class { }, PointsMaterial: class { } };
+    const T = { Color: C, BufferGeometry: class { setAttribute() { } setDrawRange() { } }, BufferAttribute: class { }, LineSegments: class { constructor() { this.material = {}; } }, Points: class { constructor() { this.material = {}; } }, LineBasicMaterial: class { }, PointsMaterial: class { } };
     const L = () => ({ intensity: 2, color: C(), groundColor: C(), position: { set() { } } }), sc = { background: C(), add() { } }, mk = ik => { const h = L(), s = L(); globalThis.fetch = async () => ({ ok: false }); attachSky(T, { scene: sc, hemi: h, sun: s, center: [0, 0, 0], dist: 1, area: [0, 0, 1, 1], top: 1, drops: 0, nightK: 0.45, indoorK: ik }); return h.intensity + 0.6 * s.intensity; };
     q.set?.('time', '22:00'); const day = 2 + 0.6 * 2; ok(Math.abs(mk(1) / day - 1) < 0.05, '屋内の夜の明るさ ' + (mk(1) / day).toFixed(2)); ok(mk(undefined) / day < 0.5, '屋外の夜は暗い'); }   // 2026-12-08 の方針：夜の屋内は昼と同じ（indoorK 1）
   ok(skyAt(720, w).day === 1 && skyAt(0, w).day === 0 && skyAt(w.set, w).warm === 1 && skyAt(720, w, 'rain').dim < 1, '昼夜と夕焼け');

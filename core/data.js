@@ -3,31 +3,44 @@
 import './life-client.js';   // 評価の順番を元の 1 ファイルと同じにする（前のモジュールの評価が終わってから、このモジュールを評価する）
 import * as NAV from '../nav.js';
 import { lab } from './state.js';
-import { Q, PUB, STATIC, DEMO, SHEET, $, REG, AGS, AGID, AGB, PLACE, fatigueOf, NW, ROOMS, PLACE_ROOM, apiFetch } from './config.js';
+import { Q, PUB, STATIC, DEMO, SHEET, $, REG, AGS, AGID, AGB, PLACE, fatigueOf, NW, ROOMS, PLACE_ROOM, LAY, apiFetch } from './config.js';
 import { simT, printerKick } from './scene.js';
 import { pollBoard } from './roundb.js';
-import { ZONES } from './building.js';
+import { ZONES, EAST } from './building.js';
+import { applyBg } from './machines.js';   // バックグラウンドのタスクの機械と、使用中のツールの札
+import { linksAgents } from './links.js';   // 部屋どうしをつなぐ仕掛け（気送管・光の導管）
+import './visits.js';                       // 道具カウンターへの来訪
 import { bodyOf, ARC, setWant, deliver, RC, startEntry, releaseRest, updateRest } from './movement.js';
-import { team, SP, busyOf, idleSpot, goStage, welcomeCheck, subs, overflow, reconcileSubs } from './characters.js';
+import { team, SP, busyOf, idleSpot, goStage, welcomeCheck, subs, overflow, reconcileSubs, D } from './characters.js';
 import { pollLife, updateHuman } from './life-client.js';
 import { panel, cardFn, renderCard } from './ui.js?v=chatfix-1';
 
 const state = { act: {}, msgs: [], ev: [], agents: [], tasks: [] }, prevN = {};
 const actOf = id => { const k = [id, ...(AGB[id]?.legacy_ids || [])].find(k => state.act[k]); return k ? state.act[k] : null; };   // gemini は antigravity の旧 id
 const WHO = k => AGID[k] && team[AGID[k]] ? AGID[k] : k === 'human' ? 'human' : null;
+// 打合せ：Claude が Codex に相談している間（codex の work_room が meet）は、所長と Codex が東棟の会議室の会議テーブル（meet.table）の両端に立って向き合う。
+// 相談は 1〜2 分で終わることがあるため、判定が消えても 60 秒は残す（行き来を繰り返さない）。相談の中身は持たず、「打合せ中」とだけ出す
+const MEET = { until: 0, at: LAY.meeting?.spots || {}, hold: (LAY.meeting?.hold_sec ?? 60) * 1000 };   // 立ち位置 [x, z, 向き, 動作] は layout.json の meeting
 function setWorkRoom(ch, items) {
-  if (ch.key !== 'codex') return;
-  const room = items.find(i => ROOMS.some(r => r.id === i.work_room))?.work_room || null;
+  if (!MEET.at[ch.key]) return;
+  const room = items.find(i => i.work_room === 'meet' || ROOMS.some(r => r.id === i.work_room))?.work_room || null;
   if (ch.workRoom === room) return;
   ch.workRoom = room;
+  if (room === 'meet' || ch.key !== 'codex') { const m = MEET.at[ch.key]; ch.stages = room === 'meet' ? [{ at: m.slice(0, 3), act: m[3], dur: 1e9 }] : SP[ch.key].st; if (ch.working) { ch.cur = null; ch.steps = []; ch.applied = null; goStage(ch, 0); } return; }
   const r = ROOMS.find(r => r.id === room), actions = { dev: 'type', rev: 'tick', lit: 'read', ana: 'type', qa: 'scan', vlm: 'scan', srv: 'type' };
   const target = r && NAV.nearestFree(NW, r.x + r.w / 2, r.z + r.d / 2, bodyOf(ch), { room }, 4);
   ch.stages = target ? [{ at: [...target, Math.PI], act: actions[room] || 'type', dur: 1e9 }] : SP.codex.st;
   if (ch.working) { ch.cur = null; ch.steps = []; ch.applied = null; goStage(ch, 0); }
 }
+// 夜勤さんの作業の場所：種類が分かる作業（まとめ・提案・候補・判断の用意・DX・消化）は宿直室の机。種類が分からない作業（不具合の修正・研究の一歩・修正のマージを含む）は、ランタンを持って研究開発室へ行く
+function nightStage(ch, items) { const room = items.length && !items[0].topic ? 'dev' : null; if (ch.workRoom === room) return; ch.workRoom = room;
+  const r = room && ROOMS.find(r => r.id === room), far = q => Math.min(...Object.entries(SP).filter(([k]) => k !== 'night').flatMap(([, s]) => [s.idle, ...s.st.map(g => g.at)]).map(a => Math.hypot(a[0] - q[0], a[1] - q[1])));
+  const q = r && [[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]].map(([a, b]) => NAV.nearestFree(NW, r.x + r.w * a, r.z + r.d * b, bodyOf(ch), { room }, 2)).filter(Boolean).sort((a, b) => far(b) - far(a))[0];   // 部屋の中の 5 点から、ほかの担当の持ち場に最も遠い点に立つ
+  ch.stages = q ? [{ at: [...q, Math.PI], act: 'lamp', dur: 1e9 }] : SP.night.st; if (ch.working) { ch.cur = null; ch.steps = []; ch.applied = null; goStage(ch, 0); } }
 function apply() {
   if (SHEET) return;
-  for (const a of AGS) { const ch = team[a.id], act = actOf(a.id), items = act && act.working ? (act.items || []).filter(i => !i.sub) : [], n = items.length, prev = prevN[a.id] ?? 0;
+  const cx = actOf('codex'); if (cx?.working && (cx.items || []).some(i => i.work_room === 'meet')) MEET.until = Date.now() + MEET.hold; const meet = Date.now() < MEET.until;
+  for (const a of AGS) { const ch = team[a.id], act = actOf(a.id), items0 = act && act.working ? (act.items || []).filter(i => !i.sub) : [], items = meet && MEET.at[a.id] ? [{ kind: '打合せ中', work_room: 'meet' }, ...items0] : items0, n = items.length, prev = prevN[a.id] ?? 0;
     if (n > 0 && ch.lifeManaged) {
       releaseRest(ch); ch.lifeManaged = false; ch.lifeKey = null; ch.lifeNote = null;
       if (!ch.visit) { ch.cur = null; ch.steps = []; ch.applied = null; }
@@ -36,12 +49,12 @@ function apply() {
       ch.hidden = false; ch.root.visible = true;
       startEntry(ch, { startedAt: Date.now() / 1000 });
     }
-    setWorkRoom(ch, items);
+    setWorkRoom(ch, items); if (a.id === 'night') nightStage(ch, items);
     ch.on = n > 0; ch.real = ch.on; ch.items = items; ch.task = n ? (items[0].ask || items[0].doing || items[0].kind || '作業中') : '';   // copilot も、実データが実行中と示したときだけ作業する
     if (!lab.firstApply && prev > 0 && n === 0 && ch.kind !== 'job' && team.claude) deliver(ch, ARC, a.id === 'claude' ? null : team.claude, null);
     prevN[a.id] = n; ch.busy = busyOf(a.id); ch.fat = fatigueOf(a.id);
-    if (n > 0 && ch.stages.length) { if (!ch.working) { ch.working = true; if (ch.rest) { releaseRest(ch); ch.snapAt = simT + 20; } goStage(ch, 0); } } else { ch.working = false; ch.stg = null; if (SP[a.id] && !ch.lifeManaged) idleSpot(ch); } }
-  for (const k of ['human', 'muse']) if (team[k]) idleWant(team[k]);
+    if (n > 0 && ch.stages.length) { if (!ch.working) { ch.working = true; if (ch.rest) { releaseRest(ch); ch.snapAt = ch.sty?.calm ? null : simT + 20; } goStage(ch, 0); } } else { ch.working = false; ch.stg = null; if (SP[a.id] && !ch.lifeManaged && !ch.errand) idleSpot(ch); } }
+  if (team.human) idleWant(team.human);
   lab.firstApply = false; panel();
 }
 function idleWant(ch) { if (ch.hidden) return; if (ch.rest) { const r = ch.rest; setWant(ch, r.x, r.z, 0, r.rot, r.mode, 'idle', r.use); return; } const s = ch.home; if (ch.seat && ch.seat !== s && ch.seat.used === ch) ch.seat.used = null; ch.seat = s; setWant(ch, s.x, s.z, s.y, s.rot, 'sit', 'idle', s.use); }
@@ -100,6 +113,11 @@ async function pollAgents() {
     if (STATIC && d.stale) { markSleeping(); return; }
     if (STATIC) { agentsAvailable = true; refreshChip(); }
     renderSB(d);
+    applyBg(d.bg, team.claude); linksAgents(d);
+    if (D.ch) D.ch.real = d.permanent?.dot?.state === 'working';   // 受付の秘書（dots）の作業中の印
+    for (const k of ['duet', 'muse', 'dot']) EAST.plan(k, d.permanent?.[k]?.plan, d.permanent?.[k]?.plan_total);   // 定期タスクの板（秘書室）
+    { const da = d.permanent?.muse?.done_at, ch = team.muse; if (ch && typeof da === 'number' && da !== ch.doneSeen) { ch.doneSeen = da; if ((d.now ?? Date.now() / 1000) - da < 60) ch.cheerUntil = Date.now() + 5000; } }   // 達成（状態「終了」）：60 秒以内のものを 1 回だけ演出する
+    { const L = d.permanent?.night?.shift?.last, ch = team.night; if (ch && typeof L?.at === 'number' && L.at !== ch.doneSeen) { ch.doneSeen = L.at; if ((d.now ?? Date.now() / 1000) - L.at < 120) { ch.sayText = `${L.n} 件、終えました`; ch.sayUntil = Date.now() + 20000; } } }   // 夜勤さん：勤務を終えた直後（120 秒以内）に、終えた件数（実測）を 1 回だけ話す
     if (d.stale) return;   // 古い値のときは、新しい作業や待機への切り替えを始めない。次の新しい応答で通常に戻る
     if (PUB) { state.act = Object.fromEntries(AGS.filter(a => (d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]])?.state === 'working').map(a => [a.id, { working: true, items: [{ kind: '作業中', work_room: d.permanent?.[a.id]?.work_room, topic: d.permanent?.[a.id]?.topic }] }])); apply(); }   // 公開版は、/api/agents の状態だけで作業中を決める
     for (const a of AGS) updateRest(team[a.id], a, d);
@@ -108,6 +126,8 @@ async function pollAgents() {
   catch (e) { if (STATIC) { markSleeping(); return; } msgOk = false; refreshChip(); } }
 
 let PSTAT = null;   // プロフィールの完了件数・最近の成果物（pollTasks が書く）
+// 東棟の係と木：/api/east-public（道具の種類・木の高さの割合・札の枚数だけ）。取得の失敗では、前の表示を残す
+async function pollEast() { try { const r = await apiFetch('/api/east-public', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json(); EAST.apply(d.mcp ?? null, d.repos ?? null); } catch (e) { EAST.apply(undefined, undefined); } if (cardFn) renderCard(); }
 async function pollTasks() { try { const r = await apiFetch('/api/tasks', { cache: 'no-store' }); if (r.ok) state.tasks = (await r.json()).tasks || []; } catch (e) { }
   if (!PUB) try { const r = await fetch('/api/profile-stats', { cache: 'no-store' }); PSTAT = r.ok ? await r.json() : null; } catch (e) { PSTAT = null; } }   // プロフィールの完了件数・最近の成果物（無ければ「未取得」）   // 忙しさ：割り当て中のタスク数
 let demoT = 0; const HOLD = Q.get('hold');
@@ -128,7 +148,7 @@ else if (STATIC) {
     try { await pollAgents(); if (agentsAvailable) { await poll(); await pollLife(); if (Date.now() - boardAt > 30000) { boardAt = Date.now(); await pollBoard(); } } }
     finally { syncing = false; }
   };
-  syncLive(); pt = setInterval(syncLive, 5000);
+  syncLive(); pt = setInterval(syncLive, 5000); pollEast(); setInterval(pollEast, 60000);
 }
 else { pollBoard(); setInterval(pollBoard, 30000); poll(); pollAgents(); pollTasks(); pollLife(); pt = setInterval(() => { poll(); pollAgents(); pollTasks(); pollLife(); }, 5000); }
 

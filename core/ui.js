@@ -2,11 +2,12 @@
 // 担当と書き換えの規則は lab/core/OWNERS.md。元は lab/index.html の 1 つの <script type="module">（2026-12-07 に分けた）。
 import './data.js?v=chatfix-1';   // 評価の順番を元の 1 ファイルと同じにする（前のモジュールの評価が終わってから、このモジュールを評価する）
 import * as THREE from 'three';
+import './links.js';   // 部屋どうしをつなぐ仕掛け。説明の箱（EQP）を、下の EQ を作る前に足す
 import { lab } from './state.js';
 import { Q, PUB, DEMO, EMBED, $, esc, REG, AGS, AGB, SUBREG, READY, POOL, NW, ROOMS } from './config.js';
 import { mats, cv, ov, R, S, cam, HALF, view, FIT, LAB_BOX, AXI, corners, focusView, goTo, ppuNow, zoomed, panBy, zoomAt, resize, clock, COSP, MOB } from './scene.js';
 import { FAC, BOARDS, TRAYS, openLink, showBacklog } from './roundb.js';
-import { rbGeo, bxGeo, blobMat, blobGeo, ZONES, DOORS, EQP, checklist, sheet, SUB, RCP, STAT } from './building.js';
+import { rbGeo, bxGeo, blobMat, blobGeo, ZONES, DOORS, EQP, FR, checklist, sheet, SUB, RCP, STAT } from './building.js';
 import { CS, NX, NZ, idx, bodyOf, stats, NAVLOG, NAVWHY, zoneOf, RQ, XQ, RLOG, RC, RESV } from './movement.js';
 import { ROLES, DOTREG, FAM, buildFam, buildHuman, addProps, STY, chars, team, D, dotCue, buildDot, updDot, subs, overflow, MODEL, TYPELBL } from './characters.js';
 import { state, actOf, WHO, apply, LASTSB, renderSB, PSTAT } from './data.js?v=chatfix-1';
@@ -41,7 +42,8 @@ function drawMon() { const g = RCP.mctx; if (!g) return; const I = recepInfo(), 
   if (!I.log.length) { g.fillStyle = '#9fb3c8'; g.fillText('まだない', 16, 184); }
   g.fillStyle = '#9fb3c8'; g.font = F('15'); g.fillText(('部門：' + I.depts.join('・')).slice(0, 36), 16, 302); RCP.mtex.needsUpdate = true; }
 function recepCard() { const I = recepInfo(), pf = PROF?.dot || {}, o = DOTREG?.look?.origin;
-  return `<h3>dot（受付）</h3><div class="row"><span class="tag">演出専用</span><span class="k">演出専用の受付キャラクター。AI は動いていない。研究員の数に入れない</span></div>`
+  const pd = LASTSB?.permanent?.dot, tp = pd?.topic, st = pd?.state === 'working' ? '作業中' + (tp ? `（${esc(tp)}）` : '') : '待機';   // 稼働状況は dots の自己申告（スプレッドシート）
+  return `<h3>秘書（dots）</h3><div class="row"><span class="tag">${st}</span><span class="k">受付の秘書。来訪の案内は自動の演出</span></div>` + planRow('dot')
     + (pf.catch ? `<div class="row">${esc(pf.catch)}</div>` : '') + (pf.say ? `<div class="row"><span class="k">口ぐせ</span> ${esc(pf.say)}</div>` : '')
     + `<div class="row"><span class="k">在館人数</span> ${I.inside} 人（入館ゲートの内側にいるキャラクター）</div><div class="row"><span class="k">稼働中の研究員</span> ${I.w} 人<span class="k">　サブエージェント実行中</span> ${I.run} 件</div>`
     + (I.pend != null ? `<div class="row"><span class="k">判断待ち</span> ${I.pend} 件</div>` : '')
@@ -94,7 +96,7 @@ function realOf(id) {   // 実際の記録。値が無い項目は入れない�
   if (id === 'human') { const h = d?.human; return { state: h?.state, since: h?.since, location: loc, offsite: !!c?.hidden }; }
   if (id === 'dot') return { location: loc };
   const ask = /^ask\.py\s+\w+/.test(a?.invoke || '') && ['invokable', 'assigned'].includes(a?.readiness);
-  const base = { state: p?.state, since: p?.since, location: loc, offsite: !!c?.hidden, registered_on: a?.registered_on, service: a?.service, model: a?.model, look: a?.look };
+  const base = { state: p?.state, since: p?.since, location: loc, offsite: !!c?.hidden, registered_on: a?.registered_on, service: a?.service, model: a?.model, look: a?.look, ...(id === 'night' ? { shift: p?.shift ?? null } : {}) };   // shift：夜勤さんの直近の勤務と次の勤務（種類・件数・時刻のみ。公開版にも出す）
   if (PUB) return base;
   const q = d?.quota?.[id];
   return { ...base, task: c?.task || p?.next_task?.name, tasks_done: s?.tasks_done, asks_done: s?.asks_done, recent: s?.recent_done, last_ts: s?.last_event_ts,
@@ -140,7 +142,7 @@ const NAVDBG = Q.get('debug') === 'nav' && !PUB ? (() => { const q = 4, cv = doc
 // ---------- 寄る対象・ボタン・詳細・入力 ----------
 const BX = (x0, x1, y0, y1, z0, z1) => new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
 const ZCH = { lit: '文献', lead: '一般', srv: '定型作業', dev: '実装', rev: '研究設計', atr: '進捗' };
-const EQ = [...EQP]; if (STAT) EQ.push({ id: 'quota', name: '充電場（共有の利用枠）', zone: 'nap', box: BX(24.6, 25.8, 0, 2.0, 23.9, 24.9), note: () => `${STAT.p.service ?? '共有の利用枠'}。共有：${STAT.p.shared_by.map(id => (REG.agents.find(a => a.id === id) || {}).name ?? id).join('・')}。残量：${STAT.pct == null ? '不明（' + (STAT.p.remaining_note || '取得手段が未確認') + '）。ランプは灰色のまま、水位は描かない' : Math.round(STAT.pct) + '%'}。` });
+const EQ = [...EQP]; if (STAT) EQ.push({ id: 'quota', name: '充電場（共有の利用枠）', zone: 'nap', box: BX(FR['nap.charger'].x - 0.6, FR['nap.charger'].x + 0.6, 0, 2.0, FR['nap.charger'].z - 0.5, FR['nap.charger'].z + 0.5), note: () => `${STAT.p.service ?? '共有の利用枠'}。共有：${STAT.p.shared_by.map(id => (REG.agents.find(a => a.id === id) || {}).name ?? id).join('・')}。残量：${STAT.pct == null ? '不明（' + (STAT.p.remaining_note || '取得手段が未確認') + '）。ランプは灰色のまま、水位は描かない' : Math.round(STAT.pct) + '%'}。` });
 const proxies = EQ.map(q => { const sz = q.box.getSize(new THREE.Vector3()), m = new THREE.Mesh(new THREE.BoxGeometry(sz.x, sz.y, sz.z), new THREE.MeshBasicMaterial({ visible: false })); q.box.getCenter(m.position); m.userData.eq = q; S.add(m); return m; });
 const zoneName = zk => zk === 'sub' ? SUB.name : ZONES[zk].name, zoneOfCh = c => c.sub ? 'sub' : zoneOf(c.root.position.x, c.root.position.z);
 const ST = { starting: '起動', running: '実行中', done: '完了', failed: '異常終了', unknown: '不明' }, mmss = s => `${Math.floor(s / 60)} 分 ${Math.floor(s % 60)} 秒`;
@@ -165,15 +167,25 @@ function placeInfo(title, tag, note, zk) {
     + (zk === 'sub' ? `<div class="row"><span class="k">実行中</span> ${(state.agents || []).filter(a => a.state === 'starting' || a.state === 'running').length} 件（席 ${SUB.seats.filter(s => s.used).length} / ${SUB.seats.length}${overflow ? `、+${overflow} は席に入りきらない` : ''}）</div>`
       : `<div class="row"><span class="k">担当</span> ${esc(asg.join('、') || '常駐の担当はいない')}</div>`)
     + `<div class="row"><span class="k">いま</span> ${here.length ? here.map(c => `${esc(c.role.label.split('（')[0])}${c.sub && !PUB ? '（' + esc(c.sv.description || '') + '）' : ''}：${c.real ? '作業中' : c.rest ? '休憩' : '待機'}`).join('<br>') : 'だれもいない'}</div>` + (zk === 'sub' || PUB || !ZCH[zk] ? '' : msgRows(zk)); }
+const planRow = k => { const p = LASTSB?.permanent?.[k]?.plan, more = (+LASTSB?.permanent?.[k]?.plan_total || 0) - (p?.length || 0); return Array.isArray(p) && p.length ? `<div class="row"><span class="k">定期タスク</span> ${p.map(q => `${esc(q.time)} ${esc(q.name)}`).join('、')}${more > 0 ? `（次の ${p.length} 件。ほか ${more} 件）` : ''}</div>` : ''; };   // 秘書（Duet・Muse）が自分で予約して実行する作業
+// 夜勤さんの直近の勤務（終了時刻と、種類ごとの件数）。読めない項目は「不明」と出す
+const hm = t => new Date(t * 1000).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const shiftRow = k => { const p = LASTSB?.permanent?.[k]; if (k !== 'night' || !p) return ''; const L = p.shift?.last, c = L?.counts && Object.entries(L.counts);
+  return `<div class="row"><span class="k">直近の勤務</span> ${L ? `${hm(L.at)} に終了<br>${c ? c.map(([n, v]) => `${esc(n)} ${+v} 件`).join('、') || '終えた作業は無い' : '件数は不明'}` : '不明'}</div>`; };   // 次の勤務は、定期タスクの行（planRow）に出す
+// バックグラウンドのタスクと、使用中のツール（所長のカード）。公開版は件数・種類・経過時間と、ツールの種類のみ
+const BGK = { shell: 'シェル', monitor: '監視' }, TLK = { wait: '待つ（タスクの完了待ち）', command: 'コマンド', read: '読む・探す', write: '書く・直す', web: 'ウェブ', agent: 'サブエージェントの起動', mcp: 'MCP', other: 'その他' };
+const bgRow = k => { if (k !== 'claude') return ''; const b = LASTSB?.bg, ts = b?.tasks || [], now = LASTSB?.now ?? Date.now() / 1000, el = t => { const m = Math.max(0, Math.round((now - t.t0) / 60)); return m < 60 ? `${m} 分` : `${Math.floor(m / 60)} 時間 ${m % 60} 分`; };
+  return (b?.tool ? `<div class="row"><span class="k">使用中のツール</span> ${esc(TLK[b.tool.kind] || TLK.other)}${!PUB && b.tool.name ? `（${esc(b.tool.name)}）` : ''}</div>` : '')
+    + (ts.length ? `<div class="row"><span class="k">バックグラウンド</span> ${ts.length} 件<br>${ts.slice(0, 8).map(t => `${BGK[t.kind] || ''} ${el(t)}${!PUB && t.desc ? '：' + esc(t.desc) : ''}`).join('<br>')}</div>` : ''); };
 function showCard(c) {
   const k = c.key; if (c.role.recep) return showRecep();
-  if (PUB) { const a = c.sub ? SUBREG : c.role.a, tp = c.sub ? null : actOf(k)?.items?.[0]?.topic, st = c.real ? '作業中' + (tp ? `（${tp}）` : '') : a?.readiness === 'not_configured' && a?.life?.while_offline ? '未接続（演出として生活中）' : c.rest ? '休憩' : '待機', o = a?.look?.origin;   // 公開版：名前・部署・状態・由来だけ
-    setCard(() => `<h3>${esc(c.role.label)}</h3><div class="row"><span class="tag">${st}</span></div>` + (a?.dept ? `<div class="row"><span class="k">部署</span> ${esc(a.dept)}</div>` : '') + (o ? `<div class="row"><span class="k">由来</span> ${esc(o)}</div>` : ''), c.key); return focusOn(new THREE.Box3().setFromObject(c.root), c); }
+  if (PUB) { const a = c.sub ? SUBREG : c.role.a, tp = c.sub ? null : actOf(k)?.items?.[0]?.topic, st = LASTSB?.permanent?.[k]?.state === 'unknown' && k === 'night' ? '不明' : c.real ? '作業中' + (tp ? `（${tp}）` : '') : a?.readiness === 'not_configured' && a?.life?.while_offline ? '未接続（演出として生活中）' : c.rest ? '休憩' : '待機', o = a?.look?.origin;   // 公開版：名前・部署・状態・由来だけ
+    setCard(() => `<h3>${esc(c.role.label)}</h3><div class="row"><span class="tag">${st}</span></div>` + (a?.dept ? `<div class="row"><span class="k">部署</span> ${esc(a.dept)}</div>` : '') + (c.sub ? '' : shiftRow(k) + planRow(k) + bgRow(k)) + (o ? `<div class="row"><span class="k">由来</span> ${esc(o)}</div>` : ''), c.key); return focusOn(new THREE.Box3().setFromObject(c.root), c); }
   if (c.sub) { setCard(() => { const sv = c.sv, par = sv.depth > 1 && subs.get(sv.parent) ? `サブエージェント「${subs.get(sv.parent).sv.description}」` : sv.owner === 'codex' ? 'Codex' : 'Claude（所長）', now = Date.now() / 1000;
       return `<h3>${esc(c.role.label)}</h3><div class="row"><span class="tag">${esc(ST[sv.state])}</span><span class="k">${esc(sv.basis)}</span></div><div class="row"><span class="k">依頼</span> ${esc(sv.description)}</div>`
         + `<div class="row"><span class="k">親</span> ${esc(par)}（深さ ${sv.depth}）</div><div class="row"><span class="k">モデル</span> ${esc(MODEL(sv.model))}</div><div class="row"><span class="k">経過時間</span> ${mmss(Math.max(0, (sv.t1 || now) - sv.t0))}</div>`
         + `<div class="row"><span class="k">仕事の種類</span> ${TYPELBL[c.subType]}（帽子と道具で区別）</div><div class="row"><span class="k">由来</span> ${esc(SUBREG?.look?.origin ?? '未記載')}</div><div class="row k" style="font-size:10px">出典：${esc(sv.source)}</div>`; }); return focusOn(new THREE.Box3().setFromObject(c.root), c); }
-  setCard(() => { const a = c.role.a, act = actOf(k), items = act && act.working ? (act.items || []).filter(i => !i.sub) : [], st = c.real ? '作業中' : a?.readiness === 'not_configured' && a?.life?.while_offline ? '未接続（演出として生活中）' : a?.readiness === 'not_configured' ? '未接続' : '待機中', mine = state.msgs.filter(m => WHO(m.from) === k).slice(-3).reverse(), b = c.busy || { doing: 0, n: 0, sb: 0 }, pl = a && POOL[a.quota_pool];
+  setCard(() => { const a = c.role.a, act = actOf(k), items = act && act.working ? (act.items || []).filter(i => !i.sub) : [], st = LASTSB?.permanent?.[k]?.state === 'unknown' && k === 'night' ? '不明（稼働状況を読めない）' : c.real ? '作業中' : a?.readiness === 'not_configured' && a?.life?.while_offline ? '未接続（演出として生活中）' : a?.readiness === 'not_configured' ? '未接続' : '待機中', mine = state.msgs.filter(m => WHO(m.from) === k).slice(-3).reverse(), b = c.busy || { doing: 0, n: 0, sb: 0 }, pl = a && POOL[a.quota_pool];
     return `<h3>${esc(c.role.label)}</h3><div class="row"><span class="tag">${esc(st)}</span>${a?.readiness === 'verified' ? '<span class="tag">手動のみ</span>' : ''}<span class="k">${esc(c.role.job)}</span></div>`
     + (a ? `<div class="row"><span class="k">部署</span> ${esc(a.dept)}　<span class="k">モデル</span> ${esc(a.model ?? '不明')}<div class="k">${esc((READY[a.readiness] || a.readiness).split('（')[0])}${a.readiness_note ? '：' + esc(a.readiness_note) : ''}</div></div>` : '')
     + (items.length ? items.map(it => `<div class="row"><span class="tag">${esc(it.kind)}</span>${it.ask ? `<div><span class="k">依頼</span> ${esc(it.ask)}</div>` : ''}${it.doing ? `<div><span class="k">今の作業</span> ${esc(it.doing)}</div>` : ''}</div>`).join('') : '<div class="row k">今のタスクはない。</div>')

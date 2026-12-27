@@ -6,7 +6,7 @@ import { lab } from './state.js';
 import { attachSky } from './sky.js';
 import { Q, DTMAX, SHEET, $, hex, AGS, BW, BD, PUB, ROOMS, RM } from './config.js';
 import { facTick } from './roundb.js';
-import { ICON, setScreen, ZONES, FADE, setLeaves, fans, LEDM, wm, checklist, graphBars, pingpongBall, sheet, SUB, conv, RCP, STAT, stn } from './building.js';
+import { ICON, setScreen, ZONES, FADE, setLeaves, fans, LEDM, wm, checklist, graphBars, pingpongBall, sheet, SUB, conv, RCP, STAT, stn, EAST, MONO } from './building.js';
 import { BODY, bodyOf, stats, navLog, exactBlocked, gateBlocked, crowd, tickDoors, plan, runSteps, tickGates, zoneOf } from './movement.js';
 import { chars, team, piles, goStage, tickDot, overflow, pose } from './characters.js';
 import { lifePose } from './life-client.js';
@@ -33,19 +33,19 @@ const CAMANGLE = { pitch: +Q.get('pitch') || (PHONE ? 50 : 35.264), az: +Q.get('
 const CD = 41.57, rad = Math.PI / 180, CAMDIR = new THREE.Vector3(Math.cos(CAMANGLE.pitch * rad) * Math.sin(CAMANGLE.az * rad), Math.sin(CAMANGLE.pitch * rad), Math.cos(CAMANGLE.pitch * rad) * Math.cos(CAMANGLE.az * rad)).multiplyScalar(CD);
 const CDN = CAMDIR.clone().normalize();
 const hemi = new THREE.HemisphereLight(0xffffff, 0xd8e0e8, 1.45); S.add(hemi);
-const CX = BW / 2, CZ = 15, sun = new THREE.DirectionalLight(0xfffdf8, 1.7); sun.position.set(CX + 14, 30, CZ + 9); sun.target.position.set(CX, 0, CZ); S.add(sun.target); sun.castShadow = true;
-Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 }); sun.shadow.mapSize.set(+Q.get('sm') || 2048, +Q.get('sm') || 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; S.add(sun);
+const CX = BW / 2, CZ = Math.round(BD * 0.42), sun = new THREE.DirectionalLight(0xfffdf8, 1.7); sun.position.set(CX + 14, 30, CZ + 9); sun.target.position.set(CX, 0, CZ); S.add(sun.target); sun.castShadow = true;
+Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 110 }); sun.shadow.mapSize.set(+Q.get('sm') || 2048, +Q.get('sm') || 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; S.add(sun);
 // 日の出・日の入りと天気（sky.js）。自動の試験（webdriver）は ?time= か ?wx= を付けたときだけ動かし、画像の比較を昼の表示に固定する
 const sky = !navigator.webdriver || Q.get('time') || Q.get('wx') ? attachSky(THREE, { scene: S, hemi, sun, center: [CX, 0, CZ], dist: 36, area: [-6, -6, BW + 6, BD + 12], top: 14, skip: [0, 0, BW, BD], bgMats: () => S.children.filter(m => m.geometry?.parameters?.width === 400).map(m => m.material), nightBg: '#2a3852', nightK: 0.65, indoorK: 1 }) : null; window.__sky = sky;   // indoorK：夜も屋内は昼と同じ明るさ。暗くなるのは背景と地面（屋外）だけ（代表の方針 2026-12-08「中は明るい外は暗い」）
 // 在室の照明（代表の指示 2026-12-07「使ってる部屋の電気はつける！そうじゃないなら消す！」）。空の表示が動くときだけ（自動の試験の昼の画像は変えない）
 //   光の色は白に近い色（彩度 15 % 以下、design/ART-DIRECTION.md）。人がいる部屋は on、0 人は off（床の色を落とす。家具が読める暗さ）。廊下・ホール・ロビーは常に on。屋外（テラス・前庭）は対象外
 //   ponytail: 消灯で暗くするのは床の板だけ。家具の材質は色ごとに全部屋で共有しているため部屋ごとに落とせない。部屋ごとに暗くするなら building.js で部屋ごとの材質か頂点色にする
-const LCOMMON = new Set(['atr', 'hall', 'lob', 'cpass', 'wel']);
+const LCOMMON = new Set(['atr', 'hall', 'lob', 'cpass', 'wel', 'ecor', 'emcp', 'erepo', ...ROOMS.filter(r => r.circulation).map(r => r.id)]);   // 東棟の通路と、係・木のいる 2 部屋（研究員がいなくても点灯）
 const LT = sky && Q.get('occ') !== '0' ? {   /* 在室の点け消し（代表の決定 2026-12-08「在室による点け消しは採用」）。?occ=0 で止める */ t: -9, key: '', floors: null } : null;
 function lightsTick(t) {
   if (!LT || t - LT.t < 1) return; LT.t = t; const night = !!sky.state.night;
   if (!LT.floors) {   // 部屋の床の板（building.js の BoxGeometry(r.w, …, r.d)、上面の材質に模様の map）を位置で探す
-    LT.floors = Object.fromEntries(ROOMS.map(r => [r.id, S.children.find(m => Array.isArray(m.material) && m.material[2]?.map && m.geometry?.parameters?.width === r.w && m.geometry.parameters.depth === r.d && Math.abs(m.position.x - r.x - r.w / 2) < 0.01 && Math.abs(m.position.z - r.z - r.d / 2) < 0.01)?.material[2]]));
+    LT.floors = Object.fromEntries(ROOMS.map(r => [r.id, S.children.find(m => m.userData.floor === r.id && Array.isArray(m.material))?.material[2]]));   // building.js が床の板に userData.floor（部屋 id）を付ける
   }
   const n = {};
   for (const c of chars) { if (c.dying || c.hidden || c.role?.decor) continue; const id = zoneOf(c.root.position.x, c.root.position.z); if (!id) continue; n[id] = (n[id] || 0) + 1; }
@@ -61,16 +61,18 @@ const AXM = new THREE.Matrix4().lookAt(CAMDIR, new THREE.Vector3(), new THREE.Ve
 const AXR = new THREE.Vector3().setFromMatrixColumn(AXM, 0), AXU = new THREE.Vector3().setFromMatrixColumn(AXM, 1);
 function setCam() { cam.position.copy(view.t).add(CAMDIR); cam.zoom = view.zoom; cam.lookAt(view.t); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 const corners = b => { const o = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
-function extentIn(box) {
+function extentIn(box, pts = corners(box)) {
   const ex = [1e9, -1e9, 1e9, -1e9];
-  for (const c of corners(box)) { const p = c.applyMatrix4(AXI); ex[0] = Math.min(ex[0], p.x); ex[1] = Math.max(ex[1], p.x); ex[2] = Math.min(ex[2], p.y); ex[3] = Math.max(ex[3], p.y); }
+  for (const c of pts) { const p = c.applyMatrix4(AXI); ex[0] = Math.min(ex[0], p.x); ex[1] = Math.max(ex[1], p.x); ex[2] = Math.min(ex[2], p.y); ex[3] = Math.max(ex[3], p.y); }
   return { w: ex[1] - ex[0], h: ex[3] - ex[2], r: AXR, u: AXU, cx: (ex[0] + ex[1]) / 2, cy: (ex[2] + ex[3]) / 2 }; }
 const toPlane = p => p.clone().addScaledVector(CDN, -(p.y - Y0) / CDN.y);      // 画面上の位置を変えずに、注視点を高さ Y0 の面へ移す
 const clampT = t => { const p = toPlane(t); t.set(Math.max(LAB_BOX.min.x, Math.min(LAB_BOX.max.x, p.x)), Y0, Math.max(LAB_BOX.min.z, Math.min(LAB_BOX.max.z, p.z))); return t; };
+// 全体表示に収める範囲：部屋の外接箱の角（壁の高さ 3.4 m まで）。東棟を足して L 字になった建物の、部屋の無い角（北東・南東）は範囲に入れない
+const ROOM_PTS = ROOMS.flatMap(r => corners(new THREE.Box3(new THREE.Vector3(r.x, -0.5, r.z), new THREE.Vector3(r.x + r.w, 3.4, r.z + r.d))));
 function fitView() {   // 縦横が収まる拡大率。建物が画面の中央に来る。margin は上下左右の余白（外接箱に対する比）
-  const a = innerWidth / innerHeight, e = extentIn(LAB_BOX), m = 1.03, zw = 2 * HALF * a / (e.w * m), zh = 2 * HALF / (e.h * m);
-  // スマホの縦長の画面では幅で決まり、上下が大きく空く。左右の角（ひし形の先端、各 6%）は画面の外に出してよい（ドラッグで見える）
-  return { t: toPlane(e.r.clone().multiplyScalar(e.cx).add(e.u.clone().multiplyScalar(e.cy))), zoom: PHONE && a < 1 ? Math.min(zh, zw * 1.12) : Math.min(zw, zh), bw: e.w, bh: e.h }; }
+  const a = innerWidth / innerHeight, e = extentIn(null, ROOM_PTS.map(q => q.clone())), m = 1.03, zw = 2 * HALF * a / (e.w * m), zh = 2 * HALF / (e.h * m);
+  // スマホの縦長の画面でも、左右の端まで収める（東の端に作業ホールの席があるため、2026-12-25）
+  return { t: toPlane(e.r.clone().multiplyScalar(e.cx).add(e.u.clone().multiplyScalar(e.cy))), zoom: Math.min(zw, zh), bw: e.w, bh: e.h }; }
 function focusView(box, rect, zm, zfix) {   // 対象の外接箱が、見えている領域（rect）の中央 60% に収まる。zm があれば、全体表示の倍率の zm 倍（'room' は部屋が収まる倍率、上限 2）
   const W = innerWidth, H = innerHeight, e = extentIn(box), ppuK = H / (2 * HALF);
   let z = Math.min(0.6 * rect.w / (e.w * ppuK), 0.6 * rect.h / (e.h * ppuK));
@@ -100,14 +102,25 @@ let paperT = -1; const printerKick = () => { paperT = 0; __paper.visible = true;
 
 // ---------- アニメーション ----------
 const clock = { last: performance.now(), get elapsedTime() { return simT; }, getDelta() { const n = performance.now(), d = (n - this.last) / 1000; this.last = n; return d; } }, v = new THREE.Vector3();
-const bubbles = new Map(), markers = new Map(), wmH = [], COSP = Math.cos(CAMANGLE.pitch * rad);
+const bubbles = new Map(), markers = new Map(), tags = new Map(), wmH = [], COSP = Math.cos(CAMANGLE.pitch * rad);
 let moreEl = null;
 const MOB = () => document.body.classList.contains('tch');
 const rayHit = (o, bb) => { let t0 = 0, t1 = 1e9; for (const a of ['x', 'y', 'z']) { const d = CDN[a]; if (Math.abs(d) < 1e-6) { if (o[a] < bb.min[a] || o[a] > bb.max[a]) return false; } else { let a0 = (bb.min[a] - o[a]) / d, a1 = (bb.max[a] - o[a]) / d; if (a0 > a1) [a0, a1] = [a1, a0]; t0 = Math.max(t0, a0); t1 = Math.min(t1, a1); if (t0 > t1) return false; } } return t1 > 0.05; };
 function fadeWalls() { const o = new THREE.Vector3(); const pts = []; for (const c of chars) { if (c.dying || c.role.decor) continue; const p = c.root.position, h = c.r.top * c.root.scale.y; pts.push([p.x, p.y + 0.3, p.z], [p.x, p.y + h * 0.9, p.z]); }
   for (const f of FADE) { let occ = false; for (const q of pts) { o.set(q[0], q[1], q[2]); if (rayHit(o, f.bb)) { occ = true; break; } } if (occ !== f.occ) { f.occ = occ; for (const p of f.parts) p.m.material = occ ? p.fm : p.om; } } }
+// 危険モード（lab.alarm）：WSL から応答がない間、赤い回転灯と赤い光を出し、担当の動きを止め、画面を赤にする。点滅は 2 秒に 1 回（光の刺激を避けるため、毎秒 3 回より十分遅くする）
+const redL = new THREE.AmbientLight(0xff2020, 0); S.add(redL);
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const beacons = ['lead', 'dev', 'srv', 'atr', 'lob', 'ehall', 'qa', 'lit'].map(id => ROOMS.find(r => r.id === id)).filter(Boolean).map(r => {
+  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xff3030 }), b = new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
+  const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.4, 12), m), arm = new THREE.Group(); g.add(lamp, arm);
+  for (const s of [0, Math.PI]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.85, 3.4, 14, 1, true).translate(0, -1.7, 0).rotateZ(Math.PI / 2), b), h = new THREE.Group(); h.rotation.y = s; h.add(c); arm.add(h); }
+  g.position.set(r.x + r.w / 2, 3.1, r.z + r.d / 2); g.visible = false; S.add(g); return { g, arm }; });
+function alarmTick() { const on = !!lab.alarm, s = performance.now() / 1000; redL.intensity = on ? (CALM ? 1.6 : 1.5 + 0.9 * Math.sin(s * Math.PI)) : 0;
+  for (const b of beacons) { b.g.visible = on; if (on && !CALM) b.arm.rotation.y = s * 1.8; } }
 function frame() {
-  const rdt = Math.min(clock.getDelta(), DTMAX), dt = lab.paused ? 0 : rdt; simT += dt; const t = simT; sky?.tick(rdt); lightsTick(performance.now() / 1000);
+  alarmTick();
+  const rdt = Math.min(clock.getDelta(), DTMAX), dt = lab.paused || lab.alarm ? 0 : rdt; simT += dt; const t = simT; sky?.tick(rdt); lightsTick(performance.now() / 1000);
   const W = innerWidth, H = innerHeight, px = o => { v.copy(o).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }, ppu = ppuNow();
   sheet.n = 0; const minPx = MOB() ? 24 : 30;
   if (!SHEET) { const ags = []; for (const c of chars) { if (c.dying || c.hidden) continue; const a = c.__ag; a.x = c.root.position.x; a.z = c.root.position.z; a.r = bodyOf(c).r; if (!c.walking) { a.vx = 0; a.vz = 0; } ags.push(a); } crowd.rebuild(ags); tickDoors(dt); NAVDBG && NAVDBG(dt); }   // 回避のバケット（O(n)）とドアの状態
@@ -128,10 +141,10 @@ function frame() {
     if (!ch.steps.length && !ch.cur && ch.kind === 'job') { ch.kind = 'plan'; ch.applied = null; }
     if (!ch.dying && !ch.hidden && !ch.role.off) { stats.samples++; const p = ch.root.position, ign = ch.mode === 'sit' || ch.cur?.use ? (ch.rest?.use || ch.seat?.use || ch.cur?.use)?.furn : null; if (exactBlocked(p.x, p.z, ign) || gateBlocked(ch, p.x, p.z)) { stats.pass++; if (gateBlocked(ch, p.x, p.z)) stats.gate = (stats.gate ?? 0) + 1; if (stats.first.length < 6) stats.first.push([ch.key, +p.x.toFixed(2), +p.z.toFixed(2)]); } }   // 通れないマスにいた回数（0 であること）
   }
-  facTick(t, dt); setLeaves(dt); fadeWalls(); tickGates(dt); tickDot(t); if (!(t - (RCP.mt ?? -9) < 1) || lab.paused && Date.now() - (RCP.mw ?? 0) > 1000) { RCP.mt = t; RCP.mw = Date.now(); drawMon(); }
+  facTick(t, dt); EAST.tick(t); MONO.tick(t); setLeaves(dt); fadeWalls(); tickGates(dt); tickDot(t); if (!(t - (RCP.mt ?? -9) < 1) || lab.paused && Date.now() - (RCP.mw ?? 0) > 1000) { RCP.mt = t; RCP.mw = Date.now(); drawMon(); }
   if (pingpongBall) { const playing = chars.filter(c => c.r.paddle?.visible && c.rest?.spot === 'pingpong').length >= 2; pingpongBall.position.set(playing ? Math.sin(t * 4) * 0.8 : 0.35, playing ? 0.78 + Math.abs(Math.cos(t * 4)) * 0.2 : 0.775, playing ? Math.sin(t * 2) * 0.12 : 0.12); }
   // 席の画面：実作業のときだけ担当の色で点灯
-  for (const z of [...Object.values(ZONES), SUB]) for (const s of z.seats) { const o = s.used, on = !!(o && o.real && o.mode === 'sit' && !o.walking && (o.act === 'type' || o.act === 'read')); const c = on ? o.role.acc : 0; s.screens.forEach(sc => setScreen(sc, on, c, t)); }
+  for (const z of [...Object.values(ZONES), SUB]) for (const s of z.seats) { const o = s.used, on = !!(o && o.real && o.mode === 'sit' && !o.walking && (o.act === 'type' || o.act === 'read')); const c = on ? o.role.acc : 0; s.screens.forEach(sc => setScreen(sc, on || !!lab.alarm, lab.alarm ? 0xd62f2f : c, t)); }
   if (benchScr.o) { const sn = team.sonnet; setScreen(benchScr.o, !!(sn && sn.real && sn.act === 'type' && !sn.walking), sn?.role.acc ?? C.org, t); }
   const nJobs = chars.filter(c => c.real && !c.dying).length;
   LEDM.forEach((m, i) => { m.emissiveIntensity = Math.sin(t * (2 + nJobs * 2) + i * 1.7) > 0.4 - nJobs * 0.12 ? 0.9 : 0.12; });
@@ -150,19 +163,25 @@ function frame() {
     stn.el.style.display = SHEET || pct != null ? 'none' : ''; stn.el.style.setProperty('--s', '16px'); const [qx, qy] = px(stn.pos.clone().setY(stn.pos.y + 0.3)); stn.el.style.left = qx + 'px'; stn.el.style.top = qy + 'px'; }
   stepTween(performance.now()); if (Q.has('norender')) S.updateMatrixWorld(); else R.render(S, cam);   // ?norender は、描画を止めて操作の動作だけを確かめる試験用
   // 2D の重ね表示
+  const tagR = [];   // 出した名札の範囲。重なる名札は出さない（拡大すると出る）
   for (const ch of chars) {
     const txt = ch.bubbleText || '';
     let el = bubbles.get(ch); if (!txt || ch.dying && !ch.bubbleText) { if (el) { el.remove(); bubbles.delete(ch); } } else { if (!el) { el = Object.assign(document.createElement('div'), { className: 'bub' }); ov.append(el); bubbles.set(ch, el); } el.textContent = txt; const [x, y] = px(ch.root.position.clone().setY(ch.root.position.y + ch.r.top * ch.root.scale.y + 0.55)); el.style.left = x + 'px'; el.style.top = y + 'px'; }
-    let mk = markers.get(ch); const mkind = ch.dying || SHEET ? null : ch.mark || (ch.real ? 'work' : null);
+    let mk = markers.get(ch); const mkind = ch.dying || SHEET ? null : lab.alarm ? 'fail' : ch.mark || (ch.real ? 'work' : null);
     if (!mkind) { if (mk) { mk.remove(); markers.delete(ch); } } else { if (!mk) { mk = Object.assign(document.createElement('div'), { className: 'wk' }); ov.append(mk); markers.set(ch, mk); }
       mk.style.setProperty('--c', hex(ch.role.acc ?? C.blue)); const ia = mkind !== 'work' ? mkind : ({ type: 'type', read: 'read', server: 'server', point: 'mtg', meet: 'mtg', tick: 'mtg', mark: 'server', grab: 'server', put: 'type', scan: 'type' }[ch.act] || ''), cnt = mkind === 'work' ? ch.items.length : 0, key = mkind + ia + cnt;
       if (mk.dataset.a !== key) { mk.dataset.a = key; mk.className = 'wk' + (mkind === 'fail' ? ' fail' : mkind === 'unk' ? ' unk' : ''); mk.innerHTML = mkind === 'fail' ? '<b>!</b>' : mkind === 'unk' ? '<b>?</b>' : '<i></i>' + (ia ? `<svg viewBox="0 0 24 24">${{ type: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>', read: ICON.lit, server: ICON.srv, mtg: ICON.mtg }[ia]}</svg>` : '') + (cnt > 1 ? `<em class="wn">${cnt}</em>` : ''); }
-      const hpx = ch.r.top * ch.root.scale.y * ppu * COSP, sz = Math.round(Math.max(14, Math.min(MOB() ? 20 : 26, hpx * 0.5))); mk.style.setProperty('--s', sz + 'px');   // 画面上の大きさは、キャラクターの大きさに合わせて上下限の間で変える。常に頭の上
+      const hpx = ch.r.top * ch.root.scale.y * ppu * COSP, sz = Math.round(Math.max(ch.sub ? 9 : 14, Math.min(MOB() ? 20 : 26, hpx * 0.5))); mk.style.setProperty('--s', sz + 'px');   // 画面上の大きさは、キャラクターの大きさに合わせて上下限の間で変える。常に頭の上。サブエージェントの下限は 9 px（作業ホールの 24 席の印が、スマホの全体表示で重ならないように）
       const [x, y0] = px(ch.root.position.clone().setY(ch.root.position.y + ch.r.top * ch.root.scale.y)), y = y0 - sz / 2 - 3;
       const cr = $('card').classList.contains('on') && !MOB() ? $('card').getBoundingClientRect() : null; mk.style.opacity = cr && x > cr.left - 16 && x < cr.right + 16 && y > cr.top - 16 && y < cr.bottom + 16 ? 0 : 1; mk.style.left = x + 'px'; mk.style.top = y + 'px'; }
+    const nm = !PUB && !SHEET && ch.sub && !ch.dying && ch.sv.chat; let tg = tags.get(ch);   // 名札：サブエージェントを呼び出したチャットの名前
+    if (!nm) { if (tg) { tg.remove(); tags.delete(ch); } } else { if (!tg) { tg = Object.assign(document.createElement('div'), { className: 'cht' }); ov.append(tg); tags.set(ch, tg); }
+      if (tg.textContent !== nm) { tg.textContent = nm; tg.w = tg.offsetWidth; } const [x, y0] = px(ch.root.position.clone().setY(ch.root.position.y + ch.r.top * ch.root.scale.y)), y = y0 - 30, hit = tagR.some(r => Math.abs(r[0] - x) < (r[2] + tg.w) / 2 + 3 && Math.abs(r[1] - y) < 18);
+      if (!hit) tagR.push([x, y, tg.w]); tg.style.visibility = hit || markers.get(ch)?.style.opacity === '0' ? 'hidden' : ''; tg.style.left = x + 'px'; tg.style.top = y + 'px'; }
   }
+  for (const [ch, tg] of tags) if (!chars.includes(ch)) { tg.remove(); tags.delete(ch); }
   if (overflow && !moreEl) { moreEl = Object.assign(document.createElement('div'), { className: 'more' }); ov.append(moreEl); }
-  if (moreEl) { if (!overflow) { moreEl.remove(); moreEl = null; } else { moreEl.textContent = '+' + overflow; const [x, y] = px(new THREE.Vector3(21, 1.0, 14.6)); moreEl.style.left = x + 'px'; moreEl.style.top = y + 'px'; } }
+  if (moreEl) { if (!overflow) { moreEl.remove(); moreEl = null; } else { moreEl.textContent = '+' + overflow; const [x, y] = px(new THREE.Vector3(34.4, 1.0, 17.5)); moreEl.style.left = x + 'px'; moreEl.style.top = y + 'px'; } }
   if (lab.focus && lab.focus.ch && !tween && t - (lab.focus.at || 0) > 0.3) { lab.focus.at = t; lab.focus.box = new THREE.Box3().setFromObject(lab.focus.ch.root); const nv = focusView(lab.focus.box, lab.rectFn(), null, view.zoom); if (nv.t.distanceTo(view.t) > 0.35) goTo(nv); }
   const z0 = zoomed(); if (z0 !== frame.z) { frame.z = z0; cv.style.touchAction = z0 ? 'none' : 'pan-y'; }
   // 実機の描画性能を 1 回だけ記録する（開いて 15〜20 秒の平均。非公開の画面だけ、自動の試験では送らない。log/perf-real.jsonl）
@@ -172,5 +191,5 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-export { C, mats, M, mix, cv, ov, R, S, cam, CAMANGLE, CAMDIR, HALF, view, ease, FIT, LAB_BOX, AXI, setCam, corners, focusView, goTo, ppuNow, zoomed, panBy,
+export { C, mats, M, mix, cv, ov, R, S, cam, CAMANGLE, CAMDIR, HALF, view, ease, FIT, LAB_BOX, ROOM_PTS, AXI, setCam, corners, focusView, goTo, ppuNow, zoomed, panBy,
   zoomAt, resize, simT, printerKick, clock, markers, COSP, MOB, frame };
