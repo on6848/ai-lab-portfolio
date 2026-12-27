@@ -129,7 +129,7 @@ function frame() {
     if (SHEET) { pose(ch, t, dt); continue; }
     if (ch.replanAt && t > ch.replanAt && ch.kind === 'plan' && !ch.cur && !ch.steps.length) { ch.replanAt = 0; ch.applied = null; }   // たどり着けなかった目的地を、時間をおいて探し直す
     if (ch.want && ch.want !== ch.applied && (!ch.cur && !ch.steps.length || ch.kind === 'plan')) plan(ch);
-    runSteps(ch, dt); pose(ch, t, dt); lifePose(ch, t, dt);
+    runSteps(ch, dt); pose(ch, t, dt); lifePose(ch, t, dt); if (ch.key === 'claude') lab.stepPose?.(ch, t, dt);   // 所長：いまの作業の手順を演じる（steps.js）
     if (ch.departingSeat && Math.hypot(ch.root.position.x - ch.departingSeat.x, ch.root.position.z - ch.departingSeat.z) >= bodyOf(ch).r + BODY.sub.r + 0.05) {
       if (ch.departingSeat.used === ch) ch.departingSeat.used = null;
       if (ch.seat === ch.departingSeat) ch.seat = null;
@@ -150,7 +150,7 @@ function frame() {
   LEDM.forEach((m, i) => { m.emissiveIntensity = Math.sin(t * (2 + nJobs * 2) + i * 1.7) > 0.4 - nJobs * 0.12 ? 0.9 : 0.12; });
   fans.forEach((f, i) => f.rotation.y += dt * (2 + nJobs * 3 + i * 0.1));
   wm.forEach((b, i) => { const a = actOf(b.userData.k), n = a && a.working ? (a.items || []).length : 0; wmH[i] ??= 0.1; wmH[i] += (Math.max(0.08, n * 0.28) - wmH[i]) * Math.min(1, dt * 3); b.scale.y = wmH[i]; });
-  const ana1 = !!team.sonnet?.real; graphBars.forEach((b, i) => { if (ana1) b.scale.y = Math.max(0.12, b.userData.h * (0.7 + 0.5 * Math.sin(t * 1.5 + i))); else b.scale.y = b.userData.h; });
+  const ana1 = !!team.sonnet?.real; graphBars.forEach((b, i) => { if (ana1) b.scale.y = Math.max(0.12, b.userData.h * (0.7 + 0.5 * Math.sin(t * 1.5 + i))); else b.scale.y = b.userData.h; b.scale.y *= 1 + (b.userData.pop || 0); });
   const d = new Date(); hH.rotation.z = -((d.getHours() % 12) + d.getMinutes() / 60) / 12 * Math.PI * 2; hM.rotation.z = -d.getMinutes() / 60 * Math.PI * 2;
   if (paperT >= 0) { paperT += dt; __paper.position.z = 9.25 + Math.min(paperT, 0.8) * 0.3; __paper.position.y = 1.0 - Math.max(0, paperT - 1.2) * 0.8; if (paperT > 2.2) { paperT = -1; __paper.visible = false; } }
   sheet.cells.forEach((c, i) => c.visible = i < sheet.n); checklist.ticks.forEach((tk, i) => tk.visible = i < checklist.n);

@@ -221,15 +221,14 @@ const wm = [];
 { const r = RM.lead, fy = r.floor_h, cx = FR['lead.monitor'].x, ac = acc('lead');   // cx：大型モニターの中心（記録の位置。部屋の中央とは限らない）
   FX('lead.monitor'); box(4.4, 1.8, 0.1, C.ink, cx, fy + 0.9, r.z + 0.38, S, { r: 0.03 }); const wsc = box(4.1, 1.5, 0.02, 0xf5f8fb, cx, fy + 1.05, r.z + 0.45, S, { cast: false }); wsc.material = new THREE.MeshLambertMaterial({ color: 0xf5f8fb, emissive: 0xf5f8fb, emissiveIntensity: 0.1 });
   const n = Math.max(1, AGS.length), pitch = 3.6 / n, bw = Math.min(0.44, pitch * 0.62);
-  AGS.forEach((a, i) => { const b = box(bw, 1, 0.02, hexOf(a.color), cx - 1.8 + (i + 0.5) * pitch, fy + 0.5, r.z + 0.47, S, { cast: false }); b.geometry = bxg(bw, 1, 0.02).translate(0, 0.5, 0); b.position.y = fy + 0.5; b.scale.y = 0.1; b.userData.k = a.id; b.userData.dyn = 1; wm.push(b); });
-  for (let i = 0; i < 4; i++) box(3.6, 0.015, 0.02, 0xe3eaf1, cx, fy + 0.6 + i * 0.32, r.z + 0.48, S, { cast: false }); box(1.4, 0.1, 0.02, ac, cx - 1.2, fy + 1.75, r.z + 0.48, S, { cast: false });
+  AGS.forEach((a, i) => { const b = box(bw, 1, 0.02, hexOf(a.color), cx - 1.8 + (i + 0.5) * pitch, fy + 1.12, r.z + 0.47, S, { cast: false }); b.geometry = bxg(bw, 1, 0.02).clone().translate(0, 0.5, 0); b.position.y = fy + 1.12; b.scale.y = 0.1; b.userData.k = a.id; b.userData.dyn = 1; wm.push(b); });
+  for (let i = 0; i < 4; i++) box(3.6, 0.015, 0.02, 0xe3eaf1, cx, fy + 1.12 + i * 0.32, r.z + 0.48, S, { cast: false }); box(1.4, 0.1, 0.02, ac, cx - 1.2, fy + 2.38, r.z + 0.48, S, { cast: false });
   eq('monitor', '大型モニター', 'lead', cx - 2.2, cx + 2.2, fy + 0.9, fy + 2.7, r.z + 0.2, r.z + 0.7, '担当ごとの並列の作業数を棒の高さで示す。');
   rug(r.x + r.w / 2 - 0.5, r.z + 3.0, Math.min(6.0, r.w - 3.6), 3.2, ac);
   globalThis.dskA = desk('lead', 'lead.desk', { chair: 0xfbe4d6 });   // 人の席。顔がカメラ側に見える向き
-  const tb = gF('lead.plan'); tb.position.y += 0.26; for (const sx of [-0.65, 0.65]) box(0.06, 0.5, 0.06, C.leg, sx, 0, 0, tb);   // 所長が指し棒で指すタスクの板
-  box(1.7, 1.15, 0.06, 0xffffff, 0, 0.4, 0, tb, { r: 0.03 }); box(1.7, 0.14, 0.07, ac, 0, 1.41, 0, tb, { cast: false });
-  [0xdbe7f5, 0xfbe4d6, 0xe3f3ea, 0xfdf0c9, 0xe8e3f6].forEach((c, i) => { box(1.5, 0.12, 0.02, c, 0, 0.5 + i * 0.17, 0.04, tb, { cast: false }); box(0.3 + (i * 37 % 5) * 0.12, 0.06, 0.025, 0xb9c7d6, -0.5 + (i * 37 % 5) * 0.06, 0.53 + i * 0.17, 0.05, tb, { cast: false }); }); blob(0, 0, 0.25, 2.0, 0.9, tb);
-  eqA('plan', '研究計画のボード', 'lead.plan', 0.8, 0.8, 0, 1.7, 'タスクの板。');
+  const tb = gF('lead.plan'); for (const sx of [-0.95, 0.95]) box(0.06, 0.45, 0.06, C.leg, sx, 0, 0.12, tb);   // 作業の手順の棚（4 列 2 段）。終えた手順の道具の模型は steps.js が並べる
+  box(2.2, 1.55, 0.06, mix(ac, 0xffffff, 0.72), 0, 0.42, -0.03, tb); for (const y of [0.42, 1.11, 1.91]) box(2.2, 0.06, 0.44, 0xffffff, 0, y, 0.18, tb); for (const x of [-1.07, 1.07]) box(0.06, 1.5, 0.44, 0xffffff, x, 0.44, 0.18, tb); box(2.2, 0.08, 0.46, ac, 0, 1.96, 0.18, tb, { cast: false }); blob(0, 0, 0.25, 2.5, 0.9, tb);
+  eqA('plan', '研究計画のボード', 'lead.plan', 0.95, 0.95, 0, 2.0, 'タスクの板。');
   const tr = gF('lead.tray'); box(0.9, 0.5, 0.5, mix(ac, 0xffffff, 0.45), 0, 0, 0, tr); box(0.5, 0.04, 0.34, 0xffffff, 0, 0.5, 0, tr); for (let i = 0; i < 3; i++) box(0.38, 0.03, 0.28, i % 2 ? C.paper : 0xfdebd7, 0, 0.54 + i * 0.035, 0, tr, { cast: false }); eqA('tray', '承認待ちの書類トレイ', 'lead.tray', 0.5, 0.3, 0, 0.8, '判断待ちの書類を置く台。');
   const mt = gF('lead.mtable'), Rm = FR['lead.mtable']; cyl(0.55, 0.55, 0.05, 14, 0xffffff, 0, 0.5, 0, mt); cyl(0.08, 0.28, 0.5, 8, ac, 0, 0, 0, mt); blob(0, 0, 0, 2.6, 2.6, mt, 0.9); cup(mt, 0.2, 0.55, 0.1, C.yel); box(0.3, 0.02, 0.22, C.paper, -0.2, 0.55, -0.1, mt, { cast: false });
   for (const a of Rm.stools.a) cyl(0.17, 0.17, 0.05, 8, mix(ac, 0xffffff, 0.5), Math.sin(a) * Rm.stools.r, 0.46, Math.cos(a) * Rm.stools.r, mt);
@@ -255,7 +254,7 @@ const checklist = { n: 0, ticks: [], rows: [] };
 // ===== データ分析・可視化室（ana）：壁一面のグラフ、分析用の机、仮説の板 =====
 const graphBars = [];
 { const r = RM.ana, ac = acc('ana'), G = FX('ana.graph'); box(0.1, 2.0, 3.6, 0xe6edf4, G.x, 0.4, G.z, S); box(0.04, 1.7, 3.3, 0xffffff, G.x + 0.08, 0.55, G.z, S, { cast: false });
-  for (let i = 0; i < 7; i++) { const b = box(0.03, 1, 0.26, 0, G.x + 0.12, 0.7, G.z - 1.5 + i * 0.4, S, { cast: false, mat: M([C.blue, C.cyan, C.yel, C.org][i % 4]) }); b.geometry = bxg(0.03, 1, 0.26).translate(0, 0.5, 0); b.scale.y = 0.3 + (i * 37 % 10) / 14; b.userData.h = b.scale.y; b.position.y = 0.7; b.userData.dyn = 1; graphBars.push(b); }
+  for (let i = 0; i < 7; i++) { const b = box(0.03, 1, 0.26, 0, G.x + 0.12, 0.7, G.z - 1.5 + i * 0.4, S, { cast: false, mat: M([C.blue, C.cyan, C.yel, C.org][i % 4]) }); b.geometry = bxg(0.03, 1, 0.26).clone().translate(0, 0.5, 0); b.scale.y = 0.3 + (i * 37 % 10) / 14; b.userData.h = b.scale.y; b.position.y = 0.7; b.userData.dyn = 1; graphBars.push(b); }
   box(0.9, 0.1, 3.6, ac, G.x, 0.4, G.z, S, { cast: false }); eq('graph', '分析の大型ディスプレイ', 'ana', G.x - 0.2, G.x + 0.3, 0.4, 2.4, G.z - 1.9, G.z + 1.9, '分析結果の図を壁一面に出す。');
   for (const id of ['ana.desk1', 'ana.desk2', 'ana.desk3', 'ana.desk4']) desk('ana', id);
   const hb = gF('ana.hyp'); for (const sx of [-0.6, 0.6]) box(0.06, 0.4, 0.06, C.leg, sx, 0, 0, hb); box(1.5, 1.05, 0.06, 0xffffff, 0, 0.35, 0, hb, { r: 0.03 }); box(1.5, 0.12, 0.07, ac, 0, 1.28, 0, hb, { cast: false });

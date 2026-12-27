@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LAY, AGB, PLACE_ROOM, SUBREG, RM, PUB } from './config.js';
 import { S } from './scene.js';
-import { EQP, EAST, FR } from './building.js';
+import { EQP, EAST, FR, graphBars } from './building.js';
 
 // links-calc:begin（この間の関数は DOM と three.js を使わない。tools/check_links.mjs が取り出して検査する）
 const linkLen = pts => pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
@@ -83,6 +83,16 @@ if (OK) {
   const SPEED = 5, HOLD = 6;   // カプセルの速さ（m/s）と、着いた後に受け口で見せる秒数
   api.linksAgents = d => { const r = tubeEvents(st.prev, d, AGROOM); st.prev = r.next; st.bg = bgCount(d); const over = enqueue(st.q, r.ev.filter(e => STOP[e.room])); if (over) { st.more += over; st.moreT = performance.now(); } };
   api.linksLife = snap => { st.meals = mealCount(snap); };
+  // --- 導管の受け側：宙に浮く立体の棒グラフ（4 × 4 本）、受け口の玉、飛ぶ光（描画は 5 回）
+  const A = RM[CD.to], HX = A.x + A.w * 0.52, HZ = A.z + A.d * 0.59, HY = 1.8, end = CD.pts.at(-1), HG = { orb: 0, fly: [], n: 0, on: 0, h: Array.from({ length: 16 }, (_, i) => 0.14 + (i * 7 % 5) * 0.05) }, hol = new THREE.Group(), hc = new THREE.Color(), COLD = new THREE.Color(0x2f9ed8), WARM = new THREE.Color(0xffa31a);
+  const glow = o => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, ...o }), put1 = (g, m, p) => { const q = new THREE.Mesh(g, m); q.userData.dyn = 1; p.add(q); return q; }; hol.position.set(HX, HY, HZ); hol.userData.dyn = 1; S.add(hol);
+  const plate = put1(new THREE.CylinderGeometry(0.86, 0.86, 0.03, 28), glow({ color: 0x8fd0e8, opacity: 0.55 }), hol), beam = put1(new THREE.CylinderGeometry(0.82, 0.34, HY - 0.05, 28, 1, true).translate(0, -HY / 2, 0), glow({ color: 0x8fd0e8, opacity: 0.16, side: THREE.DoubleSide }), hol), orb = put1(new THREE.IcosahedronGeometry(0.15, 1), glow({ color: 0x7fa3b8, opacity: 0.9 }), S); orb.position.set(end[0], CD.y + 0.02, end[1] + 0.16);
+  const colM = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 1, 0.22).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ flatShading: true }), 16); colM.userData.dyn = 1; colM.frustumCulled = false; hol.add(colM); const flyM = inst(new THREE.IcosahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ color: 0xffe08a }), 6), at16 = j => [(j % 4 - 1.5) * 0.3, (Math.floor(j / 4) - 1.5) * 0.3];
+  function hologram(t, dt) { HG.on += ((st.bg ? 1 : 0) - HG.on) * Math.min(1, dt * 2); HG.orb = Math.max(0, HG.orb - dt * 1.8); if (!CALM) hol.rotation.y += dt * (0.15 + HG.on * 0.45); const c = Math.cos(hol.rotation.y), s = Math.sin(hol.rotation.y);
+    HG.fly = HG.fly.filter(f => { if (t - f.t0 < 0.9) return true; HG.h[f.j] = Math.min(1.05, HG.h[f.j] + (st.bg ? 0.34 : 0.16)); return false; }); flyM.count = HG.fly.length;
+    HG.fly.forEach((f, i) => { const u = (t - f.t0) / 0.9, [ax, az] = at16(f.j), x = HX + ax * c + az * s, z = HZ - ax * s + az * c; put(flyM, i, end[0] + (x - end[0]) * u, CD.y + (HY + HG.h[f.j] - CD.y) * u + Math.sin(u * Math.PI) * 0.6, end[1] + (z - end[1]) * u); }); if (flyM.count) flyM.instanceMatrix.needsUpdate = true;
+    for (let j = 0; j < 16; j++) { const lo = 0.12 + (j * 7 % 5) * 0.045; HG.h[j] += (lo - HG.h[j]) * Math.min(1, dt * 0.12); const [x, z] = at16(j); m4.makeScale(1, HG.h[j], 1).setPosition(x, 0.02, z); colM.setMatrixAt(j, m4); colM.setColorAt(j, hc.copy(COLD).lerp(WARM, HG.on)); } colM.instanceMatrix.needsUpdate = true; colM.instanceColor.needsUpdate = true;
+    for (const m of [plate, beam]) m.material.color.copy(COLD).lerp(WARM, HG.on * 0.8); beam.material.opacity = 0.16 + HG.on * 0.08 + HG.orb * 0.06; orb.material.color.copy(COLD).lerp(WARM, HG.on); orb.scale.setScalar(0.85 + HG.orb * 0.9); for (const b of graphBars) b.userData.pop = Math.max(0, (b.userData.pop || 0) - dt * 0.5); }
   let last = performance.now();
   (function loop() { const now = performance.now(), t = now / 1000, dt = Math.min(0.1, (now - last) / 1000); last = now;
     // 道具の呼び出し（道具カウンターの係の行から）
@@ -96,6 +106,9 @@ if (OK) {
     if (st.more && now - st.moreT > 8000) st.more = 0; more.set(st.more);
     // 2 光の導管：実行中の数 × 3 個（上限 12）
     const nd = st.bg ? Math.min(12, st.bg * 3) : CALM ? 0 : 3; dotM.count = nd; dotM.material.color.set(st.bg ? 0xffe08a : 0x7fa3b8); st.cd = (st.cd ?? 0) + (CALM ? 0 : dt * (st.bg ? 1.6 : 0.5)); for (let i = 0; i < nd; i++) { const [x, z] = linkAt(CD.pts, (st.cd + i * cLen / nd) % cLen); put(dotM, i, x, CD.y, z); } if (nd) dotM.instanceMatrix.needsUpdate = true;
+    // 2b 導管の受け側（データ分析・可視化室）：粒が 1 個届くたびに、受け口の玉が光り、光が部屋の中央へ飛んで、宙に浮く立体の棒グラフの 1 本を伸ばす。壁のグラフの棒も 1 本はねる
+    if (nd && !CALM) { const n = Math.floor(st.cd * nd / cLen); if (st.cdN != null && st.cdNd === nd && n > st.cdN) { HG.orb = 1; const j = Math.floor(Math.random() * 16); HG.fly.push({ j, t0: t }); if (HG.fly.length > 6) HG.fly.shift(); const b = graphBars[HG.n++ % graphBars.length]; if (b) b.userData.pop = st.bg ? 0.5 : 0.25; } st.cdN = n; st.cdNd = nd; }
+    hologram(t, dt);
     // 3 ロープウェイ：1 件ずつ。行きは荷を載せ、着いて 1 秒待ち、空で戻る
     // 待機中は空の籠がゆっくり往復する。呼び出しが来たら、籠を道具カウンターへ戻してから荷を載せる
     if (!st.rope && !CALM) { const r = st.idle ??= { s: 0, d: 1 }; if (st.rq.length) r.s = Math.max(0, r.s - dt * 4); else { r.s += r.d * dt * 0.35; if (r.s >= rLen) { r.s = rLen; r.d = -1; } else if (r.s <= 0) { r.s = 0; r.d = 1; } }
@@ -109,7 +122,7 @@ if (OK) {
   // --- クリックで出る名前と説明（経路の上の細い箱）
   const eqAlong = (id, name, zone, pts, y, note) => pts.slice(1).forEach((p, i) => { const a = pts[i]; EQP.push({ id: id + (i || ''), name, zone, box: new THREE.Box3(new THREE.Vector3(Math.min(a[0], p[0]) - 0.12, y - 0.15, Math.min(a[1], p[1]) - 0.12), new THREE.Vector3(Math.max(a[0], p[0]) + 0.12, y + 0.15, Math.max(a[1], p[1]) + 0.12)), note }); });
   for (const l of LINES) eqAlong('tube-' + l.id, '気送管', 'lead', l.pts, ty, () => `研究統括室の発着台から、${l.stops.map(s => RM[s.room]?.name ?? s.room).join('と')}へ通じる管。担当が作業を始めると担当の色のカプセルが飛び、終えると戻る。失敗は赤。白いカプセルは、作業が無い間の点検。` + (st.more ? `いま列に入りきらない出来事が ${st.more} 件ある。` : ''));
-  eqAlong('conduit', '光の導管', CD.to, CD.pts, CD.y, () => `計算機室の電源からデータ分析・可視化室の大型ディスプレイへ通じる管。バックグラウンドのタスクの実行中は、明るい光の粒が速く流れる。いま実行中は ${st.bg} 件。`);
+  eqAlong('conduit', '光の導管', CD.to, CD.pts, CD.y, () => `計算機室の電源からデータ分析・可視化室の大型ディスプレイへ通じる管。バックグラウンドのタスクの実行中は、明るい光の粒が速く流れる。粒が届くと、部屋の中央に浮く立体の棒グラフが伸びる。いま実行中は ${st.bg} 件。`);
   eqAlong('ropeway', '道具のロープウェイ', RP.to, RP.pts, RP.y - 0.2, () => `道具カウンターから東の通路の上を渡り、作業ホールへ道具を運ぶ。道具（MCP）が呼ばれると、道具の箱を載せた籠が渡り、空の籠が戻る。呼び出しが無い間は、空の籠がゆっくり往復する。` + (PUB ? '' : `待ちは ${st.rq.length} 件。`));
   eqAlong('lane', '料理のレーン', LN.to, [la, lb], LN.y, () => `給湯室から東の通路の上を通り、カフェテリアへ皿を運ぶレーン。カフェテリアで食事中の住人がいる間は料理の皿が、いない間は白い皿がゆっくり回る。いま食事中は ${st.meals} 人。`);
 }

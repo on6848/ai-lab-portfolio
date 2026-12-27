@@ -8,6 +8,7 @@ import { simT, printerKick } from './scene.js';
 import { pollBoard } from './roundb.js';
 import { ZONES, EAST } from './building.js';
 import { applyBg } from './machines.js';   // バックグラウンドのタスクの機械と、使用中のツールの札
+import { applySteps } from './steps.js';   // いまの作業の手順（概要）の欄
 import { linksAgents } from './links.js';   // 部屋どうしをつなぐ仕掛け（気送管・光の導管）
 import './visits.js';                       // 道具カウンターへの来訪
 import { bodyOf, ARC, setWant, deliver, RC, startEntry, releaseRest, updateRest } from './movement.js';
@@ -82,7 +83,7 @@ function refreshChip() {
   if (!REG && !DEMO && !SHEET) return setMode('err', '担当の登録表を取得できない（担当は描かない）'); if (msgOk == null || DEMO || SHEET) return; if (!msgOk) return setMode('err', '接続できない（実データを取得できていない）');
   const sh = [...subs.values()].filter(c => c.stage !== 'leaving' && c.sv.state !== 'unknown').length; setMode('live', `実データ（サブエージェント実行中 ${CHIP.run}${overflow ? `、うち表示 ${sh}` : ''}${CHIP.unk ? `、不明 ${CHIP.unk}` : ''}）`); }
 function markSleeping() {
-  const wasAvailable = agentsAvailable !== false;
+  const wasAvailable = agentsAvailable !== false; applySteps(null);
   agentsAvailable = false; CHIP.run = 0; CHIP.unk = 0;
   if (wasAvailable) {
     state.act = {};
@@ -113,7 +114,7 @@ async function pollAgents() {
     if (STATIC && d.stale) { markSleeping(); return; }
     if (STATIC) { agentsAvailable = true; refreshChip(); }
     renderSB(d);
-    applyBg(d.bg, team.claude); linksAgents(d);
+    applyBg(d.bg, team.claude); applySteps(d.stale ? null : d.bg, d.now); linksAgents(d);
     if (D.ch) D.ch.real = d.permanent?.dot?.state === 'working';   // 受付の秘書（dots）の作業中の印
     for (const k of ['duet', 'muse', 'dot']) EAST.plan(k, d.permanent?.[k]?.plan, d.permanent?.[k]?.plan_total);   // 定期タスクの板（秘書室）
     { const da = d.permanent?.muse?.done_at, ch = team.muse; if (ch && typeof da === 'number' && da !== ch.doneSeen) { ch.doneSeen = da; if ((d.now ?? Date.now() / 1000) - da < 60) ch.cheerUntil = Date.now() + 5000; } }   // 達成（状態「終了」）：60 秒以内のものを 1 回だけ演出する

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { LAY } from './config.js';
 import { S, M } from './scene.js';
 
+const PLAN = LAY.furniture?.find(f => f.id === 'lead.plan');   // 作業の手順の棚。所長がこの前にいる間は、身振りと道具（steps.js）が同じ内容を表すので、頭上の札を出さない
 const CFG = LAY.machines || {}, MAX = CFG.max ?? 6, COLS = CFG.cols ?? 3, ROWS = Math.ceil(MAX / COLS), CW = 0.66, CH = 0.7, [BX, BZ] = CFG.at || [0, 0];
 const COL = { plate: 0x2e3640, frame: 0xf2f3f4, gold: 0xd9bc79, steel: 0x9aa5b1, blue: 0x789cb7, coral: 0xcf9c86, ink: 0x1d232b, white: 0xffffff, lamp: 0xffd866 };
 const mesh = (g, c, x = 0, y = 0, z = 0, par) => { const m = new THREE.Mesh(g, typeof c === 'number' ? M(c) : c); m.position.set(x, y, z); par?.add(m); return m; };
@@ -67,7 +68,7 @@ const tag = (() => { const c = document.createElement('canvas'); c.width = 320; 
     else { g.beginPath(); g.roundRect(22, 36, 56, 40, 8); g.fill(); g.beginPath(); g.roundRect(38, 22, 24, 18, 6); g.stroke(); g.fillStyle = '#fff'; g.fillRect(44, 50, 12, 8); }   // 道具かばん
     g.fillStyle = '#1d232b'; g.textBaseline = 'middle'; g.font = '700 30px "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif'; g.fillText(LABEL[k] || LABEL.other, 92, 34, 210);
     g.fillStyle = '#5b6878'; g.font = '600 24px "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif'; g.fillText(k === 'wait' ? 'タスクの完了待ち' : '使用中', 92, 68, 210); t.needsUpdate = true; };
-  return { set(k, ch) { who = ch || who; if (k !== kind) { kind = k; if (k) draw(k); } }, place() { const on = !!(kind && who && !who.hidden && who.root.visible); sp.visible = on; if (on) { const p = who.root.position; sp.position.set(p.x, p.y + who.r.top * who.root.scale.y + 1.25, p.z); } } }; })();
+  return { set(k, ch) { who = ch || who; if (k !== kind) { kind = k; if (k) draw(k); } }, place() { const on = !!(kind && who && !who.hidden && who.root.visible && !(PLAN && Math.hypot(who.root.position.x - PLAN.x, who.root.position.z - PLAN.z) < 2.3)); sp.visible = on; if (on) { const p = who.root.position; sp.position.set(p.x, p.y + who.r.top * who.root.scale.y + 1.25, p.z); } } }; })();
 
 (function loop() { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; let run = 0;
   slots.forEach((s, i) => { if (!s) return; const on = s.key && !s.done, tgt = on ? 1 : s.done ? 0 : IDLE; s.v += (tgt - s.v) * Math.min(1, dt * (on ? 3 : 1.6)); if (s.v > 0.01) { s.a += dt * s.v * 2.4; s.upd(s.a, s.key ? Date.now() / 1000 - s.t0 : 0); } s.led.material.color.set(on ? 0x35c46a : 0x8a94a0); if (on) run++;
