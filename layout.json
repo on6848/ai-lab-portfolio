@@ -992,7 +992,7 @@
   },
   {
    "id": "game",
-   "name": "ゲームラウンジ",
+   "name": "ゲームセンター",
    "place": [
     "rec_game"
    ],
@@ -1000,9 +1000,9 @@
    "z": 30.4,
    "w": 6.2,
    "d": 7.0,
-   "floor_mat": "カーペット（灰青）",
-   "accent": "#7a86c8",
-   "light": "暖色の間接照明",
+   "floor_mat": "カーペット（紺紫、星の柄）",
+   "accent": "#b45cf0",
+   "light": "ネオン",
    "floor_h": 0,
    "ceil_h": 3,
    "use": "rec",
@@ -1022,7 +1022,7 @@
      "resident_only": true
     }
    ],
-   "equipment": "テレビゲーム・対戦ゲーム",
+   "equipment": "アーケードゲーム機・クレーンゲーム・ダンスゲーム・太鼓のゲーム・レースゲーム・テレビゲーム",
    "note": "2026-12-27：間取りを作り替えた（tools/relayout.py。この日より前の記述の位置と隣の部屋は、作り替える前のもの）。"
   },
   {
@@ -3281,23 +3281,217 @@
    "id": "game.arcade1",
    "type": "arcade",
    "room": "game",
-   "x": 3.9,
-   "z": 37.05,
-   "rot": 180,
+   "x": 1.3,
+   "z": 30.8,
+   "rot": 0,
    "place": "game",
-   "slot0": 0,
+   "slot0": 1,
    "shared": "all"
   },
   {
    "id": "game.arcade2",
    "type": "arcade",
    "room": "game",
-   "x": 4.7,
-   "z": 37.05,
-   "rot": 180,
+   "x": 2.05,
+   "z": 30.8,
+   "rot": 0,
    "place": "game",
-   "slot0": 1,
+   "slot0": 9,
    "shared": "all"
+  },
+  {
+   "id": "game.arcade3",
+   "type": "arcade",
+   "room": "game",
+   "x": 2.8,
+   "z": 30.8,
+   "rot": 0,
+   "place": "game",
+   "slot0": 6,
+   "shared": "all"
+  },
+  {
+   "id": "game.arcade4",
+   "type": "arcade",
+   "room": "game",
+   "x": 3.55,
+   "z": 30.8,
+   "rot": 0,
+   "place": "game",
+   "slot0": 12,
+   "shared": "all"
+  },
+  {
+   "id": "game.arcade5",
+   "type": "arcade",
+   "room": "game",
+   "x": 4.3,
+   "z": 30.8,
+   "rot": 0,
+   "place": "game",
+   "slot0": 5,
+   "shared": "all"
+  },
+  {
+   "id": "game.arcade6",
+   "type": "arcade",
+   "room": "game",
+   "x": 0.4,
+   "z": 32.6,
+   "rot": 90,
+   "place": "game",
+   "slot0": 13,
+   "shared": "all"
+  },
+  {
+   "id": "game.arcade7",
+   "type": "arcade",
+   "room": "game",
+   "x": 0.4,
+   "z": 33.35,
+   "rot": 90,
+   "place": "game",
+   "slot0": 7,
+   "shared": "all"
+  },
+  {
+   "id": "game.arcade8",
+   "type": "arcade",
+   "room": "game",
+   "x": 0.4,
+   "z": 34.1,
+   "rot": 90,
+   "place": "game",
+   "slot0": 14,
+   "shared": "all"
+  },
+  {
+   "id": "game.crane1",
+   "type": "crane",
+   "room": "game",
+   "x": 2.35,
+   "z": 33.5,
+   "rot": 0,
+   "place": "game",
+   "slot0": 0,
+   "shared": "all",
+   "note": "クレーンゲーム"
+  },
+  {
+   "id": "game.crane2",
+   "type": "crane",
+   "room": "game",
+   "x": 3.33,
+   "z": 33.5,
+   "rot": 0,
+   "place": "game",
+   "slot0": 10,
+   "shared": "all",
+   "note": "クレーンゲーム"
+  },
+  {
+   "id": "game.dance",
+   "type": "dance",
+   "room": "game",
+   "x": 0.42,
+   "z": 35.75,
+   "rot": 90,
+   "place": "game",
+   "slot0": 2,
+   "shared": "all",
+   "note": "DDR 風のダンスゲーム（2 人用。床の台は踏んで入れる）"
+  },
+  {
+   "id": "game.taiko",
+   "type": "taiko",
+   "room": "game",
+   "x": 3.15,
+   "z": 35.7,
+   "rot": 0,
+   "place": "game",
+   "slot0": 4,
+   "shared": "all",
+   "note": "太鼓のゲーム"
+  },
+  {
+   "id": "game.race1",
+   "type": "race",
+   "room": "game",
+   "x": 4.95,
+   "z": 33.25,
+   "rot": 0,
+   "place": "game",
+   "slot0": 8,
+   "shared": "all",
+   "note": "レースゲーム（座って遊ぶ）"
+  },
+  {
+   "id": "game.race2",
+   "type": "race",
+   "room": "game",
+   "x": 5.76,
+   "z": 33.25,
+   "rot": 0,
+   "place": "game",
+   "slot0": 11,
+   "shared": "all",
+   "note": "レースゲーム（座って遊ぶ）"
+  },
+  {
+   "id": "game.tv",
+   "type": "wall_panel",
+   "room": "game",
+   "x": 6.12,
+   "z": 35.9,
+   "w": 1.8,
+   "d": 0.08,
+   "note": "対戦ゲームの大型テレビ",
+   "rot": -90
+  },
+  {
+   "id": "game.sofa",
+   "type": "sofa",
+   "room": "game",
+   "x": 4.3,
+   "z": 35.9,
+   "place": "game_sofa",
+   "shared": "all",
+   "note": "テレビゲームのソファ",
+   "rot": 90
+  },
+  {
+   "id": "game.change",
+   "type": "cabinet",
+   "room": "game",
+   "x": 0.45,
+   "z": 30.75,
+   "w": 0.6,
+   "d": 0.5,
+   "uses": [],
+   "note": "両替機"
+  },
+  {
+   "id": "game.gacha",
+   "type": "cabinet",
+   "room": "game",
+   "x": 5.1,
+   "z": 37.15,
+   "w": 1.6,
+   "d": 0.4,
+   "rot": 180,
+   "uses": [],
+   "note": "カプセルトイの機械"
+  },
+  {
+   "id": "game.prizes",
+   "type": "cabinet",
+   "room": "game",
+   "x": 0.85,
+   "z": 37.1,
+   "w": 1.2,
+   "d": 0.4,
+   "uses": [],
+   "note": "景品の箱とぬいぐるみ"
   },
   {
    "id": "relax.reading",
@@ -3480,44 +3674,6 @@
    "x": 9.7,
    "z": 31.05,
    "s": 0.9
-  },
-  {
-   "id": "game.tv",
-   "type": "wall_panel",
-   "room": "game",
-   "x": 6.12,
-   "z": 33.7,
-   "w": 1.8,
-   "d": 0.08,
-   "note": "対戦ゲームの大型テレビ",
-   "rot": -90
-  },
-  {
-   "id": "game.sofa",
-   "type": "sofa",
-   "room": "game",
-   "x": 3.3,
-   "z": 33.7,
-   "place": "game_sofa",
-   "shared": "all",
-   "note": "テレビゲームのソファ",
-   "rot": 90
-  },
-  {
-   "id": "game.plant",
-   "type": "plant",
-   "room": "game",
-   "x": 5.85,
-   "z": 30.8,
-   "s": 0.9
-  },
-  {
-   "id": "game.lamp",
-   "type": "post",
-   "room": "game",
-   "x": 0.35,
-   "z": 37.05,
-   "note": "暖色のフロアランプ"
   },
   {
    "id": "wel.plant",
@@ -4788,8 +4944,8 @@
    {
     "id": "game",
     "room": "game",
-    "kind": "アーケードゲーム機（ゲームラウンジ）",
-    "cap": 2
+    "kind": "ゲーム機（ゲームセンター）",
+    "cap": 15
    },
    {
     "id": "pingpong",
@@ -4873,7 +5029,11 @@
    ],
    "st": [
     {
-     "at": [22.6, 1.55, 0.785],
+     "at": [
+      22.6,
+      1.55,
+      0.785
+     ],
      "act": "point",
      "dur": 1000000000
     }
@@ -5022,15 +5182,15 @@
   },
   "duet": {
    "idle": [
-    32.2,
-    3.4,
+    31.9,
+    2.3,
     0.6
    ],
    "st": [
     {
      "at": [
-      32.2,
-      3.4,
+      31.9,
+      2.3,
       0.6
      ],
      "act": "phone",
@@ -5040,15 +5200,15 @@
   },
   "muse": {
    "idle": [
-    42.0,
-    3.6,
+    41.8,
+    2.2,
     0.6
    ],
    "st": [
     {
      "at": [
-      42.0,
-      3.6,
+      41.8,
+      2.2,
       0.6
      ],
      "act": "phone",

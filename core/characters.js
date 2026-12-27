@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q, PUB, DEMO, SHEET, hexOf, AGS, AGB, DECOR, SUBREG, LAY, NW, PLACE_ROOM } from './config.js';
 import { C, mats, M, S, HALF, goTo, simT, markers } from './scene.js';
+import { lab } from './state.js';
 import { rbg, bxg, blob, box, grp, P, RB, codeBox, setScreen, cup, fyAt, checklist, sheet, SUB, RCP, worldKids } from './building.js';
 import { BODY, bodyOf, freeNear, route, freeSeat, claim, place, setWant, parentSpot, hand, RQ, XQ, RLOG, RC, QMAX, rcLog, abortVisit, entrySteps, exitSteps,
   startEntry } from './movement.js';
@@ -398,6 +399,7 @@ function tickDot(t) { const c = D.ch; if (!c) return;
   if (!D.cur || t > D.cur.until) { D.cur = null; const n = D.cues.shift(); if (n) D.cur = { ...n, until: t + n.d }; }
   let p, face = 0;
   if (D.cur) { p = D.cur.p; const q = D.cur.tgt?.root?.position; if (q) face = Math.atan2(q.x - c.root.position.x, q.z - c.root.position.z); D.last = t; }
+  else if (lab.dotTopic?.()) { p = lab.dotTopic(); D.last = t; }   // 作業の区分ごとの動き（aides.js）
   else if (t - D.last > 90) p = 'doze';   // 来館者が 90 秒いないと居眠りする
   else { if (!D.idle || t > D.idle.until) D.idle = { p: ['type', 'type', 'tidy', 'phone', 'idle'][Math.floor(Math.random() * 5)], until: t + 6 + Math.random() * 8 }; p = D.idle.p; if (p === 'type') face = DOT_PC; }
   c.dpose = p; c.ry = face; setScreen(RCP.scr, p === 'type', 0x5ea8ef, t); }

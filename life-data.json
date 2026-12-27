@@ -331,7 +331,7 @@
    "zone": "inside",
    "cap": 3,
    "type": "seat",
-   "name": "ボードゲームラウンジのソファ"
+   "name": "ボードゲームセンターのソファ"
   },
   "relax_sofa": {
    "room": "relax",
@@ -352,7 +352,7 @@
    "zone": "inside",
    "cap": 3,
    "type": "seat",
-   "name": "ゲームラウンジのソファ"
+   "name": "ゲームセンターのソファ"
   },
   "tea_server": {
    "room": "kit",

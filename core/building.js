@@ -8,6 +8,7 @@ import * as NAV from '../nav.js';
 import { hexOf, AGS, dept, POOL, LAY, OT, NW, ROOMS, RM, roomAt, WALLS, BW, BD, PUB } from './config.js';
 import { C, M, mix, S, ease } from './scene.js';
 import { mountFacilities } from './roundb.js';
+import { buildArcade } from './arcade.js';
 
 // ---------- 部品 ----------
 const rbGeo = {}, bxGeo = {};
@@ -54,7 +55,7 @@ const plant = (x, z, s = 1, fy = 0) => { box(0.34 * s, 0.3 * s, 0.34 * s, 0xf0e9
 const chair = (par, x, z, c, fy = 0) => { cyl(0.2, 0.2, 0.05, 8, c, x, 0.2, z, par); cyl(0.025, 0.025, 0.2, 5, C.leg, x, 0, z, par); box(0.4, 0.05, 0.05, C.leg, x, 0, z, par, { cast: false }); box(0.34, 0.26, 0.045, c, x, 0.28, z + 0.2, par); };
 // ---------- 建物の骨格：床・壁・ドア・段差を、全て layout.json から作る ----------
 const OPP = { n: 's', s: 'n', w: 'e', e: 'w' };
-const FLC = { play: 0xdbe9f5, relax: 0xf1ead9, board: 0xe8cfa8, game: 0xe2e5ef, wel: 0xf3f2ee, lit: 0xdcb583, lead: 0xefbca6, rev: 0xbfcdf7, ana: 0xaee6d8, atr: 0xf5f6f8, dev: 0xf8e08f, srv: 0x707c8f, vlm: 0xb4e8f4, hall: 0xeceff3, qa: 0xdccff6, lob: 0xf2f4f7, cpass: 0xeceff3, cafe: 0xefd3ab, rest: 0xe7dcc6, kit: 0xe4eeea, nap: 0x8fb488, terrace: 0xe0dcd4, plaza: 0xe3e4e6, ecor: 0xeceff3, cnw: 0xeceff3, cne: 0xeceff3, csw: 0xeceff3, cse: 0xeceff3, pit: 0xe9d5b3, ehall: 0xf2f3f4, emcp: 0xf7f8f8, erepo: 0xf4eee0, enight: 0xdfe4f1, eduet: 0xf6e3da, emuse: 0xece4f6, emeet: 0xe6ebf7 };
+const FLC = { play: 0xdbe9f5, relax: 0xf1ead9, board: 0xe8cfa8, game: 0x4a4390, wel: 0xf3f2ee, lit: 0xdcb583, lead: 0xefbca6, rev: 0xbfcdf7, ana: 0xaee6d8, atr: 0xf5f6f8, dev: 0xf8e08f, srv: 0x707c8f, vlm: 0xb4e8f4, hall: 0xeceff3, qa: 0xdccff6, lob: 0xf2f4f7, cpass: 0xeceff3, cafe: 0xefd3ab, rest: 0xe7dcc6, kit: 0xe4eeea, nap: 0x8fb488, terrace: 0xe0dcd4, plaza: 0xe3e4e6, ecor: 0xeceff3, cnw: 0xeceff3, cne: 0xeceff3, csw: 0xeceff3, cse: 0xeceff3, pit: 0xe9d5b3, ehall: 0xf2f3f4, emcp: 0xf7f8f8, erepo: 0xf4eee0, enight: 0xdfe4f1, eduet: 0xf6e3da, emuse: 0xece4f6, emeet: 0xe6ebf7 };
 const FKIND = { play: 'resin', relax: 'carpet', board: 'wood', game: 'carpet', wel: 'terrazzo', lit: 'wood', cafe: 'wood', rest: 'carpet', kit: 'tile', terrace: 'deck', lead: 'carpet', rev: 'carpet', nap: 'carpet', ana: 'resin', dev: 'resin', vlm: 'resin', srv: 'tile', qa: 'lattice', atr: 'terrazzo', hall: 'terrazzo', lob: 'terrazzo', cpass: 'terrazzo', plaza: 'stone', ecor: 'terrazzo', cnw: 'terrazzo', cne: 'terrazzo', csw: 'terrazzo', cse: 'terrazzo', pit: 'wood', ehall: 'resin', emcp: 'terrazzo', erepo: 'wood', eduet: 'carpet', emuse: 'carpet', emeet: 'carpet' };
 const accOf = r => hexOf(r.accent), floC = r => FLC[r.id] ?? mix(accOf(r), 0xffffff, 0.8), wallC = r => mix(mix(floC(r), accOf(r), 0.3), 0x000000, 0.1);
 const fl = (x, z) => roomAt(x, z)?.floor_h ?? 0;
@@ -526,13 +527,9 @@ const stoolR = (id, c) => { const g = gF(id); cyl(0.05, 0.08, 0.42, 8, C.leg, 0,
   for (const R of [FR['board.chess'], FR['board.boardgame']]) { const x = R.x, z = R.z; cyl(0.22, 0.3, 0.05, 12, 0xffffff, x, 2.45, z, S); cyl(0.2, 0.2, 0.02, 12, WARM, x, 2.43, z, S, { mat: warmM() }); cyl(0.01, 0.01, 0.5, 4, C.leg, x, 2.5, z, S); }   // 卓の上のペンダント照明
   rug(r.x + r.w / 2, r.z + r.d / 2, r.w - 0.8, r.d - 1.2, ac);
   eq('board', 'ボードゲームラウンジ', 'board', r.x, r.x + r.w, 0, 2.6, r.z, r.z + r.d, 'チェス・将棋・オセロ・カードゲーム。2 人が向かい合って指し、0〜2 人が観戦する。'); }
-{ const r = RM.game, ac = acc('game');   // ゲームラウンジ：大型テレビとソファ（対戦ゲーム）、アーケードゲーム機
-  for (const R of FT('game.arcade')) { const g = gF(R.id); box(0.7, 1.7, 0.6, 0x39435a, 0, 0, 0, g, { r: 0.06 }); box(0.55, 0.4, 0.04, C.cyan, 0, 1.15, 0.3, g, { cast: false }).material = M(C.cyan, 0.6); box(0.5, 0.1, 0.3, C.org, 0, 0.8, 0.3, g, { cast: false }); }   // アーケードゲーム機
-  { const g = gF('game.tv'), w = FR['game.tv'].w; box(w, 1.1, 0.06, C.ink, 0, 0.9, 0, g, { r: 0.02 }); const tv = box(w - 0.12, 0.96, 0.02, 0x5a7ff0, 0, 0.97, 0.04, g, { cast: false }); tv.material = M(0x7a96f0, 0.35);
-    box(w * 0.7, 0.35, 0.36, 0xffffff, 0, 0, 0.25, g, { r: 0.05 }); }   // 壁掛けの大型テレビと台（記録の向きで置く）
-  sofaR('game.sofa', ac); plantR('game.plant'); lampR('game.lamp'); cove('game');
-  rug(r.x + r.w / 2, r.z + r.d / 2, r.w - 0.8, r.d - 1.2, ac);
-  eq('game', 'ゲームラウンジ', 'game', r.x, r.x + r.w, 0, 2.6, r.z, r.z + r.d, 'テレビゲームと対戦ゲーム。全研究員が使える。'); }
+{ const r = RM.game;   // ゲームセンター：機械・飾り・動きは arcade.js
+  buildArcade(r, { box, cyl, ico, grp, gF, FT, M, mix, S }); sofaR('game.sofa', 0xff6fae);
+  eq('game', 'ゲームセンター', 'game', r.x, r.x + r.w, 0, 2.6, r.z, r.z + r.d, 'アーケードゲーム機・クレーンゲーム・ダンスゲーム・太鼓のゲーム・レースゲーム・テレビゲーム。全研究員が使える。'); }
 
 // ===== テラスと前庭（屋外）、外構の植栽 =====
 const tree = (x, z, s = 1) => { const fy = fl(x, z); cyl(0.12 * s, 0.16 * s, 0.9 * s, 6, 0x8a6f3c, x, fy, z, S); ico(0.75 * s, 0x43a874, x, fy + 1.5 * s, z, S, [1, 1.1, 1], 1); ico(0.5 * s, 0x5fbf8a, x + 0.25 * s, fy + 2.0 * s, z + 0.1 * s, S, [1, 1, 1], 1); blob(x, fy, z, 1.6 * s, 1.6 * s); };

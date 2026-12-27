@@ -10,6 +10,7 @@ import { ICON, setScreen, ZONES, FADE, setLeaves, fans, LEDM, wm, checklist, gra
 import { BODY, bodyOf, stats, navLog, exactBlocked, gateBlocked, crowd, tickDoors, plan, runSteps, tickGates, zoneOf } from './movement.js';
 import { chars, team, piles, goStage, tickDot, overflow, pose } from './characters.js';
 import { lifePose } from './life-client.js';
+import { tickArcade, playPose } from './arcade.js';
 import { actOf } from './data.js?v=chatfix-1';
 import { drawMon, NAVDBG } from './ui.js?v=chatfix-1';
 
@@ -129,7 +130,7 @@ function frame() {
     if (SHEET) { pose(ch, t, dt); continue; }
     if (ch.replanAt && t > ch.replanAt && ch.kind === 'plan' && !ch.cur && !ch.steps.length) { ch.replanAt = 0; ch.applied = null; }   // たどり着けなかった目的地を、時間をおいて探し直す
     if (ch.want && ch.want !== ch.applied && (!ch.cur && !ch.steps.length || ch.kind === 'plan')) plan(ch);
-    runSteps(ch, dt); pose(ch, t, dt); lifePose(ch, t, dt); if (ch.key === 'claude') lab.stepPose?.(ch, t, dt);   // 所長：いまの作業の手順を演じる（steps.js）
+    runSteps(ch, dt); pose(ch, t, dt); lifePose(ch, t, dt); playPose(ch, t); if (ch.key === 'claude') lab.stepPose?.(ch, t, dt); lab.topicPose?.(ch, t, dt);   // 所長：いまの作業の手順を演じる（steps.js）
     if (ch.departingSeat && Math.hypot(ch.root.position.x - ch.departingSeat.x, ch.root.position.z - ch.departingSeat.z) >= bodyOf(ch).r + BODY.sub.r + 0.05) {
       if (ch.departingSeat.used === ch) ch.departingSeat.used = null;
       if (ch.seat === ch.departingSeat) ch.seat = null;
@@ -142,6 +143,7 @@ function frame() {
     if (!ch.dying && !ch.hidden && !ch.role.off) { stats.samples++; const p = ch.root.position, ign = ch.mode === 'sit' || ch.cur?.use ? (ch.rest?.use || ch.seat?.use || ch.cur?.use)?.furn : null; if (exactBlocked(p.x, p.z, ign) || gateBlocked(ch, p.x, p.z)) { stats.pass++; if (gateBlocked(ch, p.x, p.z)) stats.gate = (stats.gate ?? 0) + 1; if (stats.first.length < 6) stats.first.push([ch.key, +p.x.toFixed(2), +p.z.toFixed(2)]); } }   // 通れないマスにいた回数（0 であること）
   }
   facTick(t, dt); EAST.tick(t); MONO.tick(t); setLeaves(dt); fadeWalls(); tickGates(dt); tickDot(t); if (!(t - (RCP.mt ?? -9) < 1) || lab.paused && Date.now() - (RCP.mw ?? 0) > 1000) { RCP.mt = t; RCP.mw = Date.now(); drawMon(); }
+  tickArcade(t, dt, chars);
   if (pingpongBall) { const playing = chars.filter(c => c.r.paddle?.visible && c.rest?.spot === 'pingpong').length >= 2; pingpongBall.position.set(playing ? Math.sin(t * 4) * 0.8 : 0.35, playing ? 0.78 + Math.abs(Math.cos(t * 4)) * 0.2 : 0.775, playing ? Math.sin(t * 2) * 0.12 : 0.12); }
   // 席の画面：実作業のときだけ担当の色で点灯
   for (const z of [...Object.values(ZONES), SUB]) for (const s of z.seats) { const o = s.used, on = !!(o && o.real && o.mode === 'sit' && !o.walking && (o.act === 'type' || o.act === 'read')); const c = on ? o.role.acc : 0; s.screens.forEach(sc => setScreen(sc, on || !!lab.alarm, lab.alarm ? 0xd62f2f : c, t)); }

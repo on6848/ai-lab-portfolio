@@ -19,10 +19,24 @@ function fuse(par, ...parts) {   // [形, 色, x, y, z, 回転 x, y, z] を 1 �
 const sub = (par, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; };
 const WH = 0xfbfaf5, INK = 0x2a3340, WOOD = 0xb98a55, GOLD = 0xe3b23c;
 // ---- 道具：原点は底の中央、高さは約 0.8。戻り値の関数は、時刻 t の動き ----
+let TERM = null, termN = -1;   // 端末の画面：全部の模型で 1 枚の絵を共有する。文は書かず、入力の印と、文字の代わりの短い棒で表す
+const termMat = () => { if (!TERM) { const c = document.createElement('canvas'); c.width = 192; c.height = 130; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; TERM = { g: c.getContext('2d'), t, m: new THREE.MeshBasicMaterial({ map: t }) }; drawTerm(4.3); } return TERM.m; };
+function drawTerm(t) { const n = floor(t * 12); if (!TERM || n === termN) return; termN = n; const g = TERM.g, R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, last = floor(n / 9), part = (n % 9 + 1) / 9;
+  R('#0d1420', 0, 0, 192, 130); R('#2b3648', 0, 0, 192, 15); ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(10 + i * 12, 7.5, 3.6, 0, 7); g.fill(); });
+  for (let k = 0; k < 7; k++) { const i = last - 6 + k; if (i < 0) continue; const y = 22 + k * 15, q = i % 5, w = k === 6 ? part : 1; let x = 8;
+    if (q === 0) { g.strokeStyle = '#4ade80'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(8, y); g.lineTo(14, y + 4.5); g.lineTo(8, y + 9); g.stroke(); x = 21; }   // 入力の行：> の印
+    if (q === 3) { R('#34425a', 8, y + 1, 130, 8); R('#4ade80', 8, y + 1, 130 * w, 8); x = 8 + 130 * w; }   // 進み具合の棒
+    else { let left = (60 + (i * 47) % 90) * w; for (let j = 0; left > 0; j++) { const l = min(left, 12 + (i * 13 + j * 17) % 24); R(q === 0 ? '#f4f7fb' : q === 4 ? '#4ade80' : ['#8fa3bd', '#5bb8f0', '#f0b35b'][(i + j) % 3], x, y + 1, l, 7); x += l + 5; left -= l; } }
+    if (k === 6 && n % 6 < 4) R('#f4f7fb', x + 2, y - 1, 7, 11); }   // カーソル
+  TERM.t.needsUpdate = true; }
 const TOOL = {
-  command(g) { fuse(g, [bx(0.9, 0.16, 0.46), INK, 0, 0.3, 0, 0.3], [bx(0.1, 0.3, 0.1), INK, 0, 0.12, 0], [bx(0.5, 0.05, 0.36), INK, 0, 0.02, 0]);   // 大きな鍵盤：3 色の鍵が沈み、打つたびに小さな箱が飛び出す
-    const K = [-0.3, -0.1, 0.1, 0.3].map((x, i) => fuse(g, [bx(0.17, 0.09, 0.3), [0xe07a4f, WH, GOLD, WH][i], x, 0.41, 0.01, 0.3])), B = [0, 1, 2].map(i => fuse(g, [bx(0.09, 0.09, 0.09), [0xe07a4f, 0x5b8def, GOLD][i]]));
-    return t => { K.forEach((k, i) => k.position.y = -0.06 * max(0, sin(t * 11 + i * 1.7))); B.forEach((b, i) => { const u = (t * 0.9 + i / 3) % 1; b.position.set((i - 1) * 0.3, 0.45 + sin(u * PI) * 0.75, 0.05 + u * 0.15); b.rotation.set(u * 5, u * 4, 0); b.scale.setScalar(max(0.01, sin(u * PI))); }); }; },
+  command(g, mini) {   // パソコン：黒い端末の画面に、入力の行と結果の行が流れる。演技では鍵盤を手前、画面を右に置く（所長を隠さない）。棚の模型では画面の前に鍵盤を置く
+    const kb = sub(g, 0, mini ? 0 : 0.3, mini ? 0.3 : 0); kb.rotation.x = 0.22; const cap = (r, c) => [bx(0.066, 0.03, 0.066), r === 3 && c > 2 && c < 8 || (r * 7 + c * 5) % 11 ? 0xe8ecf2 : 0xe07a4f, (c - 5) * 0.08, 0.05, (r - 1.5) * 0.08];
+    fuse(kb, [bx(0.94, 0.05, 0.38), INK, 0, 0.01, 0], ...[0, 1, 2, 3].flatMap(r => [...Array(11).keys()].map(c => cap(r, c)))); if (!mini) fuse(g, [bx(0.08, 0.28, 0.08), INK, 0, 0.14, 0], [bx(0.46, 0.04, 0.3), INK, 0, 0.02, 0]);
+    const K = [[1, 2], [2, 4], [1, 7], [2, 8]].map(([r, c]) => fuse(kb, [bx(0.07, 0.035, 0.07), GOLD, (c - 5) * 0.08, 0.055, (r - 1.5) * 0.08]));
+    const m = mini ? sub(g, 0, 0, -0.05) : sub(g, 0.98, 0, -0.35); fuse(m, [bx(1.0, 0.7, 0.07), INK, 0, 0.62, 0], [bx(0.1, 0.3, 0.06), 0x8a94a0, 0, 0.17, -0.03], [bx(0.44, 0.035, 0.28), 0x8a94a0, 0, 0.018, 0]);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.93, 0.63), termMat()); p.position.set(0, 0.62, 0.037); p.userData.dyn = 1; m.add(p);
+    return t => { if (!mini) drawTerm(t); K.forEach((k, i) => k.position.y = -0.025 * max(0, sin(t * 11 + i * 1.7))); }; },
   read(g) { fuse(g, [bx(0.98, 0.05, 0.66), 0x3f6fb0, 0, 0.42, 0, 0.45], [bx(0.45, 0.07, 0.6), WH, -0.235, 0.47, 0.02, 0.45, 0, 0.07], [bx(0.45, 0.07, 0.6), WH, 0.235, 0.47, 0.02, 0.45, 0, -0.07], [cy(0.05, 0.05, 0.4), WOOD, 0, 0.2, 0], [cy(0.24, 0.26, 0.05), WOOD, 0, 0.02, 0]);   // 開いた大きな本：ページがめくれる
     const h = sub(g, 0, 0.51, 0.03); h.rotation.x = 0.45; const p = sub(h); fuse(p, [bx(0.43, 0.012, 0.58), 0xe9eef5, 0.22, 0, 0]); return t => { const u = (t * 0.6) % 1; p.rotation.z = min(1, u / 0.6) * PI * 0.97; p.visible = u < 0.62; }; },
   write(g) { fuse(g, [bx(0.9, 0.05, 0.62), WOOD, 0, 0.36, 0, 0.5], [bx(0.78, 0.03, 0.52), WH, 0, 0.395, 0.01, 0.5], [cy(0.05, 0.05, 0.34), WOOD, 0, 0.17, -0.05], [cy(0.24, 0.26, 0.05), WOOD, 0, 0.02, -0.05]);   // 傾いた画板：大きな鉛筆が線を引く
@@ -58,7 +72,7 @@ const kindOf = k => TOOL[k] ? k : 'other', HOLD = 2.4;   // HOLD：1 つの演�
 let list = [], queue = [], seen = null, cur = null, props = {}, holder = null, J = null, clock = 0, onNow = false;
 // ---- 棚 ----
 const shelf = FR['lead.plan'] ? gF('lead.plan') : null, minis = [], COLS = 4, cell = i => [-0.75 + (i % COLS) * 0.5, i < COLS ? 1.19 : 0.5, 0.2], M4 = new THREE.Vector3();
-function addMini(s, i, fly) { const g = sub(shelf), upd = TOOL[kindOf(s.kind)](g); upd(1.1); g.scale.setScalar(0.5); const m = { id: s.id, g, upd, i, t0: performance.now(), from: null }; if (fly && holder) { m.from = shelf.worldToLocal(holder.getWorldPosition(M4).clone()).toArray(); } else g.position.set(...cell(i)); minis.push(m); }
+function addMini(s, i, fly) { const g = sub(shelf), upd = TOOL[kindOf(s.kind)](g, true); upd(1.1); g.scale.setScalar(0.5); const m = { id: s.id, g, upd, i, t0: performance.now(), from: null }; if (fly && holder) { m.from = shelf.worldToLocal(holder.getWorldPosition(M4).clone()).toArray(); } else g.position.set(...cell(i)); minis.push(m); }
 export function applySteps(bg) {
   list = (Array.isArray(bg?.steps) ? bg.steps : []).filter(s => s && typeof s.t0 === 'number').slice(-8).map(s => ({ ...s, id: s.kind + s.t0 })); onNow = !!list.at(-1)?.on;
   if (!seen) seen = new Set(list.slice(0, -1).map(s => s.id));   // 画面を開いた直後は、最新の 1 件だけを演じる
@@ -82,3 +96,4 @@ lab.stepPose = (ch, t, dt) => {
   [r.armL.rotation.x, r.armL.rotation.z, r.armR.rotation.x, r.armR.rotation.z, r.head.rotation.x, r.head.rotation.y, r.body.position.y, r.body.rotation.z] = J; if (r.ptr) r.ptr.visible = false;
   const p = ch.root.position; ch.faceTo = { x: p.x + 1, z: p.z + 1 }; ch.faceUntil = t + 0.5; };   // カメラのほうを向く
 export const stepState = () => ({ cur, queue: [...queue], shelf: minis.map(m => [m.id, m.i, !!m.from]), n: list.length });
+export { TOOL, fuse, sub, bx, cy, sp };   // aides.js も同じ部品で道具を作る
