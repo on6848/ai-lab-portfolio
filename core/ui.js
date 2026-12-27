@@ -167,7 +167,7 @@ function placeInfo(title, tag, note, zk) {
     + `<div class="row"><span class="k">いま</span> ${here.length ? here.map(c => `${esc(c.role.label.split('（')[0])}${c.sub && !PUB ? '（' + esc(c.sv.description || '') + '）' : ''}：${c.real ? '作業中' : c.rest ? '休憩' : '待機'}`).join('<br>') : 'だれもいない'}</div>` + (zk === 'sub' || PUB || !ZCH[zk] ? '' : msgRows(zk)); }
 function showCard(c) {
   const k = c.key; if (c.role.recep) return showRecep();
-  if (PUB) { const a = c.sub ? SUBREG : c.role.a, st = c.real ? '作業中' : a?.readiness === 'not_configured' && a?.life?.while_offline ? '未接続（演出として生活中）' : c.rest ? '休憩' : '待機', o = a?.look?.origin;   // 公開版：名前・部署・状態・由来だけ
+  if (PUB) { const a = c.sub ? SUBREG : c.role.a, tp = c.sub ? null : actOf(k)?.items?.[0]?.topic, st = c.real ? '作業中' + (tp ? `（${tp}）` : '') : a?.readiness === 'not_configured' && a?.life?.while_offline ? '未接続（演出として生活中）' : c.rest ? '休憩' : '待機', o = a?.look?.origin;   // 公開版：名前・部署・状態・由来だけ
     setCard(() => `<h3>${esc(c.role.label)}</h3><div class="row"><span class="tag">${st}</span></div>` + (a?.dept ? `<div class="row"><span class="k">部署</span> ${esc(a.dept)}</div>` : '') + (o ? `<div class="row"><span class="k">由来</span> ${esc(o)}</div>` : ''), c.key); return focusOn(new THREE.Box3().setFromObject(c.root), c); }
   if (c.sub) { setCard(() => { const sv = c.sv, par = sv.depth > 1 && subs.get(sv.parent) ? `サブエージェント「${subs.get(sv.parent).sv.description}」` : sv.owner === 'codex' ? 'Codex' : 'Claude（所長）', now = Date.now() / 1000;
       return `<h3>${esc(c.role.label)}</h3><div class="row"><span class="tag">${esc(ST[sv.state])}</span><span class="k">${esc(sv.basis)}</span></div><div class="row"><span class="k">依頼</span> ${esc(sv.description)}</div>`

@@ -57,6 +57,18 @@ function buildOpus(c) { const r = buildFam(c, FAM.opus), a = r.armR, g = grp(0, 
 function buildSonnet(c) { const r = buildFam(c, FAM.sonnet); r.codeBox = codeBox(r.hold); return r; }
 function buildHaiku(c) { return buildFam(c, FAM.haiku); }
 
+// Duet：clawd の体型に、アプリアイコンの「輪を 2 つ持つ線」を頭に載せる。作業中は声の波形のように伸び縮みする
+function buildDuet(c) {
+  const r = buildFam(c, FAM.opus), k = 0.0058, v = (x, y) => new THREE.Vector3(x * k, (8 - y) * k, 0), path = new THREE.CurvePath();
+  let from = v(-100, 8);
+  for (const [a, b, d, e, f, g] of [[-70, 30, -20, 10, -18, -30], [-16, -62, -52, -52, -50, -14], [-48, 26, 0, 26, 26, -8], [52, -44, 34, -70, 14, -48], [-6, -22, 14, 24, 56, 16], [74, 12, 86, 2, 100, -10]]) {
+    path.add(new THREE.CubicBezierCurve3(from, v(a, b), v(d, e), from = v(f, g))); }
+  const top = r.P.h + 0.08; P(r.head, bxg(0.05, 0.2, 0.05), 0x141413, -0.3, top + 0.08, 0);
+  r.wave = grp(0, top + 0.22, 0, r.head); P(r.wave, new THREE.TubeGeometry(path, 90, 0.033, 6), 0x141413, 0, 0, 0);
+  r.ptr = new THREE.Group();   // updOpus が指し棒の表示を切り替えるので、空の入れ物を置く
+  return r; }
+function updDuet(ch, t, dt) { updOpus(ch, t, dt); E(ch.r.wave.scale, 'y', ch.real ? 1.1 + 0.4 * Math.sin(t * 7) : 0.35, Math.min(1, dt * 12)); }
+
 function buildCodex() {                     // 縦長の直立。雲形の頭（青い点の意匠）、前面が表示面。左右対称
   const r = rig(), cloud = [[40, 22, 14], [26, 30, 13], [54, 30, 13], [20, 44, 12], [60, 44, 12], [30, 54, 12], [50, 54, 12], [40, 36, 18]], k = 0.0138, st = grp(0, 0, 0, r.head), oc = new THREE.MeshBasicMaterial({ color: NAVY, side: THREE.BackSide });
   r.head.position.set(0, 1.02, 0);
@@ -273,7 +285,7 @@ function updGrok(ch, t, dt) { const r = ch.r; if (!r.grk) return;
   if (r.grk.pz !== pz) { r.grk.pz = pz; r.grk.setPose(pz, 0.2); } r.grk.update(dt, ch.walking ? (ch.v || 0) : 0); r.hold.position.set(0, 0.8, 0.5);
   const nc = AGB.grok?.readiness === 'not_configured' && !AGB.grok?.life?.while_offline;   // 未接続は薄く表示する。ただし未接続のまま生活する担当（life.while_offline、LAB-SPEC-life.md 1.1・LAB-SPEC-grok.md 7.1）は普通に表示する
   if (r.grk.nc !== nc) { r.grk.nc = nc; for (const m of Object.values(r.grk.mats)) { m.transparent = nc; m.opacity = nc ? 0.5 : 1; } } }
-const STY = { grok: { build: a => buildGrok(a), upd: updGrok, speed: 2.2, accel: 1.8 }, claude: { build: a => buildOpus(a.color), upd: updOpus, speed: 1.5, accel: 1.25, decel: 3.2 }, sonnet: { build: a => buildSonnet(a.color), upd: updSonnet, speed: 3.8, accel: 3.4, decel: 6, cham: 0.7 }, haiku: { build: a => buildHaiku(a.color), upd: updHaiku, speed: 1.7, accel: 2.8, decel: 4.5 },
+const STY = { duet: { build: a => buildDuet(a.color), upd: updDuet, speed: 1.9, accel: 1.6 }, grok: { build: a => buildGrok(a), upd: updGrok, speed: 2.2, accel: 1.8 }, claude: { build: a => buildOpus(a.color), upd: updOpus, speed: 1.5, accel: 1.25, decel: 3.2 }, sonnet: { build: a => buildSonnet(a.color), upd: updSonnet, speed: 3.8, accel: 3.4, decel: 6, cham: 0.7 }, haiku: { build: a => buildHaiku(a.color), upd: updHaiku, speed: 1.7, accel: 2.8, decel: 4.5 },
   codex: { build: () => buildCodex(), upd: updCodex, speed: 2.4, accel: 1.5, decel: 4, manh: 1, snap: 1 }, antigravity: { build: a => buildAnti(a.color), upd: updAnti, speed: 2.2, accel: 1.2, decel: 2.5, cham: 1.3, glide: 1 }, copilot: { build: a => CM?.makeCopilot ? buildCopNew(a) : buildCopilot(a.color), upd: (ch, t, dt) => ch.r.cop ? updCopNew(ch, t, dt) : updCopilot(ch, t, dt), speed: 2.6, accel: 2.4, decel: 5, manh: 1, stop: 0.55 } };
 const chars = [], team = {};
 const STAFF = new Set(AGS.filter(a => a.category === 'staff').map(a => a.id));

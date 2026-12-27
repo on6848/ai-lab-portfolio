@@ -101,7 +101,7 @@ async function pollAgents() {
     if (STATIC) { agentsAvailable = true; refreshChip(); }
     renderSB(d);
     if (d.stale) return;   // 古い値のときは、新しい作業や待機への切り替えを始めない。次の新しい応答で通常に戻る
-    if (PUB) { state.act = Object.fromEntries(AGS.filter(a => (d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]])?.state === 'working').map(a => [a.id, { working: true, items: [{ kind: '作業中', work_room: d.permanent?.[a.id]?.work_room }] }])); apply(); }   // 公開版は、/api/agents の状態だけで作業中を決める
+    if (PUB) { state.act = Object.fromEntries(AGS.filter(a => (d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]])?.state === 'working').map(a => [a.id, { working: true, items: [{ kind: '作業中', work_room: d.permanent?.[a.id]?.work_room, topic: d.permanent?.[a.id]?.topic }] }])); apply(); }   // 公開版は、/api/agents の状態だけで作業中を決める
     for (const a of AGS) updateRest(team[a.id], a, d);
     updateHuman(d); if (!RC.wc) { RC.wc = 1; welcomeCheck(); }
     CHIP.run = d.running; CHIP.unk = d.agents.filter(a => a.state === 'unknown' && Date.now() / 1000 - a.updated < 3600).length; reconcileSubs(d.agents); if (cardFn) renderCard(); if (STATIC) refreshChip(); }
