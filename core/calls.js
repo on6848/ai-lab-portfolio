@@ -10,6 +10,7 @@ import { sub, fuse, bx } from './steps.js';
 import { D, team } from './characters.js';
 import { route } from './movement.js';
 
+const BZ = 0.3, BOOTH = 0.8;   // ブースの縮尺。1 のとき、幅 1.42・高さ 2.42・奥行 0.62。BZ＝背板の位置（奥の壁の面より手前）
 const SP = LAY.calls?.spots || {}, now = {}, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, NAME = { duet: 'Duet', muse: 'Muse', dot: 'dots' };
 export const inCall = k => now[k]?.state === '通話中';
 export function applyCalls(perm) { let ch = false; for (const k in SP) { const c = perm?.[k]?.call, was = now[k]?.state; now[k] = c ? { state: c.state, since: c.since, work: perm[k].state === 'working' } : null; if (was !== now[k]?.state) { ch = true; if (k === 'dot') dotGo(inCall('dot')); } } return ch; }
@@ -20,12 +21,12 @@ function dotGo(on) { const c = D.sec; if (!c?.root.visible || !home && !on) retu
 
 if (!SHEET && RM.emeet) {
   const B = {}, lamp = c => new THREE.MeshBasicMaterial({ color: c }), OFF = 0x9aa5b1;
-  for (const k in SP) { const [x, z] = SP[k], r = Object.values(RM).find(r => x > r.x && x < r.x + r.w && z > r.z && z < r.z + r.d), g = sub(S, x, r?.floor_h ?? 0, 0.2);
+  for (const k in SP) { const [x, z] = SP[k], r = Object.values(RM).find(r => x > r.x && x < r.x + r.w && z > r.z && z < r.z + r.d), g = sub(S, x, r?.floor_h ?? 0, BZ); g.scale.setScalar(BOOTH);   // 間仕切り壁より低く、隣の壁と家具に触れない大きさ（calls.test.mjs が確かめる）
     fuse(g, [bx(1.3, 2.3, 0.06), 0x2f4a7a, 0, 1.15, 0], [bx(0.06, 2.3, 0.5), 0x3d5f9a, -0.65, 1.15, 0.22], [bx(0.06, 2.3, 0.5), 0x3d5f9a, 0.65, 1.15, 0.22], [bx(1.42, 0.12, 0.62), 0x24395f, 0, 2.36, 0.22], [bx(0.34, 0.46, 0.08), 0xeef2f7, 0.36, 1.35, 0.06], [bx(0.5, 0.04, 0.24), 0xeef2f7, 0, 0.95, 0.14]);   // 壁に付けた浅い電話ブース：背板・側板・屋根・電話機・小さな棚
     const L = [-0.3, 0.3].map(dx => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.06), lamp(OFF)); m.position.set(dx, 2.36, 0.56); m.userData.dyn = 1; g.add(m); return m; });
     const wave = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.022, 6, 28), new THREE.MeshBasicMaterial({ color: 0x2fae7a, transparent: true })); m.visible = false; m.userData.dyn = 1; g.add(m); return m; });
     B[k] = { g, L, wave };
-    EQP.push({ id: 'call-' + k, name: `電話ブース（${NAME[k]}）`, zone: r?.id, box: new THREE.Box3(new THREE.Vector3(x - 0.7, r?.floor_h ?? 0, 0.1), new THREE.Vector3(x + 0.7, (r?.floor_h ?? 0) + 2.5, 0.8)), note: () => { const c = now[k]; return (!c ? '通話の記録は無い。' : c.state === '通話中' ? (c.since ? `通話中（${new Date(c.since * 1000).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })} から）。` : '通話中。') + (c.work ? '通話の間も作業が続いている。' : '') : '通話の終了が未確認。' + (PUB ? '' : 'ポータルの「通話」で直せる。')) + '自動検出は取得不可で、自己申告か手動の記録による。'; } }); }
+    EQP.push({ id: 'call-' + k, name: `電話ブース（${NAME[k]}）`, zone: r?.id, box: new THREE.Box3(new THREE.Vector3(x - 0.71 * BOOTH, r?.floor_h ?? 0, 0.1), new THREE.Vector3(x + 0.71 * BOOTH, (r?.floor_h ?? 0) + 2.42 * BOOTH, BZ + 0.53 * BOOTH)), note: () => { const c = now[k]; return (!c ? '通話の記録は無い。' : c.state === '通話中' ? (c.since ? `通話中（${new Date(c.since * 1000).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })} から）。` : '通話中。') + (c.work ? '通話の間も作業が続いている。' : '') : '通話の終了が未確認。' + (PUB ? '' : 'ポータルの「通話」で直せる。')) + '自動検出は取得不可で、自己申告か手動の記録による。'; } }); }
   // 受話器：通話中の担当の頭の横。Duet と Muse は右手を耳に当てる
   const phone = k => { const c = k === 'dot' ? D.sec : team[k]; if (!c) return null; const g = B[k].hs ??= (() => { const h = sub(c.root); fuse(h, [bx(0.08, 0.34, 0.09), 0x1d232b, 0, 0, 0], [bx(0.1, 0.1, 0.14), 0x1d232b, 0, 0.15, 0.04], [bx(0.1, 0.1, 0.14), 0x1d232b, 0, -0.15, 0.04]); h.position.set(k === 'dot' ? 0.42 : 0.4, (c.r.top ?? 1.2) * 0.72, 0.12); h.rotation.z = -0.15; return h; })(); return [c, g]; };
   (function loop() { nextFrame(loop); const t = performance.now() / 1000;
