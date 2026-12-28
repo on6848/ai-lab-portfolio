@@ -44,6 +44,7 @@ const now = {}, seen = {}, st = {};
 export function applyTopics(perm, t = Date.now() / 1000) { const T = Date.now();
   for (const k of IDS) { const v = perm?.[k], d = v?.did; if (d && typeof d.at === 'number' && d.at !== seen[k]) { seen[k] = d.at; if (t - d.at < SHOW) now[k] = { p: PROP[d.topic] ? d.topic : 'なし', until: T + SHOW * 1000 }; }
     if (v?.state === 'working') now[k] = { p: PROP[v.topic] ? v.topic : 'なし', until: T + 15000 }; if (!perm) delete now[k]; } }
+export { PROP, HAND, AT };   // キャラクター紹介（tools/export_cast.mjs）も同じ道具と動きを使う
 export const topicNow = k => now[k] && now[k].until > Date.now() ? now[k].p : null;
 lab.topicPose = (ch, t, dt) => {
   const k = ch.key; if (!AT[k]) return; const dot = k === 'dot' || k === 'dotsec', p = k === 'dot' ? lab.deskAct : topicNow(k === 'dotsec' ? 'dot' : k), s = st[k] ??= { props: {}, w: 0, J: null }, r = ch.r, on = !!p && !ch.walking && !ch.hidden && !ch.lie && !((ch.cheerUntil || 0) > Date.now()) && !r.doc?.visible;

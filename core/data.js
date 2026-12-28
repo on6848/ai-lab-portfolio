@@ -14,6 +14,7 @@ import './courier.js';                      // 道具を届けるドローン
 import { applyClones } from './clones.js';   // 同時に進めている会話ごとの、所長の分身（bg.sessions が無い間は出ない）
 import { applySteps } from './steps.js';   // いまの作業の手順（概要）の欄
 import { linksAgents } from './links.js';   // 部屋どうしをつなぐ仕掛け（気送管・光の導管）
+import './counter.js';                      // 道具カウンターの荷物の流れと、係の動き
 import './visits.js';                       // 道具カウンターへの来訪
 import { bodyOf, ARC, setWant, deliver, RC, startEntry, releaseRest, updateRest } from './movement.js';
 import { team, SP, busyOf, idleSpot, goStage, welcomeCheck, subs, overflow, reconcileSubs, D } from './characters.js';

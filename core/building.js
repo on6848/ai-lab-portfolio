@@ -596,7 +596,8 @@ const EAST = { clerks: [], pots: [], mcp: null, repos: null, stM: 'wait', stR: '
       const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.userData.dyn = 1; m.frustumCulled = false; S.add(m); return m; };
       const bxm = inst(new THREE.BoxGeometry(0.34, 0.26, 0.3), new THREE.MeshLambertMaterial({ flatShading: true }), NB); bxm.castShadow = true; for (let i = 0; i < NB; i++) bxm.setColorAt(i, col.set(BC[i % 5]));
       const lamps = inst(new THREE.BoxGeometry(0.22, 0.1, 0.04), new THREE.MeshBasicMaterial(), EAST_N.clerks), halo = inst(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 16), new THREE.MeshBasicMaterial({ color: 0xffd866, transparent: true, opacity: 0.75, depthWrite: false }), EAST_N.clerks);
-      EAST.belt = (t, now) => { for (let i = 0; i < NB; i++) { const u = (t * 0.45 + i * bw / NB) % bw; m4.makeTranslation(R.x - bw / 2 + u, by + 0.2 + Math.abs(Math.sin(u * 5)) * 0.015, bz); bxm.setMatrixAt(i, m4); } bxm.instanceMatrix.needsUpdate = true;
+      EAST.taken = Array(NB).fill(0); EAST.beltAt = (i, t) => ({ x: R.x - bw / 2 + (t * 0.45 + i * bw / NB) % bw, y: by + 0.2, z: bz, right: R.x + bw / 2, c: BC[i % 5], n: NB });   // counter.js のクレーンが箱をつかむ位置。つかんだ箱は、ベルトの始まりに戻るまで出さない
+      EAST.belt = (t, now) => { for (let i = 0; i < NB; i++) { const u = (t * 0.45 + i * bw / NB) % bw; if (u < 0.1) EAST.taken[i] = 0; if (EAST.taken[i]) m4.makeScale(0, 0, 0); else m4.makeTranslation(R.x - bw / 2 + u, by + 0.2 + Math.abs(Math.sin(u * 5)) * 0.015, bz); bxm.setMatrixAt(i, m4); } bxm.instanceMatrix.needsUpdate = true;
         EAST.clerks.forEach((c, i) => { m4.makeTranslation(c.x, 0.2, zc + 0.37); lamps.setMatrixAt(i, m4); const on = !!c.row, ph = 0.5 + 0.5 * Math.sin(t * 0.8 + i * 0.7); lamps.setColorAt(i, on ? col.set(c.hot ? 0xffb020 : 0x789cb7).lerp(new THREE.Color(0xffffff), c.hot ? 0.2 + 0.3 * Math.sin(t * 6) ** 2 : ph * 0.6) : col.set(0xd9dee4));
           const sc = c.hot ? 1 + 0.25 * Math.sin(t * 5) : 0.001; m4.makeScale(sc, 1, sc).setPosition(c.x, 0.625, zc - 0.12); halo.setMatrixAt(i, m4); });
         lamps.instanceMatrix.needsUpdate = halo.instanceMatrix.needsUpdate = true; if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true; }; }
@@ -646,6 +647,7 @@ const EAST = { clerks: [], pots: [], mcp: null, repos: null, stM: 'wait', stR: '
     if (Array.isArray(m)) { const top = eastTop(m, EAST_N.clerks, q => +q.n || 0); EAST.mcp = top; EAST.stM = 'ok';
       EAST.clerks.forEach((c, i) => { const row = top.shown[i] || null; c.row = row; c.g.visible = c.tg.visible = !!row; c.q.name = row && !PUB ? `${row.name}の係` : '係';
         if (!row) return; c.setKind(row.kind || toolKind(row.name)); c.apron.material = M((+row.n || 0) >= 10 ? 0x789cb7 : 0xbbcfd9); if (gaveNow(EAST.last[row.name], row.last, now, EAST.first)) c.give = -1; });   // give＝-1：次の tick で渡す動きを始める
+      EAST.place?.(top.shown.length);
       EAST.last = Object.fromEntries(m.filter(q => q && q.name).map(q => [q.name, q.last])); EAST.first = false; }
     else EAST.stM = m === null ? 'wait' : 'err';
     if (r && Array.isArray(r.rows)) { const top = eastTop(r.rows, EAST_N.pots, sumH), max = Math.max(0, ...top.shown.map(sumH)); EAST.repos = { ...top, quiet: +r.quiet || 0 }; EAST.stR = 'ok';
