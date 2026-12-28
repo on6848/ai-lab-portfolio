@@ -7,6 +7,9 @@ import { Q, PUB, STATIC, DEMO, SHEET, $, REG, AGS, AGID, AGB, PLACE, fatigueOf, 
 import { simT, printerKick } from './scene.js';
 import { pollBoard } from './roundb.js';
 import { ZONES, EAST } from './building.js';
+import { applyCalls, inCall } from './calls.js';   // 秘書との通話（電話ブース）
+import './improve.js';                      // 改善提案の札
+import './ghflow.js';                       // GitHub の仕事の流れ（依頼票・書類・判・木の実）
 import { report } from './incident.js';   // 通信できない間の、3D の中の出来事
 import { applyTopics } from './aides.js';   // 秘書（Duet・Muse）と dots の、作業の区分ごとの動き
 import { applyBg } from './machines.js';   // バックグラウンドのタスクの機械と、使用中のツールの札
@@ -28,11 +31,11 @@ const WHO = k => AGID[k] && team[AGID[k]] ? AGID[k] : null;
 // 相談は 1〜2 分で終わることがあるため、判定が消えても 60 秒は残す（行き来を繰り返さない）。相談の中身は持たず、「打合せ中」とだけ出す
 const MEET = { until: 0, at: LAY.meeting?.spots || {}, hold: (LAY.meeting?.hold_sec ?? 60) * 1000 };   // 立ち位置 [x, z, 向き, 動作] は layout.json の meeting
 function setWorkRoom(ch, items) {
-  if (!MEET.at[ch.key]) return;
-  const room = items.find(i => i.work_room === 'meet' || ROOMS.some(r => r.id === i.work_room))?.work_room || null;
+  const booth = LAY.calls?.spots?.[ch.key]; if (!MEET.at[ch.key] && !booth) return;
+  const room = items.find(i => i.work_room === 'call' || i.work_room === 'meet' || ROOMS.some(r => r.id === i.work_room))?.work_room || null;
   if (ch.workRoom === room) return;
   ch.workRoom = room;
-  if (room === 'meet' || ch.key !== 'codex') { const m = MEET.at[ch.key]; ch.stages = room === 'meet' ? [{ at: m.slice(0, 3), act: m[3], dur: 1e9 }] : SP[ch.key].st; if (ch.working) { ch.cur = null; ch.steps = []; ch.applied = null; goStage(ch, 0); } return; }
+  if (room === 'call' || room === 'meet' || ch.key !== 'codex') { const m = MEET.at[ch.key]; ch.stages = room === 'call' ? [{ at: booth, act: 'idle', dur: 1e9 }] : room === 'meet' && m ? [{ at: m.slice(0, 3), act: m[3], dur: 1e9 }] : SP[ch.key].st; if (ch.working) { ch.cur = null; ch.steps = []; ch.applied = null; goStage(ch, 0); } return; }
   const r = ROOMS.find(r => r.id === room), actions = { dev: 'type', rev: 'tick', lit: 'read', ana: 'type', qa: 'scan', vlm: 'scan', srv: 'type' };
   const target = r && NAV.nearestFree(NW, r.x + r.w / 2, r.z + r.d / 2, bodyOf(ch), { room }, 4);
   ch.stages = target ? [{ at: [...target, Math.PI], act: actions[room] || 'type', dur: 1e9 }] : SP.codex.st;
@@ -46,7 +49,7 @@ function nightStage(ch, items) { const room = items.length && !items[0].topic ? 
 function apply() {
   if (SHEET) return;
   const cx = actOf('codex'); if (cx?.working && (cx.items || []).some(i => i.work_room === 'meet')) MEET.until = Date.now() + MEET.hold; const meet = Date.now() < MEET.until;
-  for (const a of AGS) { const ch = team[a.id], act = actOf(a.id), items0 = act && act.working ? (act.items || []).filter(i => !i.sub) : [], items = meet && MEET.at[a.id] ? [{ kind: '打合せ中', work_room: 'meet' }, ...items0] : items0, n = items.length, prev = prevN[a.id] ?? 0;
+  for (const a of AGS) { const ch = team[a.id], act = actOf(a.id), items0 = act && act.working ? (act.items || []).filter(i => !i.sub) : [], items1 = meet && MEET.at[a.id] ? [{ kind: '打合せ中', work_room: 'meet' }, ...items0] : items0, items = inCall(a.id) ? [{ kind: items0.length ? '通話中（作業も続いている）' : '通話中', work_room: 'call' }, ...items1] : items1, n = items.length, prev = prevN[a.id] ?? 0;
     if (n > 0 && ch.lifeManaged) {
       releaseRest(ch); ch.lifeManaged = false; ch.lifeKey = null; ch.lifeNote = null;
       if (!ch.visit) { ch.cur = null; ch.steps = []; ch.applied = null; }
@@ -75,7 +78,7 @@ let LASTSB = null;
 function renderSB(d) { const e = $('sb'); if (!e) return; let w = 0, id = 0, ap = 0, dp = 0, rc = 0, nc = 0;
   if (d) { LASTSB = d; for (const a of AGS) { const p = d.permanent?.[a.id] ?? d.permanent?.[(a.legacy_ids || [])[0]], s = p?.state; if (s === 'working') w++; else if (s === 'waiting_approval') ap++; else if (s === 'waiting_dependency') dp++; else if (s === 'quota_wait' || s === 'rate_limited' || s === 'recovering') rc++; else if (s === 'not_configured' || (s === 'manual_only' && a.readiness === 'not_configured')) nc++; else id++; } }
   else for (const a of AGS) { const c = team[a.id]; if (c?.real) w++; else if (a.readiness === 'not_configured') nc++; else id++; }
-  e.textContent = `作業中 ${w}・待機 ${id}・承認待ち ${ap}` + (dp ? `・依存待ち ${dp}` : '') + (rc ? `・回復待ち ${rc}` : '') + (nc ? `・未接続 ${nc}` : '') + (d?.stale ? `　状態は ${Math.round(d.snapshot_age ?? 0)} 秒前の値` : ''); e.classList.toggle('old', !!d?.stale); }
+  const cl = ['duet', 'muse', 'dot'].filter(inCall).length; e.textContent = (cl ? `通話中 ${cl}・` : '') + `作業中 ${w}・待機 ${id}・承認待ち ${ap}` + (dp ? `・依存待ち ${dp}` : '') + (rc ? `・回復待ち ${rc}` : '') + (nc ? `・未接続 ${nc}` : '') + (d?.stale ? `　状態は ${Math.round(d.snapshot_age ?? 0)} 秒前の値` : ''); e.classList.toggle('old', !!d?.stale); }
 // ---------- データ：本番は /api/messages と /api/agents。つながらないときは見本に切り替えず、接続できないと表示する ----------
 const setMode = (cls, txt) => { const e = $('mode'); e.className = 'chip ' + cls; e.textContent = txt; };
 let msgOk = null; const CHIP = { run: 0, unk: 0 }; let agentsAvailable = STATIC ? null : true;
@@ -88,7 +91,7 @@ function refreshChip() {
   if (!REG && !DEMO && !SHEET) return setMode('err', '担当の登録表を取得できない（担当は描かない）'); if (msgOk == null || DEMO || SHEET) return; if (!msgOk) return setMode('err', '接続できない（実データを取得できていない）');
   const sh = [...subs.values()].filter(c => c.stage !== 'leaving' && c.sv.state !== 'unknown').length; setMode('live', `実データ（サブエージェント実行中 ${CHIP.run}${overflow ? `、うち表示 ${sh}` : ''}${CHIP.unk ? `、不明 ${CHIP.unk}` : ''}）`); }
 function markSleeping(old) {
-  report(false, old);
+  report(false, old); applyCalls(null);
   const wasAvailable = agentsAvailable !== false; applySteps(null); applyTopics(null);
   agentsAvailable = false; CHIP.run = 0; CHIP.unk = 0;
   if (wasAvailable) {
@@ -119,6 +122,7 @@ async function pollAgents() {
   try { const r = await apiFetch('/api/agents', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); const d = await r.json();
     if (STATIC && d.stale) { markSleeping(true); return; }
     if (STATIC) { agentsAvailable = true; refreshChip(); report(true); }
+    if (applyCalls(d.stale ? null : d.permanent)) apply();   // 通話：始まりと終わりをすぐに反映する
     renderSB(d);
     applyBg(d.bg, team.claude); applySteps(d.stale ? null : d.bg, d.now); applyClones(d.stale ? null : d.bg?.sessions); linksAgents(d);
     applyTopics(d.stale ? null : d.permanent, d.now);   // 秘書と dots：作業の区分ごとの動き

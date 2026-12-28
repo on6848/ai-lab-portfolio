@@ -47,7 +47,7 @@ export function applyTopics(perm, t = Date.now() / 1000) { const T = Date.now();
 export { PROP, HAND, AT };   // キャラクター紹介（tools/export_cast.mjs）も同じ道具と動きを使う
 export const topicNow = k => now[k] && now[k].until > Date.now() ? now[k].p : null;
 lab.topicPose = (ch, t, dt) => {
-  const k = ch.key; if (!AT[k]) return; const dot = k === 'dot' || k === 'dotsec', p = k === 'dot' ? lab.deskAct : topicNow(k === 'dotsec' ? 'dot' : k), s = st[k] ??= { props: {}, w: 0, J: null }, r = ch.r, on = !!p && !ch.walking && !ch.hidden && !ch.lie && !((ch.cheerUntil || 0) > Date.now()) && !r.doc?.visible;
+  const k = ch.key; if (!AT[k]) return; const dot = k === 'dot' || k === 'dotsec', p = k === 'dot' ? lab.deskAct : topicNow(k === 'dotsec' ? 'dot' : k), s = st[k] ??= { props: {}, w: 0, J: null }, r = ch.r, on = !!p && ch.workRoom !== 'meet' && ch.workRoom !== 'call' && !ch.walking && !ch.hidden && !ch.lie && !((ch.cheerUntil || 0) > Date.now()) && !r.doc?.visible;
   if (p && p !== s.p) { s.p = p; s.t0 = t; } if (!s.p) return; if (!on) { s.w = max(0, s.w - dt * 4); if (s.h) s.h.visible = s.w > 0; s.J = null; if (k === 'dot' && CALL.g) { CALL.g.visible = false; CALL.on = false; } if (!s.w) { s.t0 = t; return; } } else s.w = min(1, s.w + dt * 3);
   s.h ??= sub(ch.root); s.h.visible = true; const A = AT[k], P = s.props[s.p] ??= (() => { const g = sub(s.h); return { g, upd: PROP[s.p](g) }; })(); for (const q in s.props) s.props[q].g.visible = q === s.p;
   const slow = k === 'muse' ? 0.75 : 1, tt = CALM ? 1.3 : (t - s.t0) * slow; s.h.position.set(A[0], A[1] + (dot ? 0.06 * sin(t * 1.8) : 0), A[2]); s.h.scale.setScalar(max(0.01, A[3] * s.w * (1 + 0.2 * sin(s.w * PI)))); P.upd(tt);
