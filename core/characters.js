@@ -15,7 +15,7 @@ import { sfx } from './ui.js?v=chatfix-1';
 // 置く（再読み込みの復元・入口・席）。座る席以外で通れない位置や他の担当と重なる位置なら、最も近い通れる空いた位置へ移す
 let AGN = 0;   // 回避の相手の通し番号（待ち時間が同じときの順番。同じ種類のサブエージェントどうしでも決まる）
 const CSCALE = 1.2;                // キャラクターの基準の拡大（読みやすさ優先の様式化。建物の実寸には合わせない）
-let HM = null; try { HM = await import('../human.js'); } catch (e) { HM = null; }   // 人の造形（別担当）。無ければ従来の形
+let HM = null; if (!PUB) try { HM = await import('../human.js'); } catch (e) { HM = null; }   // 人の造形（別担当）。無ければ従来の形
 let CM = null; try { CM = await import('../copilot.js'); } catch (e) { CM = null; }   // Copilot の造形（別担当）。無ければ従来の形
 let DM = null; try { DM = await import('../dot.js'); } catch (e) { DM = null; }   // 受付の dot の造形。無ければ簡単な雲形
 let GM = null; try { GM = await import('../grok.js'); } catch (e) { GM = null; }   // 広報 Grok の造形（LAB-SPEC-grok.md）。無ければ従来の形
@@ -366,7 +366,7 @@ if (AGB.night && !SP.night) { const u = NW.uses['desk:night#0'], rm = LAY.rooms.
   SP.night = { idle: q, st: [{ at: q, act: 'type', dur: 1e9 }] }; }
 if (SP.night && NW.uses['desk:night#0']) { const u = NW.uses['desk:night#0']; SP.night.use = u; SP.night.st = [{ ...SP.night.st[0], use: u }]; }   // 夜勤さんは、待機も机の作業も、机の椅子（利用位置 desk:night#0）に座って行う。持ち場（stations）は椅子の南の立つ位置
 for (const a of AGS) { const sp = SP[a.id], ch = makeChar(a.id); team[a.id] = ch; ch.stages = sp ? sp.st : []; if (sp) { const [x, z] = freeNear(sp.idle[0], sp.idle[1]); place(ch, x, z, fyAt(x, z), sp.idle[2]); } }
-for (const [k, seat] of Object.entries({ human: dskA })) { if (!ROLES[k]) continue; const c = makeChar(k); claim(c, seat); place(c, seat.x, seat.z, seat.y, seat.rot, true); c.mode = 'sit'; team[k] = c; }
+// 人の研究者は 3D に出さない（2026-12-28、利用者の指示）。造形（buildHuman）は、非公開の画面のプロフィールの肖像のみで使う
 
 // 忙しさ（実データ）＝机の書類の山の高さ＋作業の印の数。疲れ（計測できた利用枠だけ）＝姿勢が下がり、止まる時間が延びる。別の見た目で出す
 const piles = {};
@@ -497,7 +497,7 @@ if (SHEET) { const sil = Q.get('sheet') === 'sil', pz = Q.get('pose') || 'idle';
   const rv = new THREE.Vector3(1, 0, -1).normalize(), fw = new THREE.Vector3(1, 0, 1).normalize(), ais = AGS.map(a => team[a.id]), subsL = [{ description: '実装：スクリプトを直す', model: 'claude-sonnet-5' }, { description: '文献を調べる', model: 'claude-opus-5-5' }, { description: '集計と形式チェック', model: 'claude-haiku-5' }, { description: '設計の確認', model: 'claude-opus-5-5' }].map(sv => subChar(sv));
   [ais, subsL].forEach((row, ri) => row.forEach((c, i) => { const u = (i - (row.length - 1) / 2) * 1.9, pos = rv.clone().multiplyScalar(u).addScaledVector(fw, ri * 2.6 - 1.0); c.root.position.set(pos.x, 0, pos.z); c.ry = Math.PI / 4; c.root.rotation.y = c.ry; c.mode = 'stand'; c.act = 'idle'; freeSeat(c);
     if (pz === 'walk') { c.walking = true; c.v = c.speed; } if (pz === 'work' && c.stages?.length) { c.working = true; c.stg = c.stages[0]; c.act = c.stg.act; c.real = true; if (c.key === 'codex') c.stArr = 0; } }));
-  if (team.human) team.human.root.visible = false; if (sil) chars.forEach(c => c.r.sh.visible = false);
+  if (sil) chars.forEach(c => c.r.sh.visible = false);
   goTo({ t: fw.clone().multiplyScalar(0.8).setY(0.6), zoom: innerWidth / (ais.length * 1.9 + 1) / (innerHeight / (2 * HALF)) }, true); }
 
 export { E, ROLES, DOTREG, FAM, buildFam, buildHuman, addProps, STY, chars, team, SP, piles, busyOf, idleSpot, goStage, leaveSub, D, dotCue, tickDot, buildDot,

@@ -22,7 +22,7 @@ import { panel, cardFn, renderCard } from './ui.js?v=chatfix-1';
 
 const state = { act: {}, msgs: [], ev: [], agents: [], tasks: [] }, prevN = {};
 const actOf = id => { const k = [id, ...(AGB[id]?.legacy_ids || [])].find(k => state.act[k]); return k ? state.act[k] : null; };   // gemini は antigravity の旧 id
-const WHO = k => AGID[k] && team[AGID[k]] ? AGID[k] : k === 'human' ? 'human' : null;
+const WHO = k => AGID[k] && team[AGID[k]] ? AGID[k] : null;
 // 打合せ：Claude が Codex に相談している間（codex の work_room が meet）は、所長と Codex が東棟の会議室の会議テーブル（meet.table）の両端に立って向き合う。
 // 相談は 1〜2 分で終わることがあるため、判定が消えても 60 秒は残す（行き来を繰り返さない）。相談の中身は持たず、「打合せ中」とだけ出す
 const MEET = { until: 0, at: LAY.meeting?.spots || {}, hold: (LAY.meeting?.hold_sec ?? 60) * 1000 };   // 立ち位置 [x, z, 向き, 動作] は layout.json の meeting

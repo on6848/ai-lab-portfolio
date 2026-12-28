@@ -125,7 +125,7 @@ export async function initProfiles(ctx) {
   let listEl = null;
   function renderList(el) {
     listEl = el || listEl; if (!listEl) return;
-    const h = `<ul class="pf-list">${Object.entries(P()).map(([id, p]) => { const r = real(id);
+    const h = `<ul class="pf-list">${Object.entries(P()).filter(([id]) => !(ctx.pub && id === 'human')).map(([id, p]) => { const r = real(id);
       return `<li><button type="button" class="pf-card" data-pf="${esc(id)}" style="${vars(p)}" aria-label="${esc(p.name)}のプロフィールを開く">${faceHTML(id, p)}
       <span class="pf-cn"><b>${esc(p.name)}</b><small>${esc(p.nickname || '')}</small><p>${esc(p.catch)}</p>${chip(stateOf(id, r))}</span></button></li>`; }).join('')}</ul>`;
     if (listEl._pf === h && listEl.firstElementChild?.classList.contains('pf-list')) return;   // 同じ中身なら描き直さない（キーボードの位置を保つ）
