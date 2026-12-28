@@ -40,7 +40,8 @@ const ABOUT = `<h3>AIラボとは</h3><div class="lead">作者が日々使って
   + section('tap', '見かた', [
     '研究員を押す：プロフィール',
     '部屋を押す：部屋の説明',
-    '東の作品展示棟の部屋を押す：作者の作品の説明']);
+    '東の作品展示棟の部屋を押す：作者の作品の説明'])
+  + '<p><a href="characters.html">キャラクターを 1 体ずつ見る</a></p>';
 const hd = document.getElementById('hd');
 hd.setAttribute('role', 'button'); hd.tabIndex = 0; hd.title = 'AIラボとは？';
 const open = () => setCard(() => ABOUT);

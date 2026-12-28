@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIラボの住人</title><meta name="description" content="3D の研究所「AIラボ」で働く住人を、1 体ずつ回して見られる紹介ページ。">
+<link rel="icon" href="characters/claude.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},
+"integrity":{"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js":"sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js":"sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js":"sha384-Lq1Wl94so5JCKGDvezrdVMJhdeKQkwb8iwRo59QrPPd61CnrCJZLxYmFlQ8ZuOKR"}}</script>
+<style>
+:root{--c:#a94a2a;--bg:#f8dccf;--ink:#23262d;--sub:#4c515c;--round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif}
+*{box-sizing:border-box;margin:0}html{background:var(--bg);transition:background .5s}
+body{font:16px/1.8 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;color:var(--ink);min-height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(360px,440px);height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:14px 28px 0}
+h1{font:900 20px/1.3 var(--round)}header a{color:var(--ink);font-size:14px;text-underline-offset:4px}
+#line{margin-left:auto;font-size:14px;font-weight:700;padding:7px 16px;border-radius:99px;background:#fff;min-height:40px}#line[aria-pressed=true]{background:var(--c);color:#fff}
+#stage{position:relative;min-width:0;min-height:0}
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:pan-y;cursor:grab}#stage canvas:active{cursor:grabbing}
+#moves{position:absolute;left:0;right:0;bottom:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 20px;pointer-events:none}
+#moves button{pointer-events:auto;font-size:14px;line-height:1.4;padding:8px 14px;border-radius:99px;background:rgb(255 255 255/.82)}#moves button[aria-pressed=true]{background:var(--c);color:#fff}
+#msg{position:absolute;inset:auto 0 46%;text-align:center;font-size:14px;color:var(--sub)}
+#names{position:absolute;inset:0;pointer-events:none;display:none}#names button{position:absolute;transform:translate(-50%,0);pointer-events:auto;font:700 13px/1.3 var(--round);white-space:nowrap;padding:4px 8px;text-align:center}#names small{display:block;font:12px/1.3 system-ui;color:var(--sub)}
+main{overflow:auto;padding:12px 36px 28px 8px;scrollbar-width:thin}
+h2{font:900 clamp(34px,3.6vw,50px)/1.2 var(--round);color:var(--c);text-wrap:balance}h2.long{font-size:28px}
+.ai{font-weight:700;margin-top:2px}.say{font:700 19px/1.7 var(--round);margin:18px 0 0}
+main p{margin-top:14px}h3{font:900 16px/1.5 var(--round);margin-top:24px}h3+p{margin-top:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin-top:6px;font-size:15px}dt{color:var(--sub);white-space:nowrap}dd{margin:0}
+.rel{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:6px 0;font-size:15px;line-height:1.6}.rel img{width:48px;height:48px;border-radius:50%;background:#fff;flex:none}.rel:hover b{text-decoration:underline;text-underline-offset:4px}.rel b{display:block}
+.note{font-size:13px;color:var(--sub);margin-top:22px}
+nav{grid-column:1/-1;display:flex;gap:26px;overflow-x:auto;padding:8px 28px 14px;background:#fff;scrollbar-width:thin}
+nav section{flex:none}nav h3{font-size:13px;margin:0 0 2px 6px;color:var(--sub)}nav div{display:flex;gap:2px}
+nav button{width:72px;padding:2px 0 4px;border-radius:14px;font-size:12px;line-height:1.35;text-align:center;display:block}nav img{width:56px;height:56px;display:block;margin:0 auto}nav button:hover{background:#f1f2f5}nav button[aria-current=true]{background:var(--bg);font-weight:700}
+nav small{display:block;font-size:11px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+body.all main,body.all #moves{display:none}body.all #stage{grid-column:1/-1}body.all #names{display:block}
+@media(max-width:860px){body{display:flex;flex-direction:column;height:auto}header{padding:12px 16px 0;gap:14px;flex-wrap:wrap}h1{font-size:18px}#stage{height:54svh;flex:none}main{overflow:visible;padding:18px 20px 28px}nav{position:sticky;bottom:0;z-index:2;order:3;gap:16px;padding:6px 12px 8px}nav h3{font-size:12px}nav button{width:62px}nav img{width:46px;height:46px}nav small{display:none}#moves{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding:0 14px;pointer-events:auto}#moves button{flex:none}body.all #stage{height:calc(100svh - 205px);flex:none}body.all{min-height:100svh}}
+@media(prefers-reduced-motion:reduce){html{transition:none}}
+</style></head><body>
+<header><h1>AIラボの住人</h1><a href="./">3D の研究所を見る</a><button id="line" aria-pressed="false">背の高さを比べる</button></header>
+<div id="stage"><p id="msg" role="status"></p><div id="names"></div><div id="moves" role="group" aria-label="動き"></div></div>
+<main id="info" aria-live="polite"></main><nav id="cast" aria-label="住人の一覧"></nav>
+<script type="module">
+import * as THREE from 'three'; import { OrbitControls } from 'three/addons/controls/OrbitControls.js'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CAST = await (await fetch('characters/cast.json')).json(), BY = Object.fromEntries(CAST.map(c => [c.id, c])), short = c => c.name.replace(/^サブエージェント（(.+)）$/, '$1').replace(/^所長の分身（(.+)）$/, '所長 $1'), img = id => `characters/${id}.webp`;
+$('cast').innerHTML = [...new Set(CAST.map(c => c.g))].map(g => `<section><h3>${esc(g)}</h3><div>${CAST.filter(c => c.g === g).map(c => `<button data-id="${c.id}" aria-label="${esc(c.name)}、${esc(c.ai)}"><img src="${img(c.id)}" alt="" width="56" height="56">${esc(short(c))}<small>${esc(c.s)}</small></button>`).join('')}</div></section>`).join('');
+
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; $('stage').prepend(R.domElement); R.domElement.setAttribute('role', 'img');
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 80), ctl = new OrbitControls(cam, R.domElement); Object.assign(ctl, { enablePan: false, enableZoom: false, enableDamping: true, minPolarAngle: 0.75, maxPolarAngle: 1.5 }); R.domElement.style.touchAction = 'pan-y';
+S.add(new THREE.HemisphereLight(0xffffff, 0xd9d3cf, 2.3)); const sun = new THREE.DirectionalLight(0xfffaf0, 2.1); sun.position.set(3, 7, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02; S.add(sun);
+const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })); disc.position.y = -0.012; S.add(disc);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.17 })); floor.receiveShadow = true; floor.position.y = -0.006; S.add(floor);
+const loader = new GLTFLoader(), cache = {};
+const load = id => cache[id] ??= loader.loadAsync(`characters/${id}.glb`).then(g => { const root = new THREE.Group(); root.add(g.scene); root.traverse(o => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.frustumCulled = false; } }); const mix = new THREE.AnimationMixer(g.scene), acts = Object.fromEntries(g.animations.map(a => [a.name, mix.clipAction(a)])); const m = { id, root, mix, acts, cur: null };
+  const box = () => { const bb = new THREE.Box3(); root.updateMatrixWorld(true); root.traverse(o => { if (o.isMesh && o.getWorldScale(new THREE.Vector3()).x > 0.01) bb.expandByObject(o); }); return bb; }; m.box = box(); m.fit = () => { const b = box(), h = Math.max(b.max.y, 0.8), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z, 0.9); return { y: h * 0.42, w, h, z: Math.max(0, b.max.z - 0.3) }; }; m.play = n => { const a = acts[n], old = m.cur; if (!a || a === old) return; a.reset().play(); if (old) { a.crossFadeFrom(old, CALM ? 0 : 0.3, false); } m.cur = a; m.name = n; }; m.play(g.animations[0].name); return m; }).catch(e => { delete cache[id]; throw e; });
+
+let cur = null, all = false, line = [], want = '';
+function size() { const w = $('stage').clientWidth, h = $('stage').clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); all ? frameAll() : cur && frame(cur); }
+function put(cx, cy, w, h, az, el) { const t = Math.tan(cam.fov * Math.PI / 360), d = Math.max(h / 2 / t, w / 2 / t / cam.aspect); ctl.target.set(cx, cy, 0); cam.position.set(cx + d * Math.sin(az) * Math.cos(el), cy + d * Math.sin(el), d * Math.cos(az) * Math.cos(el)); ctl.update(); }
+let goal = null, fitAt = 0;   // goal：動きに合わせた、カメラの距離と見る高さ
+const distOf = f => { const t = Math.tan(cam.fov * Math.PI / 360); return Math.max(Math.max(f.h * 1.7, 1.7) / 2 / t, f.w * 1.55 / 2 / t / cam.aspect) + f.z; };
+function frame(m) { const f = m.fit(); put(0, f.y, f.w * 1.55, Math.max(f.h * 1.7, 1.7), 0.42, 0.2); disc.scale.setScalar(Math.max(0.85, f.w * 0.8)); goal = { d: distOf(f), y: f.y }; cam.position.sub(ctl.target).setLength(goal.d).add(ctl.target); }
+function follow(t, dt) { if (!cur) return; if (fitAt && t > fitAt) { fitAt = 0; const f = cur.fit(); goal = { d: distOf(f), y: f.y, r: Math.max(0.85, f.w * 0.8) }; } if (!goal) return; const k = CALM ? 1 : Math.min(1, dt * 4), o = cam.position.clone().sub(ctl.target), l = o.length(); ctl.target.y += (goal.y - ctl.target.y) * k; cam.position.copy(ctl.target).add(o.setLength(l + (goal.d - l) * k)); if (goal.r) disc.scale.setScalar(disc.scale.x + (goal.r - disc.scale.x) * k); }
+function info(c) { const b = c.name.length > 6; document.documentElement.style.setProperty('--c', c.c); document.documentElement.style.setProperty('--bg', c.bg); document.title = `${c.name}（${c.ai}）｜AIラボの住人`;
+  const row = [['好きなもの', c.like], ['苦手なもの', c.weak], ['特技', c.skill], ['よくいる場所', c.place]].filter(r => r[1]);
+  $('info').innerHTML = `<h2${b ? ' class="long"' : ''}>${esc(c.name)}</h2><p class="ai">${esc(c.ai)}</p>${c.say ? `<p class="say">「${esc(c.say)}」</p>` : ''}<h3>仕事</h3><p>${esc(c.job)}</p><h3>見分け方</h3><p>${esc(c.look)}</p>${c.intro ? `<h3>自己紹介</h3><p>${esc(c.intro)}</p>` : ''}${row.length ? `<dl style="margin-top:16px">${row.map(([a, v]) => `<dt>${a}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}${c.rel?.length ? `<h3>関わりの深い住人</h3>${c.rel.map(([i, t]) => `<button class="rel" data-id="${i}"><img src="${img(i)}" alt=""><span><b>${esc(BY[i].name)}（${esc(BY[i].ai)}）</b>${esc(t)}</span></button>`).join('')}` : ''}${c.intro ? '<p class="note">性格やせりふは架空の設定であり、実際の AI の性能や性格を表すものではない。</p>' : ''}`; $('info').scrollTop = 0; }
+function mark(id) { document.querySelectorAll('nav [data-id]').forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-current', on); if (on) { const n = $('cast'), r = b.getBoundingClientRect(); n.scrollTo({ left: n.scrollLeft + r.left - n.clientWidth / 2 + r.width / 2, behavior: CALM ? 'auto' : 'smooth' }); } }); }
+function moves(m) { const L = Object.keys(m.acts); $('moves').innerHTML = L.length > 1 ? L.map(n => `<button data-m="${esc(n)}" aria-pressed="${n === m.name}">${esc(n)}</button>`).join('') : ''; }
+async function show(id, push = true) { if (!BY[id]) id = 'claude'; want = id; if (all) toggle(false); info(BY[id]); mark(id); if (push) history.replaceState(null, '', '#' + id); R.domElement.setAttribute('aria-label', `${BY[id].name}の 3D モデル。ドラッグで回転`); $('moves').innerHTML = ''; const wait = setTimeout(() => { $('msg').textContent = '読み込んでいます'; }, 250);
+  try { const m = await load(id); if (want !== id || all) return; if (cur) S.remove(cur.root); cur = m; m.root.position.set(0, 0, 0); m.root.rotation.y = 0; S.add(m.root); size(); moves(m); $('msg').textContent = ''; } catch (e) { if (want === id) $('msg').textContent = '3D モデルを読み込めませんでした。通信を確かめて、もう一度選んでください。'; } finally { clearTimeout(wait); } }
+// 背の高さ：常にいる 15 体を、3D の研究所と同じ縮尺で並べる
+const TALL = CAST.filter(c => c.g !== '作業のときに現れる').map(c => c.id);
+function frameAll() { if (!line.length) return; const cols = cam.aspect > 1.5 ? 8 : cam.aspect > 0.95 ? 5 : 3, rows = Math.ceil(line.length / cols), gx = 1.75, gy = 2.75; line.forEach((m, i) => { const r = Math.floor(i / cols), n = Math.min(cols, line.length - r * cols); m.root.position.set((i % cols - (n - 1) / 2) * gx, (rows - 1 - r) * gy, 0); }); put(0, (rows * gy) / 2 - 0.6, cols * gx + 0.7, rows * gy + 0.75, 0, 0); }
+async function toggle(on) { all = on; $('line').setAttribute('aria-pressed', on); $('line').textContent = on ? '1 体ずつ見る' : '背の高さを比べる'; document.body.classList.toggle('all', on); ctl.enabled = !on; floor.visible = disc.visible = !on; $('names').innerHTML = '';
+  if (!on) { line.forEach(m => S.remove(m.root)); line = []; return; } if (cur) { S.remove(cur.root); cur = null; } want = ''; mark(''); $('msg').textContent = '読み込んでいます'; const L = await Promise.allSettled(TALL.map(load)); if (!all) return; line = L.filter(r => r.value).map(r => r.value).sort((a, b) => b.box.max.y - a.box.max.y); $('msg').textContent = line.length < TALL.length ? '一部の 3D モデルを読み込めませんでした。' : '';
+  line.forEach(m => { m.play(Object.keys(m.acts)[0]); m.root.rotation.y = 0.35; S.add(m.root); }); $('names').innerHTML = line.map(m => `<button data-id="${m.id}">${esc(BY[m.id].name)}<small>${esc(BY[m.id].s)}</small></button>`).join(''); size(); }
+addEventListener('click', e => { const b = e.target.closest('[data-id]'), v = e.target.closest('[data-m]'); if (b) { show(b.dataset.id); if (b.classList.contains('rel') && innerWidth <= 860) scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); } else if (v && cur) { cur.play(v.dataset.m); fitAt = clock.elapsedTime + 0.4; moves(cur); } });
+$('line').onclick = () => all ? show(line.last || 'claude') : (line.last = cur?.id, toggle(true));
+addEventListener('keydown', e => { if (all || !/^Arrow(Left|Right)$/.test(e.key) || e.target.closest('input')) return; const i = CAST.findIndex(c => c.id === want); show(CAST[(i + (e.key === 'ArrowRight' ? 1 : -1) + CAST.length) % CAST.length].id); e.preventDefault(); });
+addEventListener('hashchange', () => show(location.hash.slice(1), false)); new ResizeObserver(size).observe($('stage'));
+const clock = new THREE.Clock(), v3 = new THREE.Vector3();
+R.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.1); if (!CALM) (all ? line : cur ? [cur] : []).forEach(m => m.mix.update(dt)); if (CALM && cur) cur.mix.setTime(1.2); if (!all) { follow(clock.elapsedTime, dt); ctl.update(); } R.render(S, cam);
+  if (all) line.forEach((m, i) => { const el = $('names').children[i]; if (!el) return; v3.copy(m.root.position).setY(m.root.position.y - 0.12).project(cam); el.style.left = (v3.x + 1) / 2 * $('stage').clientWidth + 'px'; el.style.top = (1 - v3.y) / 2 * $('stage').clientHeight + 'px'; }); });
+show(location.hash.slice(1) || 'claude', false); globalThis.__cast = { load, CAST, show, toggle, get cur() { return cur; } };
+</script></body></html>
