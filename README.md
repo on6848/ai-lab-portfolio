@@ -1,14 +1,13 @@
 # AIラボ（3D）
 
-![AIラボの 3D 表示（低い角度から見た研究所の東側）](assets/cover.png)
-
-AI のエージェントの稼働状況を、3D の研究所の中の研究員の動きで表示する公開サイトである。
-
 **公開ページとリンク**
 
 <!-- readme-links:start -->
 - サイト：[AI ラボ（3D）](https://on6848.github.io/ai-lab-portfolio/)
 <!-- readme-links:end -->
+![AIラボの 3D 表示（低い角度から見た研究所の東側）](assets/cover.png)
+
+AI のエージェントの稼働状況を、3D の研究所の中の研究員の動きで表示する公開サイトである。
 
 **公開サイト：** https://on6848.github.io/ai-lab-portfolio/
 
