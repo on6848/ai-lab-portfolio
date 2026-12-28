@@ -11,7 +11,7 @@ import { EAST, MONO } from './building.js';
 import { fuse, sub, bx, cy } from './steps.js';
 const { min, max, PI, hypot } = Math, m = RM.emcp, HIGH = 4.1, V = 6, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, Q4 = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 const at = (r, dx, dz, y) => [RM[r].x + dx, (RM[r].floor_h || 0) + y, RM[r].z + dz];
-const P = { tool: [m.x + m.w / 2, m.floor_h + 1.4, m.z + 1.9], repo: at('erepo', 1.5, 3.4, 1.3), lit: at('lit', 4.6, 6, 1.3), lead: at('lead', 8.3, 3.2, 1.2), meet: at('emeet', 5.4, 3, 1.2) };   // lead：丸テーブル、meet：会議テーブル
+const P = { tool: [m.x + m.w / 2, m.floor_h + 1.4, m.z + 1.9], repo: at('erepo', 1.5, 3.4, 1.3), lit: at('lit', 4.6, 6, 1.3), lead: at('lead', 8.3, 3.2, 1.2), meet: at('emeet', 3.1, 3, 1.2) };   // lead：丸テーブル、meet：会議テーブル
 const CARGO = {   // 荷の形（原点は荷の中心）
   mcp: [[bx(0.44, 0.24, 0.28), 0xd14b3d], [bx(0.46, 0.04, 0.3), 0x2a3340, 0, 0.1, 0], [bx(0.09, 0.07, 0.03), 0xe3b23c, 0, 0.04, 0.15]],
   read: [[bx(0.44, 0.08, 0.32), 0x2f7de1, 0, -0.09, 0], [bx(0.4, 0.08, 0.3), 0xf2c230, 0.02, 0, 0, 0, 0.15], [bx(0.42, 0.08, 0.3), 0x2aa38a, -0.01, 0.09, 0, 0, -0.1]],

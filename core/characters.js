@@ -67,6 +67,12 @@ function buildDuet(c) {
   r.wave = grp(0, top + 0.22, 0, r.head); P(r.wave, new THREE.TubeGeometry(path, 90, 0.033, 6), 0x141413, 0, 0, 0);
   r.ptr = new THREE.Group();   // updOpus が指し棒の表示を切り替えるので、空の入れ物を置く
   return r; }
+// 相談役（claude.ai とアプリの普通のチャット）：clawd の体型に象牙色の体。頭の上の放射状の星が、作業中は回りながら脈打つ
+function buildClaudeAi(c) {
+  const r = buildFam('#f1e7d8', FAM.opus), top = r.P.h; P(r.head, bxg(0.05, 0.16, 0.05), c, 0, top + 0.06, 0); r.star = grp(0, top + 0.36, 0, r.head);
+  for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, l = 0.23 + (i * 5 % 3) * 0.03; P(r.star, new THREE.CylinderGeometry(0.034, 0.018, l, 6).translate(0, l / 2, 0).rotateZ(a), c, 0, 0, 0); }
+  bake(r.star); r.ptr = new THREE.Group(); return r; }
+function updClaudeAi(ch, t, dt) { updOpus(ch, t, dt); const s = ch.r.star, on = ch.real; s.rotation.z -= dt * (on ? 1.6 : 0.12); s.scale.setScalar(on ? 1.1 + 0.14 * Math.sin(t * 5) : 1); }
 // 夜勤さん：Haiku と同じ体型の Claw'd（眠そうな細い目）に、先が横へ垂れたナイトキャップ（先に三日月）と、右手のランタン。ランタンは作業中のみ灯る
 const NIGHT = { ...FAM.haiku, glint: 0, eh: 0.09, ey: 0.5, ownEyes: 1 };   // ownEyes：目を buildNight が別の部品で作る（睡眠中に閉じるため。藍色の体では黒い目が見えないので、淡い黄色）
 function buildNight(c) {
@@ -343,7 +349,7 @@ function updGrok(ch, t, dt) { const r = ch.r; if (!r.grk) return;
   if (r.grk.pz !== pz) { r.grk.pz = pz; r.grk.setPose(pz, 0.2); } r.grk.update(dt, ch.walking ? (ch.v || 0) : 0); r.hold.position.set(0, 0.8, 0.5);
   const nc = AGB.grok?.readiness === 'not_configured' && !AGB.grok?.life?.while_offline;   // 未接続は薄く表示する。ただし未接続のまま生活する担当（life.while_offline、LAB-SPEC-life.md 1.1・LAB-SPEC-grok.md 7.1）は普通に表示する
   if (r.grk.nc !== nc) { r.grk.nc = nc; for (const m of Object.values(r.grk.mats)) { m.transparent = nc; m.opacity = nc ? 0.5 : 1; } } }
-const STY = { night: { build: a => buildNight(a.color), upd: updNight, speed: 1.3, accel: 1.2, decel: 3 }, muse: { build: () => buildMuse(), upd: updMuse, speed: 1.0, accel: 0.9, decel: 1.6, turn: 2.6, calm: 1 }, duet: { build: a => buildDuet(a.color), upd: updDuet, speed: 1.9, accel: 1.6 }, grok: { build: a => buildGrok(a), upd: updGrok, speed: 2.2, accel: 1.8 }, claude: { build: a => buildOpus(a.color), upd: updOpus, speed: 1.5, accel: 1.25, decel: 3.2 }, sonnet: { build: a => buildSonnet(a.color), upd: updSonnet, speed: 3.8, accel: 3.4, decel: 6, cham: 0.7 }, haiku: { build: a => buildHaiku(a.color), upd: updHaiku, speed: 1.7, accel: 2.8, decel: 4.5 },
+const STY = { night: { build: a => buildNight(a.color), upd: updNight, speed: 1.3, accel: 1.2, decel: 3 }, muse: { build: () => buildMuse(), upd: updMuse, speed: 1.0, accel: 0.9, decel: 1.6, turn: 2.6, calm: 1 }, duet: { build: a => buildDuet(a.color), upd: updDuet, speed: 1.9, accel: 1.6 }, claudeai: { build: a => buildClaudeAi(a.color), upd: updClaudeAi, speed: 1.7, accel: 1.4 }, grok: { build: a => buildGrok(a), upd: updGrok, speed: 2.2, accel: 1.8 }, claude: { build: a => buildOpus(a.color), upd: updOpus, speed: 1.5, accel: 1.25, decel: 3.2 }, sonnet: { build: a => buildSonnet(a.color), upd: updSonnet, speed: 3.8, accel: 3.4, decel: 6, cham: 0.7 }, haiku: { build: a => buildHaiku(a.color), upd: updHaiku, speed: 1.7, accel: 2.8, decel: 4.5 },
   codex: { build: () => buildCodex(), upd: updCodex, speed: 2.4, accel: 1.5, decel: 4, manh: 1, snap: 1 }, antigravity: { build: a => buildAnti(a.color), upd: updAnti, speed: 2.2, accel: 1.2, decel: 2.5, cham: 1.3, glide: 1 }, copilot: { build: a => CM?.makeCopilot ? buildCopNew(a) : buildCopilot(a.color), upd: (ch, t, dt) => ch.r.cop ? updCopNew(ch, t, dt) : updCopilot(ch, t, dt), speed: 2.6, accel: 2.4, decel: 5, manh: 1, stop: 0.55 } };
 const chars = [], team = {};
 const STAFF = new Set(AGS.filter(a => a.category === 'staff').map(a => a.id));

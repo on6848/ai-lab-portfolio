@@ -56,8 +56,8 @@ const plant = (x, z, s = 1, fy = 0) => { box(0.34 * s, 0.3 * s, 0.34 * s, 0xf0e9
 const chair = (par, x, z, c, fy = 0) => { cyl(0.2, 0.2, 0.05, 8, c, x, 0.2, z, par); cyl(0.025, 0.025, 0.2, 5, C.leg, x, 0, z, par); box(0.4, 0.05, 0.05, C.leg, x, 0, z, par, { cast: false }); box(0.34, 0.26, 0.045, c, x, 0.28, z + 0.2, par); };
 // ---------- 建物の骨格：床・壁・ドア・段差を、全て layout.json から作る ----------
 const OPP = { n: 's', s: 'n', w: 'e', e: 'w' };
-const FLC = { play: 0xdbe9f5, relax: 0xf1ead9, board: 0xe8cfa8, game: 0x4a4390, wel: 0xf3f2ee, lit: 0xdcb583, lead: 0xefbca6, rev: 0xbfcdf7, ana: 0xaee6d8, atr: 0xf5f6f8, dev: 0xf8e08f, srv: 0x707c8f, vlm: 0xb4e8f4, hall: 0xeceff3, qa: 0xdccff6, lob: 0xf2f4f7, cpass: 0xeceff3, cafe: 0xefd3ab, rest: 0xe7dcc6, kit: 0xe4eeea, nap: 0x8fb488, terrace: 0xe0dcd4, plaza: 0xe3e4e6, ecor: 0xeceff3, cnw: 0xeceff3, cne: 0xeceff3, csw: 0xeceff3, cse: 0xeceff3, pit: 0xe9d5b3, ehall: 0xf2f3f4, emcp: 0xf7f8f8, erepo: 0xf4eee0, enight: 0xdfe4f1, eduet: 0xf6e3da, emuse: 0xece4f6, emeet: 0xe6ebf7 };
-const FKIND = { play: 'resin', relax: 'carpet', board: 'wood', game: 'carpet', wel: 'terrazzo', lit: 'wood', cafe: 'wood', rest: 'carpet', kit: 'tile', terrace: 'deck', lead: 'carpet', rev: 'carpet', nap: 'carpet', ana: 'resin', dev: 'resin', vlm: 'resin', srv: 'tile', qa: 'lattice', atr: 'terrazzo', hall: 'terrazzo', lob: 'terrazzo', cpass: 'terrazzo', plaza: 'stone', ecor: 'terrazzo', cnw: 'terrazzo', cne: 'terrazzo', csw: 'terrazzo', cse: 'terrazzo', pit: 'wood', ehall: 'resin', emcp: 'terrazzo', erepo: 'wood', eduet: 'carpet', emuse: 'carpet', emeet: 'carpet' };
+const FLC = { echat: 0xeadbc6, play: 0xdbe9f5, relax: 0xf1ead9, board: 0xe8cfa8, game: 0x4a4390, wel: 0xf3f2ee, lit: 0xdcb583, lead: 0xefbca6, rev: 0xbfcdf7, ana: 0xaee6d8, atr: 0xf5f6f8, dev: 0xf8e08f, srv: 0x707c8f, vlm: 0xb4e8f4, hall: 0xeceff3, qa: 0xdccff6, lob: 0xf2f4f7, cpass: 0xeceff3, cafe: 0xefd3ab, rest: 0xe7dcc6, kit: 0xe4eeea, nap: 0x8fb488, terrace: 0xe0dcd4, plaza: 0xe3e4e6, ecor: 0xeceff3, cnw: 0xeceff3, cne: 0xeceff3, csw: 0xeceff3, cse: 0xeceff3, pit: 0xe9d5b3, ehall: 0xf2f3f4, emcp: 0xf7f8f8, erepo: 0xf4eee0, enight: 0xdfe4f1, eduet: 0xf6e3da, emuse: 0xece4f6, emeet: 0xe6ebf7 };
+const FKIND = { echat: 'wood', play: 'resin', relax: 'carpet', board: 'wood', game: 'carpet', wel: 'terrazzo', lit: 'wood', cafe: 'wood', rest: 'carpet', kit: 'tile', terrace: 'deck', lead: 'carpet', rev: 'carpet', nap: 'carpet', ana: 'resin', dev: 'resin', vlm: 'resin', srv: 'tile', qa: 'lattice', atr: 'terrazzo', hall: 'terrazzo', lob: 'terrazzo', cpass: 'terrazzo', plaza: 'stone', ecor: 'terrazzo', cnw: 'terrazzo', cne: 'terrazzo', csw: 'terrazzo', cse: 'terrazzo', pit: 'wood', ehall: 'resin', emcp: 'terrazzo', erepo: 'wood', eduet: 'carpet', emuse: 'carpet', emeet: 'carpet' };
 const accOf = r => hexOf(r.accent), floC = r => FLC[r.id] ?? mix(accOf(r), 0xffffff, 0.8), wallC = r => mix(mix(floC(r), accOf(r), 0.3), 0x000000, 0.1);
 const fl = (x, z) => roomAt(x, z)?.floor_h ?? 0;
 const ZONES = {};
@@ -765,6 +765,14 @@ if (LAY.monorail?.loop?.length > 2) { const CF = LAY.monorail, Lp = monoLoop(CF.
 // 担当ごとの書類の山（忙しさ）を置く小さな台。位置は SP.pile と同じ
 const PTAB = Object.fromEntries(FT('ptab.').map(R => [R.agent, [R.x, R.z]]));
 for (const [id, [x, z]] of Object.entries(PTAB)) { const fy = fl(x, z); box(0.62, 0.05, 0.5, C.desk, x, fy + 0.42, z, S, { r: 0.02 }); for (const sx of [-1, 1]) box(0.05, 0.42, 0.42, mix(accOf(RM[roomAt(x, z).id]), 0xffffff, 0.35), x + sx * 0.25, fy, z, S); }
+// 相談室（2026-12-28）：相談役（普通のチャットの Claude）の部屋。机、本棚、来客用のソファと小卓、壁の大きな吹き出し
+{ const r = RM.echat, ac = 0xc6613f, IV = 0xf1e7d8, fy = r.floor_h, d = FX('chat.desk'); desk('echat', 'chat.desk', { acc: ac }); rug(r.x + r.w / 2, 4.3, r.w - 1.4, 1.9, ac);
+  shelfR('chat.shelf', 3, [ac, IV, C.yel, C.blue], 2); sofaR('chat.sofa', ac); lampR('chat.lamp'); plantR('chat.plant');
+  { const R = FX('chat.ctable'), g = gF('chat.ctable'); cyl(R.r, R.r, 0.05, 12, 0xffffff, 0, 0.4, 0, g); cyl(0.04, 0.12, 0.4, 8, ac, 0, 0, 0, g); cup(g, 0.1, 0.45, 0.03, ac); cup(g, -0.1, 0.45, -0.05, IV); }
+  const say = (g, w, h, x, y, z, c, dot, k = 1) => { box(w, h, 0.07 * k, c, x, y, z, g, { r: 0.03 * k, cast: false }); box(w * 0.16, h * 0.35, 0.05 * k, c, x - w * 0.25, y - h * 0.22, z, g, { cast: false }); for (let i = -1; i < 2; i++) box(w * 0.11, w * 0.11, 0.02, dot, x + i * w * 0.22, y + h / 2 - w * 0.055, z + 0.04 * k, g, { cast: false }); };
+  const wall = grp(r.x + 2.1, fy + 1.55, 0.3, S); say(wall, 1.1, 0.6, -0.25, 0, 0, IV, ac); say(wall, 0.8, 0.45, 0.65, -0.2, 0.09, ac, 0xffffff);
+  const g = grp(d.x - 0.42, fy + 0.52, d.z + 0.12, S); say(g, 0.3, 0.2, 0, 0.12, -0.08, IV, ac); say(g, 0.22, 0.15, 0.1, 0.07, 0.08, ac, 0xffffff);
+  eqF('chat.desk', '相談役の机', 'echat', '普通のチャットの Claude（claude.ai とアプリ）の机。稼働状況は、Claude が書く開始・終了の自己申告による。'); }
 mountFacilities();   // 回 B の設備（roundb.js）を、元の 1 ファイルと同じ位置で置く
 // ---------- 動かない部品を、材質ごとに 1 つのメッシュへまとめる（描画回数を減らす）----------
 { S.updateMatrixWorld(true); const bag = new Map(), gone = [], Q1 = new URLSearchParams(location.search), VCOL = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });   // ?nomerge は、まとめる前との見比べ用

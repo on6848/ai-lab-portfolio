@@ -1,11 +1,11 @@
-// lab/core/aides.js：秘書（Duet・Muse・白い dots）が、作業の区分（duet_activity.py の TOPICS）ごとに違う道具と動きで演じる（2026-12-27）。
+// lab/core/aides.js：秘書（Duet・Muse・白い dots）と相談役（普通のチャットの Claude）が、作業の区分（duet_activity.py の TOPICS）ごとに違う道具と動きで演じる（2026-12-27）。
 // 値は /api/agents の permanent[id]。作業中は topic、作業を終えた直後は did（区分と、終えたのを見つけた時刻）を使う。1 件の作業は 1 分前後で終わるため、終えた後も SHOW 秒は演じる。
 import * as THREE from 'three';
 import { lab } from './state.js';
 import { S } from './scene.js';
 import { RM } from './config.js';
 import { TOOL, fuse, sub, bx, cy, sp } from './steps.js';
-const { sin, cos, abs, min, max, PI, floor } = Math, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, SHOW = 45, IDS = ['duet', 'muse', 'dot'];
+const { sin, cos, abs, min, max, PI, floor } = Math, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, SHOW = 45, IDS = ['duet', 'claudeai', 'muse', 'dot'];
 const WH = 0xfbfaf5, INK = 0x2a3340, GOLD = 0xe3b23c, RED = 0xe5484d, BLUE = 0x5b8def;
 const arc = (m, u, x0, z0) => { m.position.set(x0 * (1 - u), 0.55 + sin(u * PI) * 0.55 + (1 - u) * 0.5, z0 * (1 - u)); m.rotation.set(0.2, u * PI * 2, sin(u * 9) * 0.3); m.scale.setScalar(max(0.01, min(1, (1 - u) * 5, u * 8))); };
 const PROP = {
@@ -38,7 +38,7 @@ const HAND = {
   なし: t => [-1.25 + 0.25 * sin(t * 11), 0.1, -1.25 + 0.25 * sin(t * 11 + 2), -0.1, 0.12, 0, 0, 0] };
 export const DOTPOSE = { 研究: 'type', 就活: 'tidy', メール確認: 'happy', 予定確認: 'phone', 情報収集: 'wave', なし: 'type' };   // dots は手が無いので、雲の体の動きで表す
 lab.dotTopic = () => { const p = topicNow('dot'); return p && DOTPOSE[p]; };
-const AT = { duet: [0, 0.02, 0.98, 1.2], muse: [0, 0.02, 0.92, 1.1], dot: [0.74, 0.62, 0.12, 0.95], dotsec: [-0.78, 0.55, 0.15, 1] };   // 道具の位置（体から見た x, y, z）と大きさ。dots の 2 人は、自分の横の空中に浮かべる
+const AT = { duet: [0, 0.02, 0.98, 1.2], claudeai: [0, 0.02, 0.98, 1.2], muse: [0, 0.02, 0.92, 1.1], dot: [0.74, 0.62, 0.12, 0.95], dotsec: [-0.78, 0.55, 0.15, 1] };   // 道具の位置（体から見た x, y, z）と大きさ。dots の 2 人は、自分の横の空中に浮かべる
 const CALL = { rooms: ['lead', 'rev', 'dev', 'lit', 'ana', 'qa', 'vlm'], n: 0 };   // 受付の電話の相手の部署。演出であり、実際の連絡ではない
 const now = {}, seen = {}, st = {};
 export function applyTopics(perm, t = Date.now() / 1000) { const T = Date.now();
