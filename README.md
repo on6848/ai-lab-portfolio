@@ -4,6 +4,7 @@
 
 <!-- readme-links:start -->
 - サイト：[AI ラボ（3D）](https://on6848.github.io/ai-lab-portfolio/)
+- サイト：[キャラクターの紹介ページ](https://on6848.github.io/ai-lab-portfolio/characters.html)
 <!-- readme-links:end -->
 ![AIラボの 3D 表示（低い角度から見た研究所の東側）](assets/cover.png)
 
