@@ -16,7 +16,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const hex = c => '#' + new THREE.Color(c).getHexString(), hexOf = c => new THREE.Color(c).getHex();
 // ---------- 登録表（agents.json）が唯一の元データ。担当はここから作る。取得できなければ担当は描かない（見本は出さない）----------
 let REG = null; try { const r = await fetch(STATIC ? new URL('../api/registry.json', import.meta.url) : '/api/registry', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); REG = await r.json(); } catch (e) { REG = null; }
-const AGS = (REG?.agents || []).filter(a => a.category === 'lead' || a.category === 'member' || a.category === 'staff');   // 研究員と、研究所を運営する常駐スタッフを描く
+const AGS = (REG?.agents || []).filter(a => a.id !== 'hr').filter(a => a.category === 'lead' || a.category === 'member' || a.category === 'staff');   // 研究員と、研究所を運営する常駐スタッフを描く。人の姿の人事は 3D に出さない（2026-12-28、利用者の指示）
 const AGID = {}; for (const a of REG?.agents || []) { AGID[a.id] = a.id; for (const l of a.legacy_ids || []) AGID[l] = a.id; }   // 旧 id（gemini）→ 登録の id（antigravity）
 const AGB = Object.fromEntries(AGS.map(a => [a.id, a])), PLACE = {}; AGS.forEach(a => PLACE[a.place] ??= a.id);
 const DECOR = REG?.decor || [], SUBREG = (REG?.agents || []).find(a => a.category === 'subagent');
