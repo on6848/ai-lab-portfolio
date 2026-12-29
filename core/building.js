@@ -691,7 +691,17 @@ const PLANB = {}; EAST.plan = (who, p, total) => PLANB[who]?.(p, total);
     const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: 0.05, bevelEnabled: false }), M(0xf2b632)); sm.position.set(-0.03, 1.2, 0); sm.rotation.y = -Math.PI / 2; g.add(sm); blob(-0.1, 0, 0, 0.9, 1.3, g, 0.8); }
   FT('muse.pouf').forEach((R, i) => { const g = gF(R.id); cyl(0.26, 0.28, 0.34, 12, i ? 0xf1e6d3 : mix(ac, 0xffffff, 0.35), 0, 0, 0, g); cyl(0.22, 0.26, 0.06, 12, 0xffffff, 0, 0.34, 0, g); blob(0, 0, 0, 0.8, 0.8, g, 0.7); });
   { const g = gF('muse.sofa'); for (const [x, c] of [[-0.5, 0xf1e6d3], [0.05, 0xf2b632], [0.55, mix(ac, 0xffffff, 0.5)]]) box(0.34, 0.3, 0.14, c, x, 0.42, -0.12, g, { r: 0.06, cast: false }).rotation.x = -0.25; }
-  eqF('muse.sofa', '秘書（Muse）のソファ', 'emuse', '秘書（Muse）の部屋のソファ。'); }
+  eqF('muse.sofa', '秘書（Muse）のソファ', 'emuse', '秘書（Muse）の部屋のソファ。');
+  // Muse の要望（2026-12-29）：考えごとの小さな机（画面は置かず、開いたノートとお茶）、丸い紙の灯り、壁の豆電球、床の柔らかい光。マイクは calls.js
+  { const R = FX('muse.think'), g = gF('muse.think'), WD = 0xd9b98c; box(R.w, 0.06, 0.6, WD, 0, 0.46, 0, g, { r: 0.028 }); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(0.03, 0.022, 0.46, 6, WD, sx * (R.w / 2 - 0.08), 0, sz * 0.23, g);
+    for (const s of [-1, 1]) box(0.17, 0.015, 0.24, C.paper, s * 0.085 - 0.06, 0.52, 0.06, g, { cast: false }).rotation.z = s * 0.06; box(0.02, 0.02, 0.2, 0xf2b632, 0.17, 0.52, 0.08, g, { cast: false }); cup(g, 0.32, 0.52, 0.08, ac);
+    cyl(0.24, 0.26, 0.3, 14, mix(ac, 0xffffff, 0.45), 0, 0, 0.58, g); cyl(0.2, 0.24, 0.06, 14, 0xf1e6d3, 0, 0.3, 0.58, g); blob(0, 0, 0.2, 1.5, 1.6, g, 0.7);
+    const L = FX('muse.lantern'), y = fl(L.x, L.z), warm = warmM(); cyl(0.14, 0.17, 0.04, 12, WD, L.x, y, L.z, S); cyl(0.02, 0.02, 0.85, 6, WD, L.x, y, L.z, S); ico(0.27, WARM, L.x, y + 1.02, L.z, S, [1, 0.92, 1], 2).material = warm;
+    for (let i = 0; i < 9; i++) ico(0.06, WARM, 43.75 + i * 0.31, 1.95 - 0.16 * Math.sin((i % 4) / 4 * Math.PI), r.z + 0.22, S, [1, 1, 1], 1).material = warm;   // 壁の豆電球
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const q = cv.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,205,130,0.75)'); gr.addColorStop(1, 'rgba(255,205,130,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const lm = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false });
+    for (const [x, z, d] of [[L.x + 0.4, L.z, 2.6], [44.9, 1.3, 2.6]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(d, d), lm); m.rotation.x = -Math.PI / 2; m.position.set(x, y + 0.06, z); m.renderOrder = 2; m.userData.dyn = 1; S.add(m); }
+    eqF('muse.think', '考えごとの机', 'emuse', '秘書（Muse）の要望で置いた小さな机と柔らかい灯り。Muse は待機中ここに座る。'); } }
 // 受付の秘書（dots）：定期タスクの板と、その下の書類のキャビネット（電話と郵便の箱）
 { const ac = acc('lob'); PLANB.dot = planBoard('lob.board', 0x5ea8ef); eqF('lob.board', '定期タスクの板', 'lob', '秘書（dots）が自分で予約して実行する作業の、毎日の時刻と名前。', 2.1);
   const g = gF('lob.files'); box(1.0, 0.85, 0.4, 0xf6f6f4, 0, 0, 0, g, { r: 0.04 }); for (const sx of [-0.25, 0.25]) box(0.44, 0.7, 0.02, mix(0x5ea8ef, 0xffffff, 0.6), sx, 0.08, 0.2, g, { cast: false });
