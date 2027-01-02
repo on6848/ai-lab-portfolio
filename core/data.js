@@ -8,6 +8,7 @@ import { simT, printerKick } from './scene.js';
 import { pollBoard } from './roundb.js';
 import { ZONES, EAST } from './building.js';
 import { applyCalls, inCall } from './calls.js';   // 秘書との通話（電話ブース）
+import { applyDots } from './dots.js';   // dots の机の周りの機械と移動
 import { applyDuet } from './duet.js';   // Duet の部屋（進行卓・織り機・黒電話・照明）
 import './improve.js';                      // 改善提案の札
 import './ghflow.js';                       // GitHub の仕事の流れ（依頼票・書類・判・木の実）
@@ -93,7 +94,7 @@ function refreshChip() {
   const sh = [...subs.values()].filter(c => c.stage !== 'leaving' && c.sv.state !== 'unknown').length; setMode('live', `実データ（サブエージェント実行中 ${CHIP.run}${overflow ? `、うち表示 ${sh}` : ''}${CHIP.unk ? `、不明 ${CHIP.unk}` : ''}）`); }
 function markSleeping(old) {
   report(false, old); applyCalls(null);
-  const wasAvailable = agentsAvailable !== false; applySteps(null); applyTopics(null); applyDuet(null);
+  const wasAvailable = agentsAvailable !== false; applySteps(null); applyTopics(null); applyDuet(null); applyDots(null);
   agentsAvailable = false; CHIP.run = 0; CHIP.unk = 0;
   if (wasAvailable) {
     state.act = {};
@@ -128,6 +129,7 @@ async function pollAgents() {
     applyBg(d.bg, team.claude); applySteps(d.stale ? null : d.bg, d.now); applyClones(d.stale ? null : d.bg?.sessions); linksAgents(d);
     applyTopics(d.stale ? null : d.permanent, d.now);   // 秘書と dots：作業の区分ごとの動き
     applyDuet(d.stale ? null : d.permanent, d.now);
+    applyDots(d.stale ? null : d.permanent, d.now);
     if (D.sec) D.sec.real = d.permanent?.dot?.state === 'working';   // 受付の秘書（dots）の作業中の印
     for (const k of ['duet', 'muse', 'dot']) EAST.plan(k, d.permanent?.[k]?.plan, d.permanent?.[k]?.plan_total);   // 定期タスクの板（秘書室）
     { const da = d.permanent?.muse?.done_at, ch = team.muse; if (ch && da !== ch.doneSeen) { const was = ch.doneSeen; ch.doneSeen = da ?? null; if (was !== undefined && typeof da === 'number' && (d.now ?? Date.now() / 1000) - da < 60) ch.cheerUntil = Date.now() + 5000; } }   // 達成（状態「終了」）：60 秒以内のものを 1 回だけ演出する

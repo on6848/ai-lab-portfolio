@@ -2,7 +2,7 @@
 // 値は permanent[id].call（自己申告か手動の記録）。作業の状態とは別で、作業の状態は変えない。「未確認」（終了の記録が無いまま 60 分）は通話中として扱わない。
 // ブースの灯り：緑＝通話中、黄の点滅＝終了が未確認、青＝通話の間も作業が続いている。通話の内容は届かないため、表示しない。公開版（PUB）には状態だけが届く。
 import * as THREE from 'three';
-import { nextFrame } from './state.js';
+import { lab, nextFrame } from './state.js';
 import { PUB, SHEET, RM, LAY } from './config.js';
 import { S } from './scene.js';
 import { EQP } from './building.js';
@@ -16,7 +16,7 @@ export const inCall = k => now[k]?.state === '通話中';
 export function applyCalls(perm) { let ch = false; for (const k in SP) { const c = perm?.[k]?.call, was = now[k]?.state; now[k] = c ? { state: c.state, since: c.since, work: perm[k].state === 'working' } : null; if (was !== now[k]?.state) { ch = true; if (k === 'dot') dotGo(inCall('dot')); } } return ch; }
 // 秘書の dots（白）は机に座ったままの担当なので、席とブースの間を歩かせる
 let home = null;
-function dotGo(on) { const c = D.sec; if (!c?.root.visible || !home && !on) return; const p = c.root.position; home ??= { x: p.x, y: p.y, z: p.z, use: c.seat?.use, rot: c.seat?.use?.rot ?? 0 }; const [x, z, rot] = SP.dot;
+function dotGo(on) { const c = D.sec; if (!c?.root.visible || !home && !on || !on && lab.dotsRoom) return; const p = c.root.position; home ??= { x: p.x, y: p.y, z: p.z, use: c.seat?.use, rot: c.seat?.use?.rot ?? 0 }; const [x, z, rot] = SP.dot;
   c.kind = 'job'; c.cur = null; c.mode = 'stand'; c.steps = on ? [{ path: route(p.x, p.z, x, z), face: rot }, { fn: q => { q.act = 'idle'; } }] : [{ path: route(p.x, p.z, home.x, home.z), use: home.use, face: home.rot }, { fn: q => { q.mode = 'sit'; q.act = 'idle'; q.root.position.y = home.y; } }]; }
 
 if (!SHEET) {
