@@ -673,12 +673,12 @@ const planBoard = (id, ac) => { const R = FX(id), x = R.x, z = R.z - 0.16, W = 5
   draw(); return draw; };
 const PLANB = {}; EAST.plan = (who, p, total) => PLANB[who]?.(p, total);
 { const r = RM.eduet, ac = acc('eduet'); PLANB.duet = planBoard('duet.board', ac); eqF('duet.board', '定期タスクの板', 'eduet', '秘書（Claude Duet）が自分で予約して実行する作業の、毎日の時刻と名前。', 2.3);
-  desk('eduet', 'duet.desk'); shelfR('duet.shelf', 4, [C.org, C.yel, 0xe9f0f7, C.blue], 2); plantR('duet.plant'); rug(r.x + r.w / 2, r.z + r.d / 2 + 0.6, r.w - 2.2, r.d - 4.6, ac);
-  // 家具（2026-12-27）：書類のキャビネット（上に、輪を 2 つ持つ線の置物）、郵便の仕分け棚、来客用のソファと小卓、フロアランプ
+  desk('eduet', 'duet.desk'); plantR('duet.plant'); rug(r.x + r.w / 2, r.z + r.d / 2 + 0.6, r.w - 2.2, r.d - 4.6, ac);
+  // 家具：書類のキャビネット（上に、輪を 2 つ持つ線の置物）、郵便の仕分け棚、電話の小卓。進行卓・織り機・気送管・黒電話・客席・幕・照明は duet.js（2027-01-02、Duet の要望）
   { const g = gF('duet.cabinet'); box(0.9, 1.0, 0.5, 0xf6f6f4, 0, 0, 0, g, { r: 0.04 }); for (let q = 0; q < 3; q++) { box(0.8, 0.26, 0.02, mix(ac, 0xffffff, 0.55), 0, 0.08 + q * 0.31, 0.25, g, { cast: false }); box(0.18, 0.03, 0.03, C.leg, 0, 0.2 + q * 0.31, 0.27, g, { cast: false }); }
     for (const sx of [-0.14, 0.14]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 14), M(0x141413)); t.position.set(sx, 1.14, 0); g.add(t); } blob(0, 0, 0.1, 1.3, 0.9, g, 0.8); }
-  shelfR('duet.mail', 3, [0xffffff, mix(ac, 0xffffff, 0.4), 0xf4ead8, C.paper], 5); sofaR('duet.sofa', ac); lampR('duet.lamp');
-  { const R = FX('duet.ctable'), g = gF('duet.ctable'); cyl(R.r, R.r, 0.05, 12, 0xffffff, 0, 0.4, 0, g); cyl(0.04, 0.12, 0.4, 8, ac, 0, 0, 0, g); cup(g, 0.05, 0.45, 0.03, ac); }
+  shelfR('duet.mail', 3, [0xffffff, mix(ac, 0xffffff, 0.4), 0xf4ead8, C.paper], 5);
+  { const R = FX('duet.ctable'), g = gF('duet.ctable'); cyl(R.r, R.r, 0.05, 12, 0xffffff, 0, 0.4, 0, g); cyl(0.04, 0.12, 0.4, 8, ac, 0, 0, 0, g); }
   eqF('duet.desk', '秘書（Duet）の机', 'eduet', 'Claude Duet の机。Duet はクラウドで作業するため、研究所からは呼び出せない。'); }
 { const r = RM.emuse, ac = acc('emuse'); PLANB.muse = planBoard('muse.board', ac); eqF('muse.board', '定期タスクの板', 'emuse', '秘書（Muse）が自分で予約して実行する作業の、毎日の時刻と名前。', 2.3);
   sofaR('muse.sofa', ac); plantR('muse.plant'); rug(r.x + r.w / 2, r.z + r.d / 2 - 0.6, r.w - 2.2, r.d - 4.6, ac);

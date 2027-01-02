@@ -4455,16 +4455,29 @@
    "rot": 180,
    "w": 1.5,
    "place": "desk:duet",
-   "owner": "duet"
+   "owner": "duet",
+   "note": "進行卓（duet.js が表示灯と盤を足す）"
   },
   {
-   "id": "duet.shelf",
+   "id": "duet.loom",
    "type": "shelf",
    "room": "eduet",
    "x": 35.9,
    "z": 0.6,
    "w": 1.6,
-   "h": 2.2
+   "h": 2.2,
+   "note": "Storyline の織り機（北の壁、幕の下）"
+  },
+  {
+   "id": "duet.seat",
+   "type": "shelf",
+   "room": "eduet",
+   "x": 35.8,
+   "z": 4.55,
+   "rot": 270,
+   "w": 0.8,
+   "d": 0.7,
+   "note": "赤いビロードの客席。予約席で、利用位置を持たない"
   },
   {
    "id": "duet.plant",
@@ -4525,32 +4538,13 @@
    "note": "郵便の仕分け棚（西の壁）"
   },
   {
-   "id": "duet.sofa",
-   "type": "sofa",
-   "room": "eduet",
-   "x": 34.9,
-   "z": 5.0,
-   "rot": 180,
-   "w": 1.8,
-   "d": 0.8,
-   "note": "来客用のソファ（南の壁）"
-  },
-  {
    "id": "duet.ctable",
    "type": "table_round",
    "room": "eduet",
-   "x": 34.9,
-   "z": 4.05,
-   "r": 0.3,
-   "note": "来客用の小卓（席は無い）"
-  },
-  {
-   "id": "duet.lamp",
-   "type": "post",
-   "room": "eduet",
-   "x": 36.8,
+   "x": 34.6,
    "z": 4.7,
-   "note": "フロアランプ"
+   "r": 0.3,
+   "note": "黒電話の小卓"
   },
   {
    "id": "muse.desk",
@@ -5517,9 +5511,21 @@
  "calls": {
   "note": "通話中の立ち位置 [x, z, 向き]。それぞれの秘書室の中の電話ブースの前。ブースは立ち位置の 0.8 m 後ろの壁に付ける（calls.js）",
   "spots": {
-   "duet": [32.08, 1.1, 0],
-   "muse": [42.92, 1.1, 0],
-   "dot": [40.7, 0.95, 1.5708]
+   "duet": [
+    32.08,
+    1.1,
+    0
+   ],
+   "muse": [
+    42.92,
+    1.1,
+    0
+   ],
+   "dot": [
+    40.7,
+    0.95,
+    1.5708
+   ]
   }
  },
  "machines": {
